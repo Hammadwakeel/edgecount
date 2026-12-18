@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edgecount"
+version = "0.1.0"
+description = "Real-time retail/CCTV people counting (YOLO + ByteTrack + TensorRT) on NVIDIA Jetson"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Hammad Wakeel"}]
+requires-python = ">=3.9"
+dependencies = ["numpy", "pyyaml"]
+
+[project.optional-dependencies]
+# On Jetson these come from the Ultralytics JetPack 6 image (torch/TensorRT/OpenCV built for L4T).
+vision = ["ultralytics>=8.3", "opencv-python"]
+api = ["fastapi", "uvicorn"]
+test = ["pytest", "fastapi", "httpx"]
+
+[project.scripts]
+edgecount = "edgecount.cli:main"
+
+[tool.setuptools]
+packages = ["edgecount"]
+
+[tool.setuptools.package-data]
+edgecount = ["dashboard/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

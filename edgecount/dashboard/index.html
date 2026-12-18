@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeCount dashboard</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a2129; --fg:#e6edf3; --mut:#8b98a5; --in:#3fb950; --out:#f85149; --acc:#e3b341; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:14px 22px; border-bottom:1px solid #2a333d; display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:20px; } header span { color:var(--mut); }
+  main { padding:18px 22px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .card { background:var(--card); border-radius:10px; padding:14px 16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:var(--mut); font-weight:600; }
+  .big { display:flex; gap:22px; flex-wrap:wrap; }
+  .metric b { display:block; font-size:30px; } .metric small { color:var(--mut); }
+  .in b { color:var(--in); } .out b { color:var(--out); }
+  table { width:100%; border-collapse:collapse; } td, th { padding:4px 6px; text-align:left; border-bottom:1px solid #2a333d; }
+  th { color:var(--mut); font-weight:500; }
+  img.heat { width:100%; border-radius:6px; background:#000; min-height:120px; }
+  .wide { grid-column: 1 / -1; }
+  svg text { fill:var(--mut); font-size:11px; }
+  .err { color:var(--out); }
+</style>
+</head>
+<body>
+<header><h1>EdgeCount</h1><span id="sub">people analytics on the edge</span><span id="upd" style="margin-left:auto"></span></header>
+<main id="main">
+  <div class="card wide"><h2>Live counts</h2><div id="sources">waiting for state.json ...</div></div>
+  <div class="card wide"><h2>Hourly counts (in / out per line)</h2><svg id="chart" width="100%" height="220"></svg></div>
+  <div class="card wide"><h2>Heatmaps</h2><div id="heat" class="big"></div></div>
+  <div class="card wide"><h2>Recent events</h2><table id="ev"><thead><tr><th>time</th><th>source</th><th>event</th><th>name</th><th>track</th><th>dir / dwell</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let heatNames = "";
+
+async function getJSON(url) { const r = await fetch(url, {cache: "no-store"}); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+
+function renderState(st) {
+  $("upd").textContent = "updated " + (st.updated || "").replace("T", " ").slice(0, 19);
+  const names = Object.keys(st.sources || {});
+  let html = "";
+  for (const n of names) {
+    const s = st.sources[n];
+    html += `<div style="margin-bottom:14px"><div style="color:var(--acc);font-weight:600">${esc(n)} <span style="color:var(--mut);font-weight:400">${esc(s.engine)} | ${s.fps} FPS | e2e p50 ${s.e2e_ms_p50} ms, p95 ${s.e2e_ms_p95} ms | ${s.people} in view</span></div><div class="big">`;
+    for (const [ln, c] of Object.entries(s.lines || {})) {
+      html += `<div class="metric in"><small>${esc(ln)} in</small><b>${c.in}</b></div><div class="metric out"><small>${esc(ln)} out</small><b>${c.out}</b></div>`;
+    }
+    for (const [zn, z] of Object.entries(s.zones || {})) {
+      html += `<div class="metric"><small>${esc(zn)} now / visits / avg dwell</small><b>${z.occupancy} / ${z.visits} / ${z.mean_dwell_s}s</b></div>`;
+    }
+    html += "</div></div>";
+  }
+  $("sources").innerHTML = html || "no sources yet";
+  const key = names.join(",");
+  if (key !== heatNames) {
+    heatNames = key;
+    $("heat").innerHTML = names.map((n) => `<div style="flex:1;min-width:300px"><small>${esc(n)}</small><img class="heat" data-src="${encodeURIComponent(n)}"></div>`).join("");
+  }
+  for (const img of document.querySelectorAll("img.heat")) img.src = "api/heatmap/" + img.dataset.src + "?t=" + Date.now();
+}
+
+function renderHourly(rows) {
+  const svg = $("chart"); const W = svg.clientWidth || 800, H = 220, pad = 30;
+  if (!rows.length) { svg.innerHTML = `<text x="10" y="20">no crossings yet</text>`; return; }
+  const max = Math.max(1, ...rows.map((r) => Math.max(r.in, r.out)));
+  const bw = Math.max(6, Math.min(40, (W - pad * 2) / rows.length / 2.4));
+  let out = "";
+  rows.forEach((r, i) => {
+    const x = pad + i * (bw * 2.4);
+    const hi = (H - pad * 2) * r.in / max, ho = (H - pad * 2) * r.out / max;
+    out += `<rect x="${x}" y="${H - pad - hi}" width="${bw}" height="${hi}" fill="#3fb950"><title>${esc(r.source)}/${esc(r.line)} ${esc(r.hour)} in ${r.in}</title></rect>`;
+    out += `<rect x="${x + bw}" y="${H - pad - ho}" width="${bw}" height="${ho}" fill="#f85149"><title>${esc(r.source)}/${esc(r.line)} ${esc(r.hour)} out ${r.out}</title></rect>`;
+    out += `<text x="${x}" y="${H - pad + 14}">${esc(r.hour.slice(11, 16))} ${esc(r.line)}</text>`;
+    out += `<text x="${x}" y="${H - pad - Math.max(hi, ho) - 4}">${r.in}/${r.out}</text>`;
+  });
+  out += `<text x="${pad}" y="14">max ${max} per hour</text>`;
+  svg.innerHTML = out;
+}
+
+function renderEvents(ev) {
+  $("ev").querySelector("tbody").innerHTML = ev.slice(0, 15).map((e) =>
+    `<tr><td>${esc((e.ts || "").slice(11, 19))}</td><td>${esc(e.source)}</td><td>${esc(e.event)}</td><td>${esc(e.name)}</td><td>${esc(e.track_id)}</td><td>${esc(e.direction || (e.dwell_s !== undefined ? e.dwell_s + " s" : ""))}</td></tr>`).join("");
+}
+
+async function tick() {
+  try { renderState(await getJSON("api/state")); } catch (e) { $("sources").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  try { renderHourly(await getJSON("api/hourly")); } catch (e) {}
+  try { renderEvents(await getJSON("api/events?limit=50")); } catch (e) {}
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

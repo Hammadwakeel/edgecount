@@ -1,0 +1,30 @@
+# weights / engines (TensorRT engines are device specific; build them on the Jetson)
+*.pt
+*.onnx
+*.engine
+*.trt
+*.cache
+models/
+# raw data and raw media (MOT17 is CC BY-NC-SA, COCO images have their own licences)
+data/
+media_in/
+*.zip
+# run outputs
+runs/
+# secrets and local configs
+.env
+.env.*
+configs/local*.yaml
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# large per-run artefacts that are not needed to reproduce the summary
+results/raw/**/events.csv
+results/raw/**/*.npy
+results/raw/**/*.jpg
+results/raw/**/*.mp4

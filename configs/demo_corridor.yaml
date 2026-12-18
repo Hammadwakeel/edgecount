@@ -1,0 +1,28 @@
+# Demo 1: elevated camera over a mall corridor (Pexels video 4750076, see media/SOURCES.md).
+# Download the clip into media_in/ first (scripts/download_demo_media.sh).
+model:
+  weights: models/yolo11n_int8.engine
+  imgsz: 640
+  conf: 0.1
+  classes: [0]
+tracker:
+  type: bytetrack
+output:
+  dir: runs/demo_corridor
+  save_video: true
+  draw_heatmap: true
+sources:
+  - name: corridor
+    uri: media_in/pexels_4750076_mall_corridor.mp4
+    coords: normalized
+    anchor: bottom
+    lines:
+      - name: corridor        # p1 left -> p2 right: walking DOWN the image (towards the camera) = IN
+        p1: [0.10, 0.56]
+        p2: [0.90, 0.56]
+        hysteresis_px: 6
+    zones:
+      - name: left_lane
+        polygon: [[0.17, 0.30], [0.42, 0.30], [0.42, 0.95], [0.08, 0.95]]
+      - name: right_lane
+        polygon: [[0.58, 0.30], [0.80, 0.30], [0.95, 0.95], [0.62, 0.95]]

@@ -1,0 +1,27 @@
+# One-command run on a Jetson:   docker compose up
+#   1st time only, build the TensorRT engines on the device (they are GPU/TensorRT specific):
+#   docker compose run --rm --entrypoint python edgecount scripts/jetson/export_engines.py --only fp16
+# Dashboard: http://<jetson-ip>:8080
+services:
+  edgecount:
+    build: .
+    image: edgecount:jetson
+    runtime: nvidia
+    ipc: host
+    restart: unless-stopped
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models
+      - ./media_in:/app/media_in:ro
+      - ./runs:/app/runs
+    command: ["run", "--config", "${EDGECOUNT_CONFIG:-configs/demo_corridor.yaml}"]
+
+  dashboard:
+    image: edgecount:jetson
+    depends_on: [edgecount]
+    restart: unless-stopped
+    volumes:
+      - ./runs:/app/runs:ro
+    ports:
+      - "8080:8080"
+    command: ["serve", "--dir", "${EDGECOUNT_RUN_DIR:-runs/demo_corridor}", "--port", "8080"]

@@ -1,0 +1,38 @@
+# Example: a small store with three IP cameras (entrance, aisle, checkout).
+# Replace the RTSP URLs with your cameras'. Keep credentials out of this file: use an
+# environment-specific copy that is not committed (see .gitignore: configs/local*.yaml).
+model:
+  weights: models/yolo11n_int8.engine   # or yolo11n.pt / yolo11n.onnx / yolo11n_fp16.engine
+  imgsz: 640
+  conf: 0.1                              # low on purpose, ByteTrack uses low-score boxes
+  classes: [0]                           # COCO "person"
+tracker:
+  type: bytetrack
+output:
+  dir: runs/store
+  save_video: false                      # set true to keep annotated MP4s per camera
+  state_every_s: 1.0
+sources:
+  - name: entrance
+    uri: rtsp://CAMERA_HOST:554/stream1
+    coords: normalized                   # fractions of width/height, independent of resolution
+    lines:
+      - name: door
+        p1: [0.15, 0.62]
+        p2: [0.85, 0.62]
+        hysteresis_px: 6                 # walking down the image (into the store) = IN
+  - name: aisle
+    uri: rtsp://CAMERA_HOST:554/stream2
+    coords: normalized
+    heatmap_cell: 8
+    zones:
+      - name: promo_shelf
+        polygon: [[0.05, 0.40], [0.45, 0.40], [0.45, 0.95], [0.05, 0.95]]
+      - name: main_aisle
+        polygon: [[0.50, 0.30], [0.95, 0.30], [0.95, 0.95], [0.50, 0.95]]
+  - name: checkout
+    uri: rtsp://CAMERA_HOST:554/stream3
+    coords: normalized
+    zones:
+      - name: queue
+        polygon: [[0.20, 0.35], [0.80, 0.35], [0.80, 0.90], [0.20, 0.90]]
