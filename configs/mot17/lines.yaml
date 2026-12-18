@@ -1,0 +1,17 @@
+# Counting lines for the MOT17 counting-accuracy evaluation (scripts/mot/count_eval.py).
+# Fixed BEFORE running any detector, from the first frame and the ground-truth trajectories only:
+# each line crosses the dominant walking direction through the busiest area of the scene.
+# Coordinates are fractions of the 1920x1080 frame. Convention: stand on p1, look at p2;
+# left -> right side = IN.
+hysteresis_px: 5     # same value for the ground-truth counter and for EdgeCount
+conf: 0.1            # detector confidence threshold (ByteTrack uses low-score boxes)
+sequences:
+  MOT17-02-FRCNN:    # square, people walk left/right; p1 top -> p2 bottom: right-to-left = IN
+    p1: [0.50, 0.45]
+    p2: [0.50, 1.00]
+  MOT17-04-FRCNN:    # elevated night view of a pedestrian street, people walk up/down: down = IN
+    p1: [0.02, 0.50]
+    p2: [0.98, 0.50]
+  MOT17-09-FRCNN:    # shop fronts, people walk left/right; right-to-left = IN
+    p1: [0.50, 0.55]
+    p2: [0.50, 1.00]
