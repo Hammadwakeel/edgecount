@@ -29,7 +29,8 @@ def _label(img, text, org, scale=0.55, fg=WHITE, bg=BLACK, thick=1):
 
 def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zones: list[ZoneMonitor],
          heatmap: HeatmapAccumulator | None, hud: dict, anchor: str = "bottom") -> np.ndarray:
-    img = heatmap.overlay(frame) if heatmap is not None else frame.copy()
+    blur = (max(31, frame.shape[1] // 30)) | 1  # heatmap smoothing scales with resolution
+    img = heatmap.overlay(frame, blur_px=blur) if heatmap is not None else frame.copy()
     s = max(0.5, img.shape[0] / 1080.0)  # scale drawing with resolution
     th = max(1, int(round(2 * s)))
 
@@ -59,7 +60,7 @@ def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zon
         nx, ny = -dy / n, dx / n
         if lc.line.invert:
             nx, ny = -nx, -ny
-        L = 40 * s
+        L = 60 * s
         cv2.arrowedLine(img, (int(mx), int(my)), (int(mx + nx * L), int(my + ny * L)), GREEN, th, cv2.LINE_AA,
                         tipLength=0.35)
         _label(img, "IN", (int(mx + nx * L) + 4, int(my + ny * L) + 4), 0.5 * s, BLACK, GREEN)
@@ -68,20 +69,20 @@ def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zon
     # counter panel (top-left)
     y = int(34 * s)
     for lc in counters:
-        _label(img, f"{lc.line.name}  IN {lc.count_in}   OUT {lc.count_out}", (int(12 * s), y), 0.85 * s, WHITE,
-               (30, 30, 30), max(1, th))
-        y += int(36 * s)
+        _label(img, f"{lc.line.name}  IN {lc.count_in}   OUT {lc.count_out}", (int(12 * s), y), 1.1 * s, WHITE,
+               (30, 30, 30), max(2, th))
+        y += int(46 * s)
     # HUD (top-right)
     lines = [f"{hud.get('engine', '')}", f"FPS {hud.get('fps', 0):.1f}",
              f"latency p50 {hud.get('p50', 0):.1f} ms  p95 {hud.get('p95', 0):.1f} ms",
              f"people {len(tracks)}"]
     if hud.get("device"):
         lines.append(hud["device"])
-    y = int(30 * s)
+    y = int(36 * s)
     for t in lines:
-        (w, _), _ = cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, 0.6 * s, 1)
-        _label(img, t, (img.shape[1] - w - int(16 * s), y), 0.6 * s, (200, 255, 200), (20, 20, 20))
-        y += int(28 * s)
+        (w, _), _ = cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, 0.75 * s, max(1, th - 1))
+        _label(img, t, (img.shape[1] - w - int(16 * s), y), 0.75 * s, (200, 255, 200), (20, 20, 20), max(1, th - 1))
+        y += int(34 * s)
     return img
 
 
