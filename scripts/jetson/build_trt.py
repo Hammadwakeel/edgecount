@@ -51,6 +51,8 @@ def main() -> None:
         default=None,
         help=r"int8 only: regex of layer names kept in FP16 (e.g. '/model\.23/' = YOLO11 Detect head)",
     )
+    ap.add_argument("--calibrator", choices=["entropy", "minmax"], default="entropy")
+    ap.add_argument("--obey", action="store_true", help="OBEY (not PREFER) the --fp16-layers constraints")
     ap.add_argument("--tag", default=None, help="key in the export log (default: precision)")
     a = ap.parse_args()
 
@@ -80,7 +82,9 @@ def main() -> None:
         cache = Path(a.out).with_suffix(".calib.cache")
         cache.unlink(missing_ok=True)  # never reuse a stale calibration
 
-        class Calibrator(trt.IInt8EntropyCalibrator2):
+        base = trt.IInt8MinMaxCalibrator if a.calibrator == "minmax" else trt.IInt8EntropyCalibrator2
+
+        class Calibrator(base):
             def __init__(self):
                 super().__init__()
                 self.it = letterbox_batch(paths, a.imgsz)
@@ -111,7 +115,9 @@ def main() -> None:
             import re
 
             pat = re.compile(a.fp16_layers)
-            config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
+            bf = trt.BuilderFlag
+            flag = bf.OBEY_PRECISION_CONSTRAINTS if a.obey else bf.PREFER_PRECISION_CONSTRAINTS
+            config.set_flag(flag)
             for i in range(network.num_layers):
                 layer = network.get_layer(i)
                 outs = [layer.get_output(j) for j in range(layer.num_outputs)]
@@ -149,6 +155,8 @@ def main() -> None:
         "tensorrt": trt.__version__,
         "calibration_images": n_calib,
         "fp16_layers_regex": a.fp16_layers,
+        "calibrator": a.calibrator if a.precision == "int8" else None,
+        "obey_constraints": bool(a.obey),
         "fp16_constrained_layers": n_fp16,
         "builder": "scripts/jetson/build_trt.py",
     }
