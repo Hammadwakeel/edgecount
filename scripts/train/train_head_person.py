@@ -18,11 +18,20 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--name", default="head_person_n")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--max-det", type=int, default=300, help="per-image cap during training-time validation")
     ap.add_argument("--fraction", type=float, default=1.0)
     a = ap.parse_args()
     from ultralytics import YOLO
 
-    model = YOLO(a.model)
+    last = Path("runs/train") / a.name / "weights" / "last.pt"
+    if last.exists():  # resume after an interruption (e.g. out-of-memory kill)
+        YOLO(str(last)).train(resume=True)
+    else:
+        _train(YOLO(a.model), a)
+    _final_eval(a)
+
+
+def _train(model, a) -> None:
     model.train(
         data=a.data,
         epochs=a.epochs,
@@ -38,8 +47,14 @@ def main() -> None:
         close_mosaic=5,
         fraction=a.fraction,
         plots=False,
-        max_det=500,
+        max_det=a.max_det,
+        cache=False,
     )
+
+
+def _final_eval(a) -> None:
+    from ultralytics import YOLO
+
     best = Path("runs/train") / a.name / "weights" / "best.pt"
     m = YOLO(str(best)).val(
         data=a.data,
