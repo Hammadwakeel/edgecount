@@ -58,7 +58,7 @@ def engine_cfg(d: dict, k: float = 1.0) -> EngineConfig:
     )
 
 
-def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict):
+def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path | None = None):
     rows, err, tot = [], 0, 0
     for seq, s in spec["sequences"].items():
         z = np.load(dets_dir / f"{seq}.npz")
@@ -88,11 +88,20 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict):
         eng = CountingEngine(engine_cfg(cfg, k), (ln,), fps)
         off, xyxy, conf, cls, emb = z["offsets"], z["xyxy"], z["conf"], z["cls"], z["emb"].astype(np.float32)
         conf_min = cfg.get("conf", 0.1)
+        mot_rows = []
         for i in range(len(off) - 1):
             sl = slice(off[i], off[i + 1])
             keep = conf[sl] >= conf_min
-            eng.step(i + 1, xyxy[sl][keep], conf[sl][keep], cls[sl][keep], None, emb[sl][keep])
+            r = eng.step(i + 1, xyxy[sl][keep], conf[sl][keep], cls[sl][keep], None, emb[sl][keep])
+            if mot_out is not None:
+                mot_rows += [(i + 1, int(t[4]), *map(float, t[:4]), float(t[5])) for t in r.tracks]
         eng.finish()
+        if mot_out is not None:  # MOTChallenge format, ids after stitching (final global ids)
+            gid = eng.stitcher.gid if eng.stitcher else (lambda t: t)
+            mot_out.mkdir(parents=True, exist_ok=True)
+            with (mot_out / f"{seq}.txt").open("w") as fh:
+                for f, tid, x1, y1, x2, y2, sc in mot_rows:
+                    fh.write(f"{f},{gid(tid)},{x1:.1f},{y1:.1f},{x2 - x1:.1f},{y2 - y1:.1f},{sc:.3f},-1,-1,-1\n")
         c = eng.counters[0]
         e = abs(c.count_in - t_in) + abs(c.count_out - t_out)
         err, tot = err + e, tot + t_in + t_out
@@ -107,12 +116,14 @@ def main() -> None:
     ap.add_argument("--dets", required=True, help="data/dets/<tag>")
     ap.add_argument("--grid", required=True, help="json file: list of {name, ...engine/counter settings}")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--mot-out", default=None, help="also write MOT-format tracks to <dir>/<config>/<seq>.txt")
     a = ap.parse_args()
     spec = yaml.safe_load(Path(a.spec).read_text())
     grid = json.loads(Path(a.grid).read_text())
     cache, results = {}, []
     for cfg in grid:
-        r = run_one(cfg, spec, Path(a.dets), cache)
+        mo = Path(a.mot_out) / cfg["name"] if a.mot_out else None
+        r = run_one(cfg, spec, Path(a.dets), cache, mo)
         r["cfg"] = cfg
         results.append(r)
         print(
