@@ -6,6 +6,7 @@ The backend is chosen by the weights file extension, all through the same Ultral
 * ``.onnx``    ONNX Runtime (CUDA provider if available)
 * ``.engine``  TensorRT engine (FP16 or INT8, fixed at export time; see scripts/jetson/export_engines.py)
 """
+
 from __future__ import annotations
 
 import time
@@ -38,8 +39,14 @@ class Detector:
         self.cfg = cfg
         self.backend = backend_name(cfg.weights)
         self.model = YOLO(cfg.weights, task="detect")
-        self._kw = dict(imgsz=cfg.imgsz, conf=cfg.conf, iou=cfg.iou, classes=list(cfg.classes) or None,
-                        device=cfg.device, verbose=False)
+        self._kw = dict(
+            imgsz=cfg.imgsz,
+            conf=cfg.conf,
+            iou=cfg.iou,
+            classes=list(cfg.classes) or None,
+            device=cfg.device,
+            verbose=False,
+        )
         if self.backend == "pytorch":
             self._kw["half"] = cfg.half
 

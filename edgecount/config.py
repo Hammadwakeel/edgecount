@@ -4,6 +4,7 @@ Coordinates of lines and zones are pixels by default. Set ``coords: normalized``
 source to give them as fractions of the frame width/height (0..1); they are converted
 to pixels once the frame size is known (see :meth:`SourceConfig.resolved`).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
@@ -48,7 +49,7 @@ class SourceConfig:
     use_gstreamer: bool = True  # RTSP: try a Jetson hardware-decode GStreamer pipeline first
     heatmap_cell: int = 8  # heatmap grid cell size in pixels
 
-    def resolved(self, width: int, height: int) -> "SourceConfig":
+    def resolved(self, width: int, height: int) -> SourceConfig:
         """Return a copy with all coordinates in pixels for a ``width`` x ``height`` frame."""
         if self.coords == "pixels":
             return self
@@ -185,8 +186,7 @@ def parse_config(raw: dict) -> AppConfig:
             poly = z.get("polygon") or []
             if len(poly) < 3:
                 raise ConfigError(f"{zw}: polygon needs at least 3 points")
-            zones.append(ZoneConfig(str(z.get("name") or f"zone{j}"),
-                                    tuple(_point(p, f"{zw}.polygon") for p in poly)))
+            zones.append(ZoneConfig(str(z.get("name") or f"zone{j}"), tuple(_point(p, f"{zw}.polygon") for p in poly)))
 
         if coords == "normalized":
             for ln in lines:
@@ -202,13 +202,21 @@ def parse_config(raw: dict) -> AppConfig:
         if cell < 1:
             raise ConfigError(f"{where}: heatmap_cell must be >= 1")
         fps = s.get("fps")
-        sources.append(SourceConfig(
-            name=name, uri=str(s["uri"]), lines=tuple(lines), zones=tuple(zones),
-            coords=coords, anchor=anchor, loop=bool(s.get("loop", False)),
-            realtime=bool(s.get("realtime", False)),
-            fps=float(fps) if fps is not None else None,
-            use_gstreamer=bool(s.get("use_gstreamer", True)), heatmap_cell=cell,
-        ))
+        sources.append(
+            SourceConfig(
+                name=name,
+                uri=str(s["uri"]),
+                lines=tuple(lines),
+                zones=tuple(zones),
+                coords=coords,
+                anchor=anchor,
+                loop=bool(s.get("loop", False)),
+                realtime=bool(s.get("realtime", False)),
+                fps=float(fps) if fps is not None else None,
+                use_gstreamer=bool(s.get("use_gstreamer", True)),
+                heatmap_cell=cell,
+            )
+        )
 
     model = _section(raw, ModelConfig, "model")
     tracker = _section(raw, TrackerConfig, "tracker")

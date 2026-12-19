@@ -8,6 +8,7 @@ Endpoints:
   GET /api/summary            summary.json of a finished run
   GET /api/heatmap/{source}   latest heatmap overlay image (JPEG)
 """
+
 from __future__ import annotations
 
 import json
@@ -53,7 +54,7 @@ def create_app(run_dir: str | Path) -> FastAPI:
     @app.get("/api/events")
     def events(limit: int = 50) -> JSONResponse:
         ev = read_jsonl(root / "events.jsonl")
-        return JSONResponse(ev[-max(1, min(limit, 1000)):][::-1])
+        return JSONResponse(ev[-max(1, min(limit, 1000)) :][::-1])
 
     @app.get("/api/heatmap/{source}")
     def heatmap(source: str) -> FileResponse:

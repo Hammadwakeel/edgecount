@@ -1,4 +1,5 @@
 """Command line: ``edgecount run --config cfg.yaml`` and ``edgecount serve --dir runs/x``."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,7 @@ import sys
 
 def _device_label() -> str:
     try:
-        with open("/proc/device-tree/model", "r") as fh:
+        with open("/proc/device-tree/model") as fh:
             return fh.read().strip("\x00 \n")
     except OSError:
         return ""
@@ -36,8 +37,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check", help="print config/environment diagnostics").add_argument("--config")
 
     a = ap.parse_args(argv)
-    logging.basicConfig(level=logging.DEBUG if getattr(a, "verbose", False) else logging.INFO,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.DEBUG if getattr(a, "verbose", False) else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     if a.cmd == "run":
         from .config import load_config
@@ -56,8 +59,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_config(a.config, ov)
         summary = run(cfg, max_frames=a.max_frames, record_timings=not a.no_timings, device_label=_device_label())
         brief = {k: summary[k] for k in ("aggregate_fps", "errors")}
-        brief["sources"] = [{k: s[k] for k in ("source", "frames", "fps", "e2e_ms_p50", "e2e_ms_p95", "lines")}
-                            for s in summary["sources"]]
+        brief["sources"] = [
+            {k: s[k] for k in ("source", "frames", "fps", "e2e_ms_p50", "e2e_ms_p95", "lines")}
+            for s in summary["sources"]
+        ]
         print(json.dumps(brief, indent=2))
         return 1 if summary["errors"] else 0
 

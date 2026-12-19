@@ -60,7 +60,7 @@ git clone <this repo> edgecount && cd edgecount
 scripts/download_demo_media.sh                      # two Pexels clips into media_in/ (not committed)
 docker compose build                                # FROM ultralytics/ultralytics:8.3.49-jetson-jetpack6 (L4T R36.3)
 # build the TensorRT engines on the device once (engines are GPU/TensorRT specific)
-docker compose run --rm --entrypoint python edgecount scripts/jetson/export_engines.py --only fp16
+docker compose run --rm --entrypoint python3 edgecount scripts/jetson/export_engines.py --only fp16
 docker compose up                                   # counts the demo clip, dashboard on http://<jetson>:8080
 ```
 
@@ -144,7 +144,7 @@ from the raw logs in `results/raw/`.
 ```bash
 # on the Jetson, inside the repo
 docker build -t edgecount:jetson .
-dr() { docker run --rm --runtime nvidia --ipc host -v $PWD:/app -w /app --entrypoint python edgecount:jetson "$@"; }
+dr() { docker run --rm --runtime nvidia --ipc host -v $PWD:/app -w /app --entrypoint python3 edgecount:jetson "$@"; }
 dr scripts/coco/prepare_coco.py                  # COCO val2017: 300 calibration / 4700 evaluation images
 dr scripts/jetson/export_engines.py              # ONNX, TensorRT FP16, TensorRT INT8 (calibrated)
 scripts/jetson/bench_all.sh                      # FPS / latency / power, 1, 2, 4 streams (host script)

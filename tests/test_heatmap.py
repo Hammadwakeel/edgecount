@@ -55,8 +55,9 @@ def test_hottest_cells():
     assert len(top) == 2
 
 
-@pytest.mark.parametrize("bad", [dict(width=0, height=10), dict(width=10, height=10, cell=0),
-                                 dict(width=10, height=10, decay=0)])
+@pytest.mark.parametrize(
+    "bad", [dict(width=0, height=10), dict(width=10, height=10, cell=0), dict(width=10, height=10, decay=0)]
+)
 def test_invalid_args(bad):
     with pytest.raises(ValueError):
         HeatmapAccumulator(**bad)

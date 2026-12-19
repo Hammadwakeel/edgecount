@@ -7,6 +7,7 @@ static-camera sequences of the MOT17 training set (the others have a moving came
 fixed counting line is meaningless). The FRCNN copy of each is used (all three copies share
 the same images and ground truth).
 """
+
 import argparse
 import subprocess
 import zipfile

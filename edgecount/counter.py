@@ -10,6 +10,7 @@ segment intersects the finite line segment, so people walking around the end of 
 line are not counted. ``hysteresis_px`` makes the anchor travel at least that far past
 the line before the side flips, which suppresses jitter double counts.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -42,8 +43,12 @@ def segments_intersect(a1: Point, a2: Point, b1: Point, b2: Point) -> bool:
     d3, d4 = _orient(a1, a2, b1), _orient(a1, a2, b2)
     if ((d1 > 0 > d2) or (d1 < 0 < d2)) and ((d3 > 0 > d4) or (d3 < 0 < d4)):
         return True
-    return ((d1 == 0 and _on_segment(b1, b2, a1)) or (d2 == 0 and _on_segment(b1, b2, a2))
-            or (d3 == 0 and _on_segment(a1, a2, b1)) or (d4 == 0 and _on_segment(a1, a2, b2)))
+    return (
+        (d1 == 0 and _on_segment(b1, b2, a1))
+        or (d2 == 0 and _on_segment(b1, b2, a2))
+        or (d3 == 0 and _on_segment(a1, a2, b1))
+        or (d4 == 0 and _on_segment(a1, a2, b2))
+    )
 
 
 @dataclass

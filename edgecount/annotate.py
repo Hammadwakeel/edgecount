@@ -1,4 +1,5 @@
 """Frame annotation (boxes, IDs, lines, zones, counters, heatmap, HUD) and video writing."""
+
 from __future__ import annotations
 
 import shutil
@@ -11,7 +12,8 @@ import numpy as np
 from .counter import LineCounter
 from .heatmap import HeatmapAccumulator, ZoneMonitor
 
-GREEN, RED, YELLOW, WHITE, BLACK, CYAN = (80, 220, 80), (60, 60, 235), (0, 220, 255), (255, 255, 255), (0, 0, 0), (230, 200, 40)
+GREEN, RED, YELLOW = (80, 220, 80), (60, 60, 235), (0, 220, 255)
+WHITE, BLACK, CYAN = (255, 255, 255), (0, 0, 0), (230, 200, 40)
 
 
 def _colour(tid: int) -> tuple[int, int, int]:
@@ -27,10 +29,17 @@ def _label(img, text, org, scale=0.55, fg=WHITE, bg=BLACK, thick=1):
     cv2.putText(img, text, (x + 2, y - base + 1), cv2.FONT_HERSHEY_SIMPLEX, scale, fg, thick, cv2.LINE_AA)
 
 
-def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zones: list[ZoneMonitor],
-         heatmap: HeatmapAccumulator | None, hud: dict, anchor: str = "bottom") -> np.ndarray:
+def draw(
+    frame: np.ndarray,
+    tracks: np.ndarray,
+    counters: list[LineCounter],
+    zones: list[ZoneMonitor],
+    heatmap: HeatmapAccumulator | None,
+    hud: dict,
+    anchor: str = "bottom",
+) -> np.ndarray:
     blur = (max(31, frame.shape[1] // 30)) | 1  # heatmap smoothing scales with resolution
-    img = heatmap.overlay(frame, blur_px=blur) if heatmap is not None else frame.copy()
+    img = heatmap.overlay(frame, blur_px=blur, refresh_frames=10) if heatmap is not None else frame.copy()
     s = max(0.5, img.shape[0] / 1080.0)  # scale drawing with resolution
     th = max(1, int(round(2 * s)))
 
@@ -38,8 +47,13 @@ def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zon
         pts = np.asarray(zm.zone.polygon, np.int32)
         cv2.polylines(img, [pts], True, CYAN, th, cv2.LINE_AA)
         x, y = pts[:, 0].min(), pts[:, 1].min()
-        _label(img, f"{zm.zone.name}: {zm.occupancy} now, avg {zm.mean_dwell_s:.1f}s", (x + 4, y + int(24 * s)),
-               0.55 * s, CYAN)
+        _label(
+            img,
+            f"{zm.zone.name}: {zm.occupancy} now, avg {zm.mean_dwell_s:.1f}s",
+            (x + 4, y + int(24 * s)),
+            0.55 * s,
+            CYAN,
+        )
 
     for row in tracks:
         x1, y1, x2, y2, tid = (int(v) for v in row[:5])
@@ -61,21 +75,32 @@ def draw(frame: np.ndarray, tracks: np.ndarray, counters: list[LineCounter], zon
         if lc.line.invert:
             nx, ny = -nx, -ny
         L = 60 * s
-        cv2.arrowedLine(img, (int(mx), int(my)), (int(mx + nx * L), int(my + ny * L)), GREEN, th, cv2.LINE_AA,
-                        tipLength=0.35)
+        cv2.arrowedLine(
+            img, (int(mx), int(my)), (int(mx + nx * L), int(my + ny * L)), GREEN, th, cv2.LINE_AA, tipLength=0.35
+        )
         _label(img, "IN", (int(mx + nx * L) + 4, int(my + ny * L) + 4), 0.5 * s, BLACK, GREEN)
         _label(img, lc.line.name, (p1[0] + 4, p1[1] - 6), 0.5 * s, BLACK, YELLOW)
 
     # counter panel (top-left)
     y = int(34 * s)
     for lc in counters:
-        _label(img, f"{lc.line.name}  IN {lc.count_in}   OUT {lc.count_out}", (int(12 * s), y), 1.1 * s, WHITE,
-               (30, 30, 30), max(2, th))
+        _label(
+            img,
+            f"{lc.line.name}  IN {lc.count_in}   OUT {lc.count_out}",
+            (int(12 * s), y),
+            1.1 * s,
+            WHITE,
+            (30, 30, 30),
+            max(2, th),
+        )
         y += int(46 * s)
     # HUD (top-right)
-    lines = [f"{hud.get('engine', '')}", f"FPS {hud.get('fps', 0):.1f}",
-             f"latency p50 {hud.get('p50', 0):.1f} ms  p95 {hud.get('p95', 0):.1f} ms",
-             f"people {len(tracks)}"]
+    lines = [
+        f"{hud.get('engine', '')}",
+        f"FPS {hud.get('fps', 0):.1f}",
+        f"latency p50 {hud.get('p50', 0):.1f} ms  p95 {hud.get('p95', 0):.1f} ms",
+        f"people {len(tracks)}",
+    ]
     if hud.get("device"):
         lines.append(hud["device"])
     y = int(36 * s)
@@ -97,10 +122,35 @@ class VideoWriter:
         ff = shutil.which("ffmpeg")
         if codec == "auto" and ff:
             self._proc = subprocess.Popen(
-                [ff, "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}",
-                 "-r", f"{fps:.3f}", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
-                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(self.path)],
-                stdin=subprocess.PIPE)
+                [
+                    ff,
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "bgr24",
+                    "-s",
+                    f"{width}x{height}",
+                    "-r",
+                    f"{fps:.3f}",
+                    "-i",
+                    "-",
+                    "-c:v",
+                    "libx264",
+                    "-preset",
+                    "veryfast",
+                    "-crf",
+                    "26",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-movflags",
+                    "+faststart",
+                    str(self.path),
+                ],
+                stdin=subprocess.PIPE,
+            )
             self.codec = "h264(ffmpeg)"
         else:
             self._cv = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))

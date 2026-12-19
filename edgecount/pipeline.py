@@ -10,6 +10,7 @@ Latency definitions (milliseconds, per frame, measured with time.perf_counter):
   e2e_ms   = det_ms + track_ms + count_ms   (the "processing latency" reported in results)
   loop_ms  = full iteration incl. frame decode/read, annotation and video encode
 """
+
 from __future__ import annotations
 
 import json
@@ -55,9 +56,18 @@ class LiveState:
 
 
 class SourceRunner(threading.Thread):
-    def __init__(self, app: AppConfig, src: SourceConfig, out_dir: Path, events: EventLogger, state: LiveState,
-                 stop: threading.Event, max_frames: int | None = None, record_timings: bool = True,
-                 device_label: str = ""):
+    def __init__(
+        self,
+        app: AppConfig,
+        src: SourceConfig,
+        out_dir: Path,
+        events: EventLogger,
+        state: LiveState,
+        stop: threading.Event,
+        max_frames: int | None = None,
+        record_timings: bool = True,
+        device_label: str = "",
+    ):
         super().__init__(name=f"src-{src.name}", daemon=True)
         self.app, self.src, self.out_dir = app, src, out_dir
         self.events, self.state, self.stop_evt = events, state, stop
@@ -81,8 +91,13 @@ class SourceRunner(threading.Thread):
         from .source import VideoSource
 
         app, out = self.app, self.out_dir
-        vs = VideoSource(self.src.uri, loop=self.src.loop, realtime=self.src.realtime, fps=self.src.fps,
-                         use_gstreamer=self.src.use_gstreamer)
+        vs = VideoSource(
+            self.src.uri,
+            loop=self.src.loop,
+            realtime=self.src.realtime,
+            fps=self.src.fps,
+            use_gstreamer=self.src.use_gstreamer,
+        )
         src = self.src.resolved(vs.width, vs.height)
         det = Detector(app.model)
         trk = Tracker(app.tracker, frame_rate=vs.fps)
@@ -90,8 +105,16 @@ class SourceRunner(threading.Thread):
         zones = [ZoneMonitor(z, fps=vs.fps, max_age_frames=int(vs.fps)) for z in src.zones]
         heat = HeatmapAccumulator(vs.width, vs.height, cell=src.heatmap_cell)
         engine = f"{det.backend} {Path(app.model.weights).name} @{app.model.imgsz}"
-        log.info("source %s: %s %dx%d @ %.2f fps via %s, engine %s", src.name, src.uri, vs.width, vs.height,
-                 vs.fps, vs.backend, engine)
+        log.info(
+            "source %s: %s %dx%d @ %.2f fps via %s, engine %s",
+            src.name,
+            src.uri,
+            vs.width,
+            vs.height,
+            vs.fps,
+            vs.backend,
+            engine,
+        )
 
         writer = None
         if app.output.save_video:
@@ -131,14 +154,28 @@ class SourceRunner(threading.Thread):
             heat.add(p for _, p in pts)
             for lc in counters:
                 for ev in lc.update(frame_idx, pts):
-                    self.events.log(source=src.name, frame=frame_idx, video_s=round(video_s, 3), event="cross",
-                                    name=ev.line, track_id=ev.track_id, direction=ev.direction,
-                                    count_in=lc.count_in, count_out=lc.count_out)
+                    self.events.log(
+                        source=src.name,
+                        frame=frame_idx,
+                        video_s=round(video_s, 3),
+                        event="cross",
+                        name=ev.line,
+                        track_id=ev.track_id,
+                        direction=ev.direction,
+                        count_in=lc.count_in,
+                        count_out=lc.count_out,
+                    )
             for zm in zones:
                 for ev in zm.update(frame_idx, pts):
-                    self.events.log(source=src.name, frame=frame_idx, video_s=round(video_s, 3),
-                                    event=f"zone_{ev.event}", name=ev.zone, track_id=ev.track_id,
-                                    dwell_s=ev.dwell_s if ev.event == "exit" else "")
+                    self.events.log(
+                        source=src.name,
+                        frame=frame_idx,
+                        video_s=round(video_s, 3),
+                        event=f"zone_{ev.event}",
+                        name=ev.zone,
+                        track_id=ev.track_id,
+                        dwell_s=ev.dwell_s if ev.event == "exit" else "",
+                    )
             t3 = time.perf_counter()
 
             det_ms, trk_ms, cnt_ms = (t1 - t0) * 1e3, (t2 - t1) * 1e3, (t3 - t2) * 1e3
@@ -149,8 +186,13 @@ class SourceRunner(threading.Thread):
             if writer is not None:
                 recent = e2e_hist[-300:]
                 fps_now = (len(loop_hist[-30:]) / (sum(loop_hist[-30:]) / 1e3)) if loop_hist else 0.0
-                hud = {"engine": engine, "fps": fps_now, "p50": percentile(recent, 50), "p95": percentile(recent, 95),
-                       "device": self.device_label}
+                hud = {
+                    "engine": engine,
+                    "fps": fps_now,
+                    "p50": percentile(recent, 50),
+                    "p95": percentile(recent, 95),
+                    "device": self.device_label,
+                }
                 img = draw(frame, tracks, counters, zones, heat if app.output.draw_heatmap else None, hud, src.anchor)
                 t4 = time.perf_counter()
                 writer.write(img)
@@ -162,16 +204,40 @@ class SourceRunner(threading.Thread):
             last_frame = frame
             if self.record_timings:
                 sp = d.speed_ms or {}
-                self.timings.append((frame_idx, round((t_read - t_loop) * 1e3, 3), round(sp.get("preprocess", 0), 3),
-                                     round(sp.get("inference", 0), 3), round(sp.get("postprocess", 0), 3),
-                                     round(det_ms, 3), round(trk_ms, 3), round(cnt_ms, 3), round(e2e, 3),
-                                     round(ann_ms, 3), round(wr_ms, 3), round(loop_ms, 3), len(d.xyxy), len(tracks)))
+                self.timings.append(
+                    (
+                        frame_idx,
+                        round((t_read - t_loop) * 1e3, 3),
+                        round(sp.get("preprocess", 0), 3),
+                        round(sp.get("inference", 0), 3),
+                        round(sp.get("postprocess", 0), 3),
+                        round(det_ms, 3),
+                        round(trk_ms, 3),
+                        round(cnt_ms, 3),
+                        round(e2e, 3),
+                        round(ann_ms, 3),
+                        round(wr_ms, 3),
+                        round(loop_ms, 3),
+                        len(d.xyxy),
+                        len(tracks),
+                    )
+                )
 
             now = time.perf_counter()
             if app.output.state_every_s > 0 and now - last_state >= app.output.state_every_s:
                 last_state = now
-                self._publish(src, counters, zones, heat, e2e_hist, processed, now - t_start, len(tracks), engine,
-                              frame if app.output.draw_heatmap else None)
+                self._publish(
+                    src,
+                    counters,
+                    zones,
+                    heat,
+                    e2e_hist,
+                    processed,
+                    now - t_start,
+                    len(tracks),
+                    engine,
+                    frame if app.output.draw_heatmap else None,
+                )
             if self.max_frames and processed >= self.max_frames:
                 break
 
@@ -179,19 +245,35 @@ class SourceRunner(threading.Thread):
         epoch_end = time.time()
         for zm in zones:
             for ev in zm.flush(frame_idx):
-                self.events.log(source=src.name, frame=frame_idx, event="zone_exit", name=ev.zone,
-                                track_id=ev.track_id, dwell_s=ev.dwell_s)
+                self.events.log(
+                    source=src.name,
+                    frame=frame_idx,
+                    event="zone_exit",
+                    name=ev.zone,
+                    track_id=ev.track_id,
+                    dwell_s=ev.dwell_s,
+                )
         if writer is not None:
             writer.close()
         vs.release()
         self.summary = {
-            "source": src.name, "uri": src.uri, "backend": vs.backend, "width": vs.width, "height": vs.height,
-            "source_fps": vs.fps, "engine": engine, "frames": processed, "wall_s": round(wall, 3),
-            "t_start_epoch": round(epoch_start, 3) if t_start else None, "t_end_epoch": round(epoch_end, 3),
+            "source": src.name,
+            "uri": src.uri,
+            "backend": vs.backend,
+            "width": vs.width,
+            "height": vs.height,
+            "source_fps": vs.fps,
+            "engine": engine,
+            "frames": processed,
+            "wall_s": round(wall, 3),
+            "t_start_epoch": round(epoch_start, 3) if t_start else None,
+            "t_end_epoch": round(epoch_end, 3),
             "fps": round(processed / wall, 3) if wall > 0 else 0.0,
-            "e2e_ms_p50": round(percentile(e2e_hist, 50), 3), "e2e_ms_p95": round(percentile(e2e_hist, 95), 3),
+            "e2e_ms_p50": round(percentile(e2e_hist, 50), 3),
+            "e2e_ms_p95": round(percentile(e2e_hist, 95), 3),
             "e2e_ms_mean": round(float(np.mean(e2e_hist)), 3) if e2e_hist else 0.0,
-            "loop_ms_p50": round(percentile(loop_hist, 50), 3), "loop_ms_p95": round(percentile(loop_hist, 95), 3),
+            "loop_ms_p50": round(percentile(loop_hist, 50), 3),
+            "loop_ms_p95": round(percentile(loop_hist, 95), 3),
             "lines": {lc.line.name: {"in": lc.count_in, "out": lc.count_out} for lc in counters},
             "zones": {zm.zone.name: {"visits": zm.visits, "mean_dwell_s": round(zm.mean_dwell_s, 3)} for zm in zones},
             "hottest_cells": heat.hottest_cells(5),
@@ -201,27 +283,43 @@ class SourceRunner(threading.Thread):
 
     def _publish(self, src, counters, zones, heat, e2e_hist, processed, wall, people, engine, frame) -> None:
         recent = e2e_hist[-300:]
-        self.state.update(src.name, {
-            "engine": engine, "frames": processed, "fps": round(processed / wall, 2) if wall > 0 else 0.0,
-            "e2e_ms_p50": round(percentile(recent, 50), 2), "e2e_ms_p95": round(percentile(recent, 95), 2),
-            "people": people,
-            "lines": {lc.line.name: {"in": lc.count_in, "out": lc.count_out} for lc in counters},
-            "zones": {zm.zone.name: {"occupancy": zm.occupancy, "visits": zm.visits,
-                                     "mean_dwell_s": round(zm.mean_dwell_s, 2)} for zm in zones},
-        })
+        self.state.update(
+            src.name,
+            {
+                "engine": engine,
+                "frames": processed,
+                "fps": round(processed / wall, 2) if wall > 0 else 0.0,
+                "e2e_ms_p50": round(percentile(recent, 50), 2),
+                "e2e_ms_p95": round(percentile(recent, 95), 2),
+                "people": people,
+                "lines": {lc.line.name: {"in": lc.count_in, "out": lc.count_out} for lc in counters},
+                "zones": {
+                    zm.zone.name: {
+                        "occupancy": zm.occupancy,
+                        "visits": zm.visits,
+                        "mean_dwell_s": round(zm.mean_dwell_s, 2),
+                    }
+                    for zm in zones
+                },
+            },
+        )
         self.state.flush()
         if frame is not None:
             try:
                 import cv2
 
-                cv2.imwrite(str(self.out_dir / f"heatmap_{src.name}.jpg"), heat.overlay(frame, alpha=0.55),
-                            [cv2.IMWRITE_JPEG_QUALITY, 80])
+                cv2.imwrite(
+                    str(self.out_dir / f"heatmap_{src.name}.jpg"),
+                    heat.overlay(frame, alpha=0.55),
+                    [cv2.IMWRITE_JPEG_QUALITY, 80],
+                )
             except Exception:  # dashboard image is best effort
                 log.debug("heatmap image write failed", exc_info=True)
 
 
-TIMING_HEADER = ("frame,read_ms,pre_ms,infer_ms,post_ms,det_ms,track_ms,count_ms,e2e_ms,annotate_ms,write_ms,"
-                 "loop_ms,n_det,n_tracks")
+TIMING_HEADER = (
+    "frame,read_ms,pre_ms,infer_ms,post_ms,det_ms,track_ms,count_ms,e2e_ms,annotate_ms,write_ms,loop_ms,n_det,n_tracks"
+)
 
 
 def run(app: AppConfig, max_frames: int | None = None, record_timings: bool = True, device_label: str = "") -> dict:
@@ -231,8 +329,9 @@ def run(app: AppConfig, max_frames: int | None = None, record_timings: bool = Tr
     events = EventLogger(out, app.output.events_csv, app.output.events_jsonl)
     state = LiveState(out / "state.json")
     stop = threading.Event()
-    runners = [SourceRunner(app, s, out, events, state, stop, max_frames, record_timings, device_label)
-               for s in app.sources]
+    runners = [
+        SourceRunner(app, s, out, events, state, stop, max_frames, record_timings, device_label) for s in app.sources
+    ]
     t0 = time.perf_counter()
     for r in runners:
         r.start()
@@ -255,10 +354,14 @@ def run(app: AppConfig, max_frames: int | None = None, record_timings: bool = Tr
                 fh.writelines(",".join(str(v) for v in row) + "\n" for row in r.timings)
     per = [r.summary for r in runners if r.summary]
     summary = {
-        "finished": now_iso(), "wall_s_incl_startup": round(wall, 3), "n_sources": len(runners),
-        "model": asdict(app.model), "tracker": asdict(app.tracker),
+        "finished": now_iso(),
+        "wall_s_incl_startup": round(wall, 3),
+        "n_sources": len(runners),
+        "model": asdict(app.model),
+        "tracker": asdict(app.tracker),
         "aggregate_fps": round(sum(s["frames"] for s in per) / max(s["wall_s"] for s in per), 3) if per else 0.0,
-        "sources": per, "errors": {r.src.name: r.error for r in runners if r.error},
+        "sources": per,
+        "errors": {r.src.name: r.error for r in runners if r.error},
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary

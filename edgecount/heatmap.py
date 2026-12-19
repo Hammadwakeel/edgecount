@@ -1,4 +1,5 @@
 """Occupancy heatmap and zone dwell accounting (numpy core; OpenCV only for rendering)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -59,30 +60,46 @@ class HeatmapAccumulator:
 
     def render(self, blur_px: int = 31) -> np.ndarray:
         """BGR uint8 colour map at full frame size (requires OpenCV)."""
+        colour, _ = self._render_small(blur_px)
         import cv2
 
-        norm = (self.normalized() * 255).astype(np.uint8)
-        big = cv2.resize(norm, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
-        if blur_px > 1:
-            k = blur_px | 1
-            big = cv2.GaussianBlur(big, (k, k), 0)
-            m = int(big.max())
-            if m > 0:
-                big = (big.astype(np.float32) * (255.0 / m)).astype(np.uint8)
-        return cv2.applyColorMap(big, cv2.COLORMAP_JET)
+        return cv2.resize(colour, (self.width, self.height), interpolation=cv2.INTER_LINEAR)
 
-    def overlay(self, frame: np.ndarray, alpha: float = 0.45, blur_px: int = 31) -> np.ndarray:
-        """Blend the heatmap over ``frame`` only where there is activity."""
+    def _render_small(self, blur_px: int, scale: int = 4) -> tuple[np.ndarray, np.ndarray]:
+        """Colour map and alpha mask at 1/``scale`` of the frame size (cheap to blur)."""
+        import cv2
+
+        sw, sh = max(1, self.width // scale), max(1, self.height // scale)
+        norm = cv2.resize(self.normalized(), (sw, sh), interpolation=cv2.INTER_LINEAR)
+        k = max(3, (blur_px // scale) | 1)
+        smooth = cv2.GaussianBlur(norm, (k, k), 0)
+        m = float(smooth.max())
+        if m > 0:
+            smooth = smooth / m
+        colour = cv2.applyColorMap((smooth * 255).astype(np.uint8), cv2.COLORMAP_JET)
+        mask = cv2.GaussianBlur((norm > 0.02).astype(np.float32), (k, k), 0)
+        return colour, np.clip(mask, 0.0, 1.0)
+
+    def overlay(self, frame: np.ndarray, alpha: float = 0.45, blur_px: int = 31, refresh_frames: int = 1) -> np.ndarray:
+        """Blend the heatmap over ``frame`` where there is activity.
+
+        The colour map is rendered at 1/4 resolution and cached for ``refresh_frames`` calls,
+        which keeps annotation cheap at 1080p on an embedded CPU.
+        """
         import cv2
 
         if self.grid.max() <= 0:
-            return frame
-        colour = self.render(blur_px)
-        mask = (cv2.resize(self.normalized(), (self.width, self.height)) > 0.02).astype(np.float32)
-        if blur_px > 1:
-            mask = cv2.GaussianBlur(mask, (blur_px | 1, blur_px | 1), 0)
-        a = (np.clip(mask, 0, 1) * alpha)[..., None]
-        return (frame.astype(np.float32) * (1 - a) + colour.astype(np.float32) * a).astype(np.uint8)
+            return frame.copy()
+        cache = getattr(self, "_ov_cache", None)
+        if cache is None or self.frames - cache[0] >= refresh_frames or cache[1].shape[:2] != frame.shape[:2]:
+            colour, mask = self._render_small(blur_px)
+            size = (frame.shape[1], frame.shape[0])
+            colour = cv2.resize(colour, size, interpolation=cv2.INTER_LINEAR)
+            w2 = cv2.resize(mask, size, interpolation=cv2.INTER_LINEAR) * alpha
+            cache = (self.frames, colour, (1.0 - w2).astype(np.float32), w2.astype(np.float32))
+            self._ov_cache = cache
+        _, colour, w1, w2 = cache
+        return cv2.blendLinear(frame, colour, w1, w2)
 
 
 def point_in_polygon(pt: Point, polygon: Iterable[Point]) -> bool:

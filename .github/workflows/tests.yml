@@ -1,11 +1,11 @@
-name: tests
+name: ci
 
 on:
   push:
   pull_request:
 
 jobs:
-  unit:
+  lint-and-test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -15,9 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install (no GPU, no Ultralytics needed for the unit tests)
+      - name: Install (no GPU and no Ultralytics needed for the unit tests)
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[test]"
-      - name: Run unit tests
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Unit tests
         run: pytest -q

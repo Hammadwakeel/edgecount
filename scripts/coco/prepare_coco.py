@@ -14,6 +14,7 @@ Splits val2017 (5000 images) into two DISJOINT sets with a fixed seed:
 COCO images: annotations CC BY 4.0, images under their Flickr licences (https://cocodataset.org/#termsofuse).
 Nothing from COCO is committed to the repository.
 """
+
 import argparse
 import hashlib
 import random
@@ -22,8 +23,10 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-VAL_URLS = ["http://images.cocodataset.org/zips/val2017.zip",
-            "https://huggingface.co/datasets/nyanko7/coco-hosted/resolve/main/val2017.zip"]
+VAL_URLS = [
+    "http://images.cocodataset.org/zips/val2017.zip",
+    "https://huggingface.co/datasets/nyanko7/coco-hosted/resolve/main/val2017.zip",
+]
 VAL_MD5 = "442b8da7639aecaf257c1dceb8ba8c80"
 LABELS_URL = "https://github.com/ultralytics/assets/releases/download/v0.0.0/coco2017labels.zip"
 

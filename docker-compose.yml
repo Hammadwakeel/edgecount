@@ -1,6 +1,6 @@
 # One-command run on a Jetson:   docker compose up
 #   1st time only, build the TensorRT engines on the device (they are GPU/TensorRT specific):
-#   docker compose run --rm --entrypoint python edgecount scripts/jetson/export_engines.py --only fp16
+#   docker compose run --rm --entrypoint python3 edgecount scripts/jetson/export_engines.py --only fp16
 # Dashboard: http://<jetson-ip>:8080
 services:
   edgecount:

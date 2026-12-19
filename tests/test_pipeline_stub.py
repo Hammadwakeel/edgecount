@@ -1,4 +1,5 @@
 """End-to-end pipeline run with a stub detector/tracker on a synthetic video (needs OpenCV, no GPU)."""
+
 import json
 
 import numpy as np
@@ -31,8 +32,13 @@ class StubDetector:
     def __call__(self, frame):
         self.i += 1
         b = _box(self.i)
-        return det_mod.Detections(b, np.array([0.9], np.float32), np.array([0.0], np.float32), None,
-                                  {"preprocess": 1.0, "inference": 2.0, "postprocess": 0.5})
+        return det_mod.Detections(
+            b,
+            np.array([0.9], np.float32),
+            np.array([0.0], np.float32),
+            None,
+            {"preprocess": 1.0, "inference": 2.0, "postprocess": 0.5},
+        )
 
 
 class StubTracker:
@@ -60,13 +66,21 @@ def test_pipeline_counts_and_outputs(tmp_path, video, monkeypatch):
     monkeypatch.setattr(det_mod, "Detector", StubDetector)
     monkeypatch.setattr(det_mod, "Tracker", StubTracker)
     out = tmp_path / "run"
-    cfg = parse_config({
-        "model": {"weights": "stub.pt"},
-        "output": {"dir": str(out), "save_video": True, "video_codec": "mp4v", "state_every_s": 0.01},
-        "sources": [{"name": "cam", "uri": str(video), "coords": "normalized",
-                     "lines": [{"name": "door", "p1": [0.1, 0.5], "p2": [0.9, 0.5]}],
-                     "zones": [{"name": "top", "polygon": [[0, 0], [1, 0], [1, 0.4], [0, 0.4]]}]}],
-    })
+    cfg = parse_config(
+        {
+            "model": {"weights": "stub.pt"},
+            "output": {"dir": str(out), "save_video": True, "video_codec": "mp4v", "state_every_s": 0.01},
+            "sources": [
+                {
+                    "name": "cam",
+                    "uri": str(video),
+                    "coords": "normalized",
+                    "lines": [{"name": "door", "p1": [0.1, 0.5], "p2": [0.9, 0.5]}],
+                    "zones": [{"name": "top", "polygon": [[0, 0], [1, 0], [1, 0.4], [0, 0.4]]}],
+                }
+            ],
+        }
+    )
     s = run(cfg)
     assert not s["errors"], s["errors"]
     src = s["sources"][0]

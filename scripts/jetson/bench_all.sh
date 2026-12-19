@@ -9,7 +9,7 @@ OUT=results/raw
 mkdir -p "$OUT"
 DOCKER=${DOCKER:-docker}
 
-dr() { $DOCKER run --rm --runtime nvidia --ipc host -v "$PWD":/app -w /app --entrypoint python "$IMG" "$@"; }
+dr() { $DOCKER run --rm --runtime nvidia --ipc host -v "$PWD":/app -w /app --entrypoint python3 "$IMG" "$@"; }
 
 with_power() {  # with_power <tag> <cmd...>: tegrastats (200 ms) around a command
   local tag=$1; shift

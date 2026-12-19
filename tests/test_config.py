@@ -72,23 +72,26 @@ def test_example_configs_are_valid():
         load_config(f)
 
 
-@pytest.mark.parametrize("raw, msg", [
-    ({}, "sources"),
-    ({"sources": []}, "sources"),
-    ({"sources": [{"name": "a"}]}, "uri"),
-    ({"sources": [{"uri": "a"}, {"uri": "b", "name": "cam0"}]}, "duplicate source"),
-    ({"sources": [{"uri": "a", "lines": [{"p1": [0, 0], "p2": [0, 0]}]}]}, "differ"),
-    ({"sources": [{"uri": "a", "lines": [{"p1": [0, 0]}]}]}, "p2"),
-    ({"sources": [{"uri": "a", "lines": [{"p1": [0, "x"], "p2": [1, 1]}]}]}, "numbers"),
-    ({"sources": [{"uri": "a", "zones": [{"polygon": [[0, 0], [1, 1]]}]}]}, "3 points"),
-    ({"sources": [{"uri": "a", "coords": "normalized", "lines": [{"p1": [0, 0], "p2": [2, 1]}]}]}, "within"),
-    ({"sources": [{"uri": "a", "colour": "red"}]}, "unknown"),
-    ({"sources": [{"uri": "a"}], "model": {"conf": 1.5}}, "conf"),
-    ({"sources": [{"uri": "a"}], "model": {"imgsz": 650}}, "multiple of 32"),
-    ({"sources": [{"uri": "a"}], "model": {"wieghts": "x"}}, "unknown"),
-    ({"sources": [{"uri": "a"}], "tracker": {"type": "sort"}}, "tracker"),
-    ({"sources": [{"uri": "a", "anchor": "top"}]}, "anchor"),
-])
+@pytest.mark.parametrize(
+    "raw, msg",
+    [
+        ({}, "sources"),
+        ({"sources": []}, "sources"),
+        ({"sources": [{"name": "a"}]}, "uri"),
+        ({"sources": [{"uri": "a"}, {"uri": "b", "name": "cam0"}]}, "duplicate source"),
+        ({"sources": [{"uri": "a", "lines": [{"p1": [0, 0], "p2": [0, 0]}]}]}, "differ"),
+        ({"sources": [{"uri": "a", "lines": [{"p1": [0, 0]}]}]}, "p2"),
+        ({"sources": [{"uri": "a", "lines": [{"p1": [0, "x"], "p2": [1, 1]}]}]}, "numbers"),
+        ({"sources": [{"uri": "a", "zones": [{"polygon": [[0, 0], [1, 1]]}]}]}, "3 points"),
+        ({"sources": [{"uri": "a", "coords": "normalized", "lines": [{"p1": [0, 0], "p2": [2, 1]}]}]}, "within"),
+        ({"sources": [{"uri": "a", "colour": "red"}]}, "unknown"),
+        ({"sources": [{"uri": "a"}], "model": {"conf": 1.5}}, "conf"),
+        ({"sources": [{"uri": "a"}], "model": {"imgsz": 650}}, "multiple of 32"),
+        ({"sources": [{"uri": "a"}], "model": {"wieghts": "x"}}, "unknown"),
+        ({"sources": [{"uri": "a"}], "tracker": {"type": "sort"}}, "tracker"),
+        ({"sources": [{"uri": "a", "anchor": "top"}]}, "anchor"),
+    ],
+)
 def test_invalid_configs(raw, msg):
     with pytest.raises(ConfigError, match=msg):
         parse_config(raw)

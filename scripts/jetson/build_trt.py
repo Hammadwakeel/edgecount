@@ -15,6 +15,7 @@ same static 1x3x640x640 ONNX:
 The engine file starts with Ultralytics' metadata header (4-byte length + JSON, copied from the
 ONNX metadata), so `YOLO("model.engine")` loads it with the right class names, stride and imgsz.
 """
+
 import argparse
 import json
 import time
@@ -109,8 +110,9 @@ def main() -> None:
     meta = {p.key: p.value for p in onnx.load(a.onnx).metadata_props}
     meta["batch"] = 1
     # Ultralytics eval()s string-valued 'args'/'imgsz'/'names', so use Python reprs like its ONNX metadata
-    meta["args"] = str({"batch": 1, "half": a.precision == "fp16", "int8": a.precision == "int8",
-                        "imgsz": a.imgsz, "dynamic": False})
+    meta["args"] = str(
+        {"batch": 1, "half": a.precision == "fp16", "int8": a.precision == "int8", "imgsz": a.imgsz, "dynamic": False}
+    )
     blob = json.dumps(meta).encode()
     out = Path(a.out)
     with out.open("wb") as fh:
@@ -118,9 +120,16 @@ def main() -> None:
         fh.write(blob)
         fh.write(bytes(serialized))
 
-    rec = {"file": str(out), "seconds": round(time.time() - t0, 1), "size_mb": round(out.stat().st_size / 1e6, 2),
-           "precision": a.precision, "static_shape": list(shape), "tensorrt": trt.__version__,
-           "calibration_images": n_calib, "builder": "scripts/jetson/build_trt.py"}
+    rec = {
+        "file": str(out),
+        "seconds": round(time.time() - t0, 1),
+        "size_mb": round(out.stat().st_size / 1e6, 2),
+        "precision": a.precision,
+        "static_shape": list(shape),
+        "tensorrt": trt.__version__,
+        "calibration_images": n_calib,
+        "builder": "scripts/jetson/build_trt.py",
+    }
     print(json.dumps(rec))
     lp = Path(a.log)
     lp.parent.mkdir(parents=True, exist_ok=True)

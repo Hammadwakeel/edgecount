@@ -16,7 +16,7 @@ dependencies = ["numpy", "pyyaml"]
 # On Jetson these come from the Ultralytics JetPack 6 image (torch/TensorRT/OpenCV built for L4T).
 vision = ["ultralytics>=8.3", "opencv-python"]
 api = ["fastapi", "uvicorn"]
-test = ["pytest", "fastapi", "httpx"]
+test = ["pytest", "fastapi", "httpx", "opencv-python-headless", "ruff"]
 
 [project.scripts]
 edgecount = "edgecount.cli:main"
@@ -29,3 +29,11 @@ edgecount = ["dashboard/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP006", "UP007", "UP035", "UP045", "B905"]

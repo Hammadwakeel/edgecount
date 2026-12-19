@@ -11,6 +11,7 @@ Protocol (fixed before running any detector, see configs/mot17/lines.yaml):
   * accuracy per direction = 1 - |pred - true| / true; total = in + out;
     overall = 1 - sum(|pred - true|) / sum(true) over all sequences and both directions.
 """
+
 import argparse
 import json
 import subprocess
@@ -82,8 +83,14 @@ def main() -> None:
             "model": {"weights": a.weights, "imgsz": 640, "conf": spec.get("conf", 0.1), "classes": [0]},
             "tracker": {"type": "bytetrack"},
             "output": {"dir": str(run_dir), "save_video": bool(a.video), "state_every_s": 0},
-            "sources": [{"name": seq, "uri": str(d / "img1"), "coords": "pixels",
-                         "lines": [{"name": "line", "p1": list(p1), "p2": list(p2), "hysteresis_px": hyst}]}],
+            "sources": [
+                {
+                    "name": seq,
+                    "uri": str(d / "img1"),
+                    "coords": "pixels",
+                    "lines": [{"name": "line", "p1": list(p1), "p2": list(p2), "hysteresis_px": hyst}],
+                }
+            ],
         }
         run_dir.mkdir(parents=True, exist_ok=True)
         cfg_path = run_dir / "config.yaml"
@@ -91,17 +98,33 @@ def main() -> None:
         subprocess.check_call([sys.executable, "-m", "edgecount", "run", "--config", str(cfg_path)])
         summ = json.loads((run_dir / "summary.json").read_text())["sources"][0]
         pred = summ["lines"]["line"]
-        row = {"sequence": seq, "frames": summ["frames"], "fps": summ["fps"], "gt_tracks": true["gt_tracks"],
-               "true_in": true["in"], "true_out": true["out"], "pred_in": pred["in"], "pred_out": pred["out"],
-               "acc_in": acc(pred["in"], true["in"]), "acc_out": acc(pred["out"], true["out"]),
-               "acc_total": acc(pred["in"] + pred["out"], true["in"] + true["out"])}
+        row = {
+            "sequence": seq,
+            "frames": summ["frames"],
+            "fps": summ["fps"],
+            "gt_tracks": true["gt_tracks"],
+            "true_in": true["in"],
+            "true_out": true["out"],
+            "pred_in": pred["in"],
+            "pred_out": pred["out"],
+            "acc_in": acc(pred["in"], true["in"]),
+            "acc_out": acc(pred["out"], true["out"]),
+            "acc_total": acc(pred["in"] + pred["out"], true["in"] + true["out"]),
+        }
         print(json.dumps(row))
         rows.append(row)
     t = sum(r["true_in"] + r["true_out"] for r in rows)
     e = sum(abs(r["pred_in"] - r["true_in"]) + abs(r["pred_out"] - r["true_out"]) for r in rows)
-    result = {"weights": a.weights, "tag": a.tag, "hysteresis_px": spec.get("hysteresis_px", 0),
-              "conf": spec.get("conf", 0.1), "sequences": rows,
-              "overall_accuracy": round(1 - e / t, 4) if t else None, "sum_abs_error": e, "sum_true": t}
+    result = {
+        "weights": a.weights,
+        "tag": a.tag,
+        "hysteresis_px": spec.get("hysteresis_px", 0),
+        "conf": spec.get("conf", 0.1),
+        "sequences": rows,
+        "overall_accuracy": round(1 - e / t, 4) if t else None,
+        "sum_abs_error": e,
+        "sum_true": t,
+    }
     out = Path(a.out) / f"counting_mot17_{a.tag}.json"
     out.write_text(json.dumps(result, indent=2))
     print("overall", result["overall_accuracy"], "->", out)

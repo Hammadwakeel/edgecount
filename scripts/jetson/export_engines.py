@@ -7,8 +7,10 @@ simplified); both engines are then built from that same ONNX by scripts/jetson/b
 INT8 is calibrated on the 300-image calib split from scripts/coco/prepare_coco.py (disjoint from
 the 4700 evaluation images).
 """
+
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -45,14 +47,37 @@ def main() -> None:
         lp = Path(a.log)
         lp.parent.mkdir(parents=True, exist_ok=True)
         prev = json.loads(lp.read_text()) if lp.exists() else {}
-        prev["onnx"] = {"file": str(onnx_path), "seconds": round(time.time() - t0, 1),
-                        "size_mb": round(onnx_path.stat().st_size / 1e6, 2), "builder": "ultralytics export"}
+        prev["onnx"] = {
+            "file": str(onnx_path),
+            "seconds": round(time.time() - t0, 1),
+            "size_mb": round(onnx_path.stat().st_size / 1e6, 2),
+            "builder": "ultralytics export",
+        }
         lp.write_text(json.dumps(prev, indent=2))
+    # Ultralytics' exporter runs on CPU by default and select_device("cpu") sets CUDA_VISIBLE_DEVICES=-1
+    # in this process; the TensorRT builder subprocess must not inherit that.
+    env = {k: v for k, v in os.environ.items() if k != "CUDA_VISIBLE_DEVICES"}
     for prec in ("fp16", "int8"):
         if prec in a.only:
-            subprocess.check_call([sys.executable, str(HERE / "build_trt.py"), "--onnx", str(onnx_path),
-                                   "--precision", prec, "--out", str(out / f"{pt.stem}_{prec}.engine"),
-                                   "--calib-list", a.calib_list, "--imgsz", str(a.imgsz), "--log", a.log])
+            subprocess.check_call(
+                [
+                    sys.executable,
+                    str(HERE / "build_trt.py"),
+                    "--onnx",
+                    str(onnx_path),
+                    "--precision",
+                    prec,
+                    "--out",
+                    str(out / f"{pt.stem}_{prec}.engine"),
+                    "--calib-list",
+                    a.calib_list,
+                    "--imgsz",
+                    str(a.imgsz),
+                    "--log",
+                    a.log,
+                ],
+                env=env,
+            )
 
 
 if __name__ == "__main__":

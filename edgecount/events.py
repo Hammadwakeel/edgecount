@@ -1,4 +1,5 @@
 """Event log (CSV + JSON lines, ISO-8601 timestamps) and hourly aggregation."""
+
 from __future__ import annotations
 
 import csv
@@ -9,8 +10,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
-FIELDS = ["ts", "source", "frame", "video_s", "event", "name", "track_id", "direction",
-          "dwell_s", "count_in", "count_out"]
+FIELDS = [
+    "ts",
+    "source",
+    "frame",
+    "video_s",
+    "event",
+    "name",
+    "track_id",
+    "direction",
+    "dwell_s",
+    "count_in",
+    "count_out",
+]
 
 
 def now_iso() -> str:
@@ -86,5 +98,7 @@ def hourly_counts(events: Iterable[dict]) -> list[dict]:
             continue
         hour = ts.replace(minute=0, second=0, microsecond=0).strftime("%Y-%m-%dT%H:00")
         buckets[(hour, str(e.get("source", "")), str(e.get("name", "")))][e["direction"]] += 1
-    return [{"hour": h, "source": s, "line": ln, "in": v["in"], "out": v["out"]}
-            for (h, s, ln), v in sorted(buckets.items())]
+    return [
+        {"hour": h, "source": s, "line": ln, "in": v["in"], "out": v["out"]}
+        for (h, s, ln), v in sorted(buckets.items())
+    ]

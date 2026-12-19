@@ -4,6 +4,7 @@ RTSP: on a Jetson, OpenCV built with GStreamer can use the hardware decoder thro
 ``nvv4l2decoder``; if that pipeline cannot be opened we fall back to OpenCV/FFmpeg.
 Live sources reconnect with exponential back-off.
 """
+
 from __future__ import annotations
 
 import logging
@@ -18,9 +19,11 @@ IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp"}
 def gst_rtsp_pipeline(uri: str, latency_ms: int = 200, codec: str = "h264") -> str:
     """GStreamer pipeline for Jetson hardware decoding of an RTSP stream into BGR frames."""
     depay = "rtph265depay ! h265parse" if codec == "h265" else "rtph264depay ! h264parse"
-    return (f"rtspsrc location={uri} latency={latency_ms} protocols=tcp ! {depay} ! nvv4l2decoder ! "
-            "nvvidconv ! video/x-raw,format=BGRx ! videoconvert ! video/x-raw,format=BGR ! "
-            "appsink drop=true max-buffers=2 sync=false")
+    return (
+        f"rtspsrc location={uri} latency={latency_ms} protocols=tcp ! {depay} ! nvv4l2decoder ! "
+        "nvvidconv ! video/x-raw,format=BGRx ! videoconvert ! video/x-raw,format=BGR ! "
+        "appsink drop=true max-buffers=2 sync=false"
+    )
 
 
 def gstreamer_available() -> bool:
@@ -36,8 +39,15 @@ def gstreamer_available() -> bool:
 class VideoSource:
     """Iterate frames as ``(frame_index, bgr_frame, timestamp_s)``."""
 
-    def __init__(self, uri: str, loop: bool = False, realtime: bool = False, fps: float | None = None,
-                 use_gstreamer: bool = True, reconnect: bool = True):
+    def __init__(
+        self,
+        uri: str,
+        loop: bool = False,
+        realtime: bool = False,
+        fps: float | None = None,
+        use_gstreamer: bool = True,
+        reconnect: bool = True,
+    ):
         self.uri = uri
         self.loop = loop
         self.realtime = realtime
@@ -77,7 +87,8 @@ class VideoSource:
         if self.kind == "file" and not Path(self.uri).is_file():
             raise FileNotFoundError(self.uri)
         cap = None
-        if self.kind == "stream" and self.uri.lower().startswith("rtsp") and self.use_gstreamer and gstreamer_available():
+        is_rtsp = self.kind == "stream" and self.uri.lower().startswith("rtsp")
+        if is_rtsp and self.use_gstreamer and gstreamer_available():
             cap = cv2.VideoCapture(gst_rtsp_pipeline(self.uri), cv2.CAP_GSTREAMER)
             if cap.isOpened():
                 self.backend = "gstreamer-nvv4l2decoder"
@@ -85,7 +96,10 @@ class VideoSource:
                 log.warning("GStreamer RTSP pipeline failed, falling back to FFmpeg")
                 cap = None
         if cap is None:
-            cap = cv2.VideoCapture(int(self.uri)) if self.kind == "camera" else cv2.VideoCapture(self.uri, cv2.CAP_FFMPEG)
+            if self.kind == "camera":
+                cap = cv2.VideoCapture(int(self.uri))
+            else:
+                cap = cv2.VideoCapture(self.uri, cv2.CAP_FFMPEG)
             self.backend = "ffmpeg" if self.kind != "camera" else "v4l2"
         if not cap.isOpened():
             raise RuntimeError(f"cannot open video source {self.uri!r}")
