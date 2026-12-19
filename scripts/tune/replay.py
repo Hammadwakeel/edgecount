@@ -85,7 +85,8 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path
                 lc.update(f, gt[f])
             gt_cache[seq] = (lc.count_in, lc.count_out)
         t_in, t_out = gt_cache[seq]
-        eng = CountingEngine(engine_cfg(cfg, k), (ln,), fps)
+        ecfg = {**cfg, "anchor": spec["det_anchor"]} if "det_anchor" in spec else cfg  # e.g. head GT (HT21)
+        eng = CountingEngine(engine_cfg(ecfg, k), (ln,), fps)
         off, xyxy, conf, cls, emb = z["offsets"], z["xyxy"], z["conf"], z["cls"], z["emb"].astype(np.float32)
         conf_min = cfg.get("conf", 0.1)
         mot_rows = []

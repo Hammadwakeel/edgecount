@@ -44,7 +44,8 @@ def main() -> None:
     a = ap.parse_args()
     src, out = Path(a.src).resolve(), Path(a.out).resolve()
     raw = src / "crowdhuman_raw"
-    for z in ("CrowdHuman_train01.zip", "CrowdHuman_val.zip"):
+    zips = [f"CrowdHuman_train0{i}.zip" for i in (1, 2, 3)] + ["CrowdHuman_val.zip"]
+    for z in [z for z in zips if (src / z).exists()]:
         marker = raw / (z + ".done")
         if not marker.exists():
             raw.mkdir(parents=True, exist_ok=True)

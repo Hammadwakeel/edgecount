@@ -48,7 +48,7 @@ class SourceConfig:
     lines: tuple[LineConfig, ...] = ()
     zones: tuple[ZoneConfig, ...] = ()
     coords: str = "pixels"  # "pixels" | "normalized"
-    anchor: str = "bottom"  # point of the box used for counting: "bottom" (feet) | "center"
+    anchor: str = "bottom"  # point of the box used for counting: "bottom" (feet) | "center" | "head"
     loop: bool = False
     realtime: bool = False  # file sources: pace to the source fps and drop late frames
     fps: float | None = None  # override the fps reported by the source
@@ -181,8 +181,8 @@ def parse_config(raw: dict) -> AppConfig:
         if coords not in ("pixels", "normalized"):
             raise ConfigError(f"{where}: coords must be 'pixels' or 'normalized'")
         anchor = s.get("anchor", "bottom")
-        if anchor not in ("bottom", "center"):
-            raise ConfigError(f"{where}: anchor must be 'bottom' or 'center'")
+        if anchor not in ("bottom", "center", "head"):
+            raise ConfigError(f"{where}: anchor must be 'bottom', 'center' or 'head'")
 
         lines = []
         line_names: set[str] = set()

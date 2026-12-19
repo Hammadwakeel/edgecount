@@ -1,0 +1,15 @@
+# TEST set, part 2: CroHD / HT21 training sequences (head tracking, static cameras, very crowded).
+# Licence: CC BY-NC-SA 3.0, research use (https://motchallenge.net/data/Head_Tracking_21/). Not committed.
+# Frozen 2026-12-19 before any detector run on HT21; nothing is tuned on HT21. GT is head boxes
+# (class 1 = pedestrian), counted at the head-box centre; EdgeCount counts at the head (head mode) or
+# at the head point of the body box (body mode, anchor "head"). One uniform rule from the scene type
+# (people move up/down the image in all four): horizontal line at y = 0.5 across the image.
+gt_format: mot17
+gt_anchor: head
+det_anchor: head
+root: data/HT21/HT21/train
+sequences:
+  HT21-01: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  HT21-02: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  HT21-03: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  HT21-04: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}

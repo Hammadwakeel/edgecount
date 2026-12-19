@@ -1,0 +1,11 @@
+# TUNING set, part 2 (never used for reported numbers): MOT20 training sequences, static cameras,
+# crowded (CC BY-NC-SA 3.0, https://motchallenge.net). Frozen 2026-12-19 before download finished /
+# any detector run. One uniform rule: horizontal line at y = 0.5 across the image.
+gt_format: mot17
+gt_anchor: foot
+root: data/MOT20/train
+sequences:
+  MOT20-01: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  MOT20-02: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  MOT20-03: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}
+  MOT20-05: {fps: 25, p1: [0.02, 0.50], p2: [0.98, 0.50]}

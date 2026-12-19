@@ -157,4 +157,6 @@ def anchor_point(box_xyxy: Iterable[float], mode: str = "bottom") -> Point:
     """Anchor of a box: bottom-centre (feet) or centre."""
     x1, y1, x2, y2 = (float(v) for v in box_xyxy)
     cx = (x1 + x2) / 2.0
+    if mode == "head":  # approximate head centre of a full-body box (about 1/15 of its height)
+        return (cx, y1 + (y2 - y1) / 15.0)
     return (cx, y2) if mode == "bottom" else (cx, (y1 + y2) / 2.0)

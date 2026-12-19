@@ -1,0 +1,17 @@
+# TEST set, part 1: all seven MOT17 training sequences (CC BY-NC-SA 3.0, https://motchallenge.net).
+# Frozen 2026-12-19 before any detector run on 05/10/11/13; nothing is tuned on these sequences.
+# 02/04/09: lines pre-registered earlier (configs/mot17/lines.yaml). 05/10/11/13 have a MOVING camera,
+# so an image-space line is not a fixed place in the world; they still test whether the tracker keeps
+# one identity per person (GT trajectories are counted with the same image line). One uniform rule,
+# chosen from the scene type only: vertical line at x = 0.5 from y = 0.3 to the bottom edge.
+gt_format: mot17
+gt_anchor: foot
+root: data/MOT17/train
+sequences:
+  MOT17-02-FRCNN: {fps: 30, p1: [0.50, 0.45], p2: [0.50, 1.00], camera: static}
+  MOT17-04-FRCNN: {fps: 30, p1: [0.02, 0.50], p2: [0.98, 0.50], camera: static}
+  MOT17-09-FRCNN: {fps: 30, p1: [0.50, 0.55], p2: [0.50, 1.00], camera: static}
+  MOT17-05-FRCNN: {fps: 14, p1: [0.50, 0.30], p2: [0.50, 1.00], camera: moving}
+  MOT17-10-FRCNN: {fps: 30, p1: [0.50, 0.30], p2: [0.50, 1.00], camera: moving}
+  MOT17-11-FRCNN: {fps: 30, p1: [0.50, 0.30], p2: [0.50, 1.00], camera: moving}
+  MOT17-13-FRCNN: {fps: 25, p1: [0.50, 0.30], p2: [0.50, 1.00], camera: moving}
