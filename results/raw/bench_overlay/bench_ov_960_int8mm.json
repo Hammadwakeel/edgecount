@@ -1,0 +1,87 @@
+{
+  "finished": "2026-12-19T20:02:30.332+00:00",
+  "wall_s_incl_startup": 72.142,
+  "n_sources": 1,
+  "model": {
+    "weights": "models/960/yolo11n_int8mm.engine",
+    "imgsz": 960,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null,
+    "params": {}
+  },
+  "aggregate_fps": 15.205,
+  "sources": [
+    {
+      "source": "atrium",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8mm.engine @960",
+      "frames": 900,
+      "wall_s": 59.192,
+      "t_start_epoch": 1797710490.838,
+      "t_end_epoch": 1797710550.03,
+      "fps": 15.205,
+      "e2e_ms_p50": 43.019,
+      "e2e_ms_p95": 48.82,
+      "e2e_ms_mean": 43.97,
+      "loop_ms_p50": 59.765,
+      "loop_ms_p95": 80.238,
+      "lines": {
+        "west_walkway": {
+          "in": 1,
+          "out": 3
+        },
+        "east_walkway": {
+          "in": 2,
+          "out": 3
+        }
+      },
+      "zones": {
+        "centre_court": {
+          "visits": 21,
+          "mean_dwell_s": 3.653
+        }
+      },
+      "hottest_cells": [
+        [
+          988,
+          1012,
+          231.0
+        ],
+        [
+          988,
+          1004,
+          229.0
+        ],
+        [
+          1076,
+          1012,
+          197.0
+        ],
+        [
+          564,
+          1004,
+          168.0
+        ],
+        [
+          996,
+          988,
+          160.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}

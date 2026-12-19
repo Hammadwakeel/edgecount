@@ -1,0 +1,32 @@
+2026-12-19 19:20:52,305 INFO matplotlib.font_manager: generated new fontManager
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-12-19 19:20:56,821 INFO edgecount.pipeline: source atrium: media_in/pexels_20597684_mall_atrium.mp4 1920x1080 @ 29.97 fps via ffmpeg, engine tensorrt yolo11n_fp16.engine @1280
+Loading models/1280/yolo11n_fp16.engine for TensorRT inference...
+[12/19/2026-19:20:57] [TRT] [I] Loaded engine size: 8 MiB
+[12/19/2026-19:20:57] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +5, now: CPU 0, GPU 5 (MiB)
+[12/19/2026-19:20:57] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +42, now: CPU 0, GPU 47 (MiB)
+{
+  "aggregate_fps": 9.402,
+  "errors": {},
+  "sources": [
+    {
+      "source": "atrium",
+      "frames": 900,
+      "fps": 9.402,
+      "e2e_ms_p50": 81.225,
+      "e2e_ms_p95": 86.868,
+      "lines": {
+        "west_walkway": {
+          "in": 5,
+          "out": 4
+        },
+        "east_walkway": {
+          "in": 4,
+          "out": 5
+        }
+      }
+    }
+  ]
+}
