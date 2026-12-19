@@ -31,6 +31,39 @@ log = logging.getLogger(__name__)
 WARMUP_FRAMES = 10
 
 
+def _prefetch(iterator, stop: threading.Event, size: int = 8):
+    """Run ``iterator`` (frame decoding) in a background thread; OpenCV releases the GIL while decoding."""
+    import queue
+
+    q: queue.Queue = queue.Queue(maxsize=size)
+    end = object()
+
+    def worker():
+        try:
+            for item in iterator:
+                while not stop.is_set():
+                    try:
+                        q.put(item, timeout=0.5)
+                        break
+                    except queue.Full:
+                        continue
+                if stop.is_set():
+                    return
+        except Exception as exc:  # surface decode errors in the consumer
+            q.put(exc)
+        finally:
+            q.put(end)
+
+    threading.Thread(target=worker, name="decode", daemon=True).start()
+    while True:
+        item = q.get()
+        if item is end:
+            return
+        if isinstance(item, Exception):
+            raise item
+        yield item
+
+
 def percentile(values, q: float) -> float:
     return float(np.percentile(np.asarray(values, dtype=np.float64), q)) if len(values) else 0.0
 
@@ -120,7 +153,7 @@ class SourceRunner(threading.Thread):
         if app.output.save_video:
             writer = VideoWriter(out / f"{src.name}_annotated.mp4", vs.width, vs.height, vs.fps, app.output.video_codec)
 
-        it = iter(vs)
+        it = _prefetch(iter(vs), self.stop_evt)  # decode in a background thread
         first = None
         processed = 0
         e2e_hist: list[float] = []

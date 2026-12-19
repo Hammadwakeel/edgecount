@@ -85,6 +85,8 @@ class ModelConfig:
 class TrackerConfig:
     type: str = "bytetrack"  # "bytetrack" | "botsort" (Ultralytics trackers)
     config: str | None = None  # optional path to a custom Ultralytics tracker YAML
+    # Overrides of tracker YAML keys, e.g. {track_buffer: 60, match_thresh: 0.85, track_low_thresh: 0.05}
+    params: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -242,6 +244,8 @@ def parse_config(raw: dict) -> AppConfig:
 
     model = _section(raw, ModelConfig, "model")
     tracker = _section(raw, TrackerConfig, "tracker")
+    if not isinstance(tracker.params, dict):
+        raise ConfigError("tracker.params must be a mapping")
     if tracker.type not in ("bytetrack", "botsort"):
         raise ConfigError("tracker.type must be 'bytetrack' or 'botsort'")
     output = _section(raw, OutputConfig, "output")

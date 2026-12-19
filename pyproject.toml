@@ -10,7 +10,7 @@ readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Hammad Wakeel"}]
 requires-python = ">=3.9"
-dependencies = ["numpy", "pyyaml"]
+dependencies = ["numpy", "pyyaml", "scipy"]
 
 [project.optional-dependencies]
 # On Jetson these come from the Ultralytics JetPack 6 image (torch/TensorRT/OpenCV built for L4T).

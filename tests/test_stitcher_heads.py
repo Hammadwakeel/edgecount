@@ -1,0 +1,74 @@
+import numpy as np
+
+from edgecount.config import LineConfig
+from edgecount.counter import LineCounter
+from edgecount.heads import associate_heads, virtual_foot
+from edgecount.stitcher import StitchConfig, TrackletStitcher
+
+
+def _feed(st, frames):
+    out = []
+    for f, items in frames:
+        out += st.push(f, items)
+    return out + st.flush()
+
+
+def _walk(tid, f0, f1, y0, vy, h=100.0, emb=None):
+    return {f: (tid, (50.0, y0 + vy * (f - f0)), h, emb) for f in range(f0, f1)}
+
+
+def _frames(*tracks, n=60):
+    return [(f, [t[f] for t in tracks if f in t]) for f in range(n)]
+
+
+def test_stitcher_links_track_broken_by_occlusion():
+    a = _walk(1, 0, 10, 40.0, 3.0)  # walks down 3 px/frame, lost at frame 9 (y=67)
+    b = _walk(2, 20, 40, 100.0, 3.0)  # reappears at frame 20 near the extrapolated y=97
+    st = TrackletStitcher(StitchConfig(delay_frames=15, max_gap_frames=30))
+    out = _feed(st, _frames(a, b))
+    gids = {g for _, items in out for g, _ in items}
+    assert gids == {1} and st.links and st.links[0][:2] == (1, 2)
+    # the stitched trajectory crosses y=80 once and is counted once
+    c = LineCounter(LineConfig("l", (0, 80), (200, 80)))
+    for f, items in out:
+        c.update(f, items)
+    assert (c.count_in, c.count_out) == (1, 0)
+
+
+def test_stitcher_respects_motion_gate_and_gap():
+    a = _walk(1, 0, 10, 40.0, 3.0)
+    far = _walk(2, 20, 40, 400.0, 3.0)  # 3+ box heights away from the extrapolation
+    late = _walk(3, 50, 60, 70.0, 0.0)  # gap of 40 > max_gap 30
+    st = TrackletStitcher(StitchConfig(delay_frames=15, max_gap_frames=30, motion_gate=2.0))
+    _feed(st, _frames(a, far, late))
+    assert st.links == []
+
+
+def test_stitcher_uses_appearance_to_pick_the_right_candidate():
+    red, blue = np.array([1.0, 0.0]), np.array([0.0, 1.0])
+    a = _walk(1, 0, 10, 40.0, 3.0, emb=red)
+    b1 = _walk(2, 20, 40, 100.0, 3.0, emb=blue)
+    b2 = _walk(3, 20, 40, 110.0, 3.0, emb=red)  # slightly worse motion, same appearance
+    st = TrackletStitcher(StitchConfig(delay_frames=15, max_gap_frames=30))
+    _feed(st, _frames(a, b1, b2))
+    assert [(x, y) for x, y, _ in st.links] == [(1, 3)]
+
+
+def test_stitcher_output_is_delayed_and_complete():
+    a = _walk(1, 0, 30, 40.0, 1.0)
+    st = TrackletStitcher(StitchConfig(delay_frames=10))
+    first = st.push(0, [a[0]])
+    assert first == []
+    out = _feed(st, _frames(a, n=30)[1:])
+    assert [f for f, _ in out] == list(range(30))
+
+
+def test_associate_heads_and_virtual_foot():
+    bodies = np.array([[0, 0, 40, 160], [100, 20, 140, 180]], float)
+    heads = np.array([[110, 22, 130, 42], [10, 2, 30, 22], [300, 300, 320, 320]], float)
+    m = associate_heads(heads, bodies)
+    assert m.tolist() == [1, 0, -1]
+    assert virtual_foot(heads[0], bodies[1]) == (120.0, 180.0)
+    assert virtual_foot(heads[2], None) == (310.0, 320 + 6.5 * 20)
+    # a body box too short for the head (truncated) is ignored
+    assert virtual_foot(heads[1], np.array([0, 0, 40, 30.0]))[1] == 22 + 6.5 * 20

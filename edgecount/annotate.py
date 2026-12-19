@@ -156,13 +156,30 @@ class VideoWriter:
             self._cv = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
             self.codec = "mp4v(opencv)"
 
+        import queue
+        import threading
+
+        self._q: queue.Queue = queue.Queue(maxsize=16)
+        self._t = threading.Thread(target=self._drain, name="encode", daemon=True)
+        self._t.start()
+
+    def _drain(self) -> None:
+        while True:
+            frame = self._q.get()
+            if frame is None:
+                return
+            if self._proc is not None:
+                self._proc.stdin.write(frame.tobytes())
+            else:
+                self._cv.write(frame)
+
     def write(self, frame: np.ndarray) -> None:
-        if self._proc is not None:
-            self._proc.stdin.write(np.ascontiguousarray(frame).tobytes())
-        else:
-            self._cv.write(frame)
+        """Queue a frame; encoding happens in a background thread (blocks only if 16 frames behind)."""
+        self._q.put(np.ascontiguousarray(frame))
 
     def close(self) -> None:
+        self._q.put(None)
+        self._t.join()
         if self._proc is not None:
             self._proc.stdin.close()
             self._proc.wait()

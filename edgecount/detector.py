@@ -75,11 +75,12 @@ class Tracker:
             from ultralytics.utils import yaml_load as load
 
         path = cfg.config or f"{cfg.type}.yaml"
-        args = IterableSimpleNamespace(**load(check_yaml(path)))
+        args = IterableSimpleNamespace(**{**load(check_yaml(path)), **dict(cfg.params)})
         if cfg.type == "botsort":
             from ultralytics.trackers.bot_sort import BOTSORT
 
-            args.with_reid = False
+            if not cfg.params.get("with_reid"):
+                args.with_reid = False
             self._t = BOTSORT(args=args, frame_rate=int(round(frame_rate)))
         else:
             from ultralytics.trackers.byte_tracker import BYTETracker
