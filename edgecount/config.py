@@ -27,6 +27,12 @@ class LineConfig:
     hysteresis_px: float = 0.0
     # Swap the meaning of in/out without redrawing the line.
     invert: bool = False
+    # A track id may count again only after this many frames (suppresses out/in/out jitter).
+    cooldown_frames: int = 0
+    # Fragment linking: a new track born within this radius (px) of where a track was lost at most
+    # link_max_gap_frames ago inherits that track's side, so ID switches do not lose crossings. 0 = off.
+    link_radius_px: float = 0.0
+    link_max_gap_frames: int = 30
 
 
 @dataclass(frozen=True)
@@ -100,6 +106,9 @@ class AppConfig:
     output: OutputConfig = field(default_factory=OutputConfig)
 
 
+LINE_KEYS = {"name", "p1", "p2", "hysteresis_px", "invert", "cooldown_frames", "link_radius_px", "link_max_gap_frames"}
+
+
 def _point(value: Any, where: str) -> tuple[float, float]:
     if not isinstance(value, (list, tuple)) or len(value) != 2:
         raise ConfigError(f"{where}: expected [x, y], got {value!r}")
@@ -164,7 +173,7 @@ def parse_config(raw: dict) -> AppConfig:
             lw = f"{where}.lines[{j}]"
             if not isinstance(ln, dict):
                 raise ConfigError(f"{lw} must be a mapping")
-            _only_keys(ln, {"name", "p1", "p2", "hysteresis_px", "invert"}, lw)
+            _only_keys(ln, LINE_KEYS, lw)
             lname = str(ln.get("name") or f"line{j}")
             if lname in line_names:
                 raise ConfigError(f"{lw}: duplicate line name '{lname}'")
@@ -175,7 +184,20 @@ def parse_config(raw: dict) -> AppConfig:
             hyst = float(ln.get("hysteresis_px", 0.0))
             if hyst < 0:
                 raise ConfigError(f"{lw}: hysteresis_px must be >= 0")
-            lines.append(LineConfig(lname, p1, p2, hyst, bool(ln.get("invert", False))))
+            extra = {k: ln[k] for k in ("cooldown_frames", "link_max_gap_frames") if k in ln}
+            if any(int(v) < 0 for v in extra.values()) or float(ln.get("link_radius_px", 0)) < 0:
+                raise ConfigError(f"{lw}: cooldown/link values must be >= 0")
+            lines.append(
+                LineConfig(
+                    lname,
+                    p1,
+                    p2,
+                    hyst,
+                    bool(ln.get("invert", False)),
+                    **{k: int(v) for k, v in extra.items()},
+                    link_radius_px=float(ln.get("link_radius_px", 0.0)),
+                )
+            )
 
         zones = []
         for j, z in enumerate(s.get("zones") or []):

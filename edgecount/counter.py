@@ -65,6 +65,8 @@ class _TrackState:
     side: int  # -1 left, +1 right
     point: Point  # last point at which the side was established
     last_frame: int
+    seen: Point = (0.0, 0.0)  # last observed point (for fragment linking)
+    last_count_frame: int = -(10**9)
 
 
 @dataclass
@@ -81,24 +83,49 @@ class LineCounter:
     def net(self) -> int:
         return self.count_in - self.count_out
 
+    def _link(self, frame: int, pt: Point, current: set[int]) -> _TrackState | None:
+        """Hand the state of a recently lost track to a new track id born close to where it vanished.
+
+        Covers ID switches during occlusion: without it, a person whose track restarts past the line
+        is never counted. Enabled when ``line.link_radius_px`` > 0.
+        """
+        r, gap = self.line.link_radius_px, self.line.link_max_gap_frames
+        best, best_d = None, r
+        for tid, st in self._tracks.items():
+            if tid in current or not (0 < frame - st.last_frame <= gap):
+                continue
+            dist = ((st.seen[0] - pt[0]) ** 2 + (st.seen[1] - pt[1]) ** 2) ** 0.5
+            if dist <= best_d:
+                best, best_d = tid, dist
+        return self._tracks.pop(best) if best is not None else None
+
     def update(self, frame: int, tracks: Iterable[tuple[int, Point]]) -> list[CrossingEvent]:
         """Feed this frame's ``(track_id, anchor_point)`` pairs; return new crossing events."""
         events: list[CrossingEvent] = []
         p1, p2, h = self.line.p1, self.line.p2, self.line.hysteresis_px
+        tracks = list(tracks)
+        current = {int(t) for t, _ in tracks}
         for tid, pt in tracks:
+            st = self._tracks.get(tid)
+            if st is None and self.line.link_radius_px > 0:
+                st = self._link(frame, pt, current)
+                if st is not None:
+                    self._tracks[tid] = st
+            if st is not None:
+                st.seen = pt
             d = side_of_line(p1, p2, pt)
             if abs(d) <= h or d == 0.0:
                 # inside the dead band: keep the previous side, only refresh age
-                st = self._tracks.get(tid)
                 if st is not None:
                     st.last_frame = frame
                 continue
             side = 1 if d > 0 else -1
-            st = self._tracks.get(tid)
             if st is None:
-                self._tracks[tid] = _TrackState(side, pt, frame)
+                self._tracks[tid] = _TrackState(side, pt, frame, pt)
                 continue
-            if side != st.side and segments_intersect(st.point, pt, p1, p2):
+            cooled = frame - st.last_count_frame >= self.line.cooldown_frames
+            if side != st.side and segments_intersect(st.point, pt, p1, p2) and cooled:
+                st.last_count_frame = frame
                 direction = "in" if side == 1 else "out"
                 if self.line.invert:
                     direction = "out" if direction == "in" else "in"

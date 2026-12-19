@@ -116,3 +116,43 @@ def test_reset():
     walk(c, 1, [(50, 50), (50, 150)])
     c.reset()
     assert (c.count_in, c.count_out) == (0, 0)
+
+
+def test_cooldown_suppresses_jitter_double_counts():
+    jitter = [(50, 80), (50, 120), (50, 90), (50, 125)]  # out of band each time, flips within 3 frames
+    no_cd = horiz()
+    walk(no_cd, 1, jitter)
+    assert no_cd.count_in + no_cd.count_out == 3
+    cd = horiz(cooldown_frames=10)
+    walk(cd, 1, jitter)
+    assert (cd.count_in, cd.count_out) == (1, 0)
+    walk(cd, 1, [(50, 60)], start=20)  # after the cooldown a real return is counted
+    assert (cd.count_in, cd.count_out) == (1, 1)
+
+
+def test_id_switch_without_linking_loses_the_crossing():
+    c = horiz()
+    walk(c, 1, [(50, 60), (52, 85)])  # track 1 approaches, then is lost (occlusion)
+    walk(c, 2, [(55, 130), (56, 160)], start=5)  # re-detected past the line with a new id
+    assert (c.count_in, c.count_out) == (0, 0)
+
+
+def test_fragment_linking_recovers_crossing_after_id_switch():
+    c = horiz(link_radius_px=60, link_max_gap_frames=10)
+    walk(c, 1, [(50, 60), (52, 85)])
+    ev = walk(c, 2, [(55, 130), (56, 160)], start=5)
+    assert (c.count_in, c.count_out) == (1, 0) and ev[0].track_id == 2
+
+
+def test_linking_respects_radius_gap_and_live_tracks():
+    far = horiz(link_radius_px=20, link_max_gap_frames=10)
+    walk(far, 1, [(50, 60), (52, 85)])
+    walk(far, 2, [(150, 130)], start=5)  # too far away
+    late = horiz(link_radius_px=60, link_max_gap_frames=3)
+    walk(late, 1, [(50, 60), (52, 85)])
+    walk(late, 2, [(55, 130)], start=10)  # lost too long ago
+    live = horiz(link_radius_px=60, link_max_gap_frames=10)
+    live.update(0, [(1, (50, 60))])
+    live.update(1, [(1, (52, 85)), (2, (55, 130))])  # track 1 still visible: no hand-over
+    for c in (far, late, live):
+        assert (c.count_in, c.count_out) == (0, 0)

@@ -100,3 +100,21 @@ def test_invalid_configs(raw, msg):
 def test_missing_file(tmp_path):
     with pytest.raises(ConfigError, match="not found"):
         load_config(tmp_path / "nope.yaml")
+
+
+def test_line_counting_options(tmp_path):
+    raw = {
+        "sources": [
+            {
+                "uri": "a",
+                "lines": [
+                    {"p1": [0, 0], "p2": [9, 9], "cooldown_frames": 15, "link_radius_px": 40, "link_max_gap_frames": 20}
+                ],
+            }
+        ]
+    }
+    ln = parse_config(raw).sources[0].lines[0]
+    assert (ln.cooldown_frames, ln.link_radius_px, ln.link_max_gap_frames) == (15, 40.0, 20)
+    raw["sources"][0]["lines"][0]["cooldown_frames"] = -1
+    with pytest.raises(ConfigError, match=">= 0"):
+        parse_config(raw)
