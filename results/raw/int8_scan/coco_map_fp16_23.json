@@ -1,0 +1,22 @@
+{
+  "model": "models/scan/fp16_23.engine",
+  "data": "data/coco/calib.yaml",
+  "images": 300,
+  "all_classes": {
+    "mAP50_95": 0.27741,
+    "mAP50": 0.40219
+  },
+  "person": {
+    "AP50_95": 0.40934,
+    "AP50": 0.64585,
+    "precision": 0.71083,
+    "recall": 0.57515
+  },
+  "speed_ms_per_image": {
+    "preprocess": 2.025,
+    "inference": 13.071,
+    "loss": 0.029,
+    "postprocess": 8.332
+  },
+  "seconds": 16.1
+}

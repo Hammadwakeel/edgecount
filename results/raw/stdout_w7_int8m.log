@@ -1,0 +1,8 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+Loading models/yolo11n_int8m.engine for TensorRT inference...
+[12/19/2026-14:27:30] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-14:27:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +2, now: CPU 0, GPU 2 (MiB)
+[12/19/2026-14:27:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 0, GPU 11 (MiB)
+{"tag": "w7_int8m", "aggregate_fps": 29.359, "per_stream": [[29.359, 34.133, 36.074]], "errors": {}}
