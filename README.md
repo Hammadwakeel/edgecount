@@ -7,9 +7,13 @@ Everything runs on the device, so no video leaves the store.
 
 ![EdgeCount demo](media/demo.gif)
 
-*Real Jetson Orin Nano output (TensorRT INT8). Full 30-60 s video: [media/demo.mp4](media/demo.mp4).*
+*Real Jetson Orin Nano output (TensorRT FP16, 15 W mode). Full 48 s video (H.264, 1280x720): [media/demo.mp4](media/demo.mp4).*
 
-<!-- RESULTS_AT_A_GLANCE -->
+**Measured on a Jetson Orin Nano 8 GB (L4T R36.3, `nvpmodel` 15W, the highest mode on this image):**
+24.6 FPS for one 1080p stream with TensorRT FP16 (e2e latency p50 33.5 ms, 5.6 W board power), 47.5 FPS
+aggregate over 2 streams with INT8. FP16 keeps the PyTorch accuracy (person AP50-95 0.525 on COCO);
+the INT8 engine is faster but loses 10.7 AP points. Counting accuracy on MOT17 is **72%**, below the
+90% target of a typical client brief; see [Results](#results) and [Limitations](#limitations).
 
 ## Who needs it
 
@@ -80,7 +84,7 @@ One YAML file lists the model, tracker, outputs and cameras. Coordinates can be 
 
 ```yaml
 model:
-  weights: models/yolo11n_int8.engine   # .pt | .onnx | .engine
+  weights: models/yolo11n_fp16.engine   # .pt | .onnx | .engine
   imgsz: 640
   conf: 0.1                              # low on purpose: ByteTrack also uses low-score boxes
   classes: [0]                           # COCO person
@@ -126,7 +130,61 @@ live sources reconnect with exponential back-off.
 
 ## Results
 
-<!-- RESULTS -->
+All numbers come from [results/summary.md](results/summary.md) (generated from `results/raw/`). Hardware:
+Jetson Orin Nano 8 GB (`Engineering Reference Developer Kit Super` per device tree), L4T R36.3, `nvpmodel`
+mode 0 = 15W, the higher of the two modes on this image (15W, 7W), left unchanged; Docker image built from
+`ultralytics/ultralytics:8.3.49-jetson-jetpack6` (TensorRT 8.6.2, torch 2.3.0). Idle board power: 3.08 W.
+
+### Throughput, latency, power (YOLO11n, 640 px, 1920x1080 clip, headless)
+
+Pipeline: decode (OpenCV/FFmpeg on CPU) -> detect -> ByteTrack -> line counter, no drawing. 1500 frames per stream
+after warm-up. `e2e` = predict (letterbox + inference + NMS) + tracking + counting. Power = mean `VDD_IN`
+(whole board) from `tegrastats` at 200 ms during the processing window.
+
+| Backend | Streams | FPS / stream | Aggregate FPS | e2e p50 (ms) | e2e p95 (ms) | Inference p50 (ms) | Board power (W) | mJ / frame |
+|---|---|---|---|---|---|---|---|---|
+| PyTorch FP32 | 1 | 21.3 | 21.3 | 40.2 | 41.2 | 24.0 | 6.40 | 300 |
+| ONNX Runtime (CUDA EP) | 1 | 19.3 | 19.3 | 47.6 | 49.2 | 30.1 | 7.29 | 378 |
+| **TensorRT FP16** (default) | 1 | **24.6** | 24.6 | **33.5** | 35.0 | 12.3 | 5.58 | 227 |
+| TensorRT INT8 | 1 | 29.2 | 29.2 | 27.7 | 29.2 | 9.7 | 5.52 | 189 |
+| TensorRT INT8 | 2 | 23.8 | 47.5 | 33.4 | 37.8 | 10.0 | 6.24 | 131 |
+| TensorRT INT8 | 4 | 12.1 | 48.3 | 71.0 | 93.7 | 12.1 | 6.35 | 131 |
+
+With drawing + heatmap + H.264 encoding (the demo video), FP16 runs at 15.2 FPS on one 1080p stream.
+GPU inference is only ~10-12 ms of each frame; the rest is CPU work in Python (letterbox, NMS, tracking, decode),
+which is why throughput saturates at ~48 FPS beyond two streams.
+
+### Detection accuracy cost of INT8 (COCO val2017)
+
+4700 val2017 images not used for calibration (the other 300 calibrated INT8), Ultralytics validator, 640 px.
+
+| Model | Person AP50-95 | Person AP50 | All-class mAP50-95 |
+|---|---|---|---|
+| PyTorch FP32 | 0.5249 | 0.7533 | 0.3934 |
+| TensorRT FP16 | 0.5249 | 0.7533 | 0.3936 |
+| TensorRT INT8 (entropy calibration, 300 images) | 0.4175 | 0.6470 | 0.2591 |
+| TensorRT INT8, Detect head kept in FP16 | 0.4167 | 0.6464 | 0.2590 |
+
+INT8 minus FP16: **-10.7 points person AP50-95**. Both engines are static 1x3x640x640 builds from the same ONNX
+([scripts/jetson/build_trt.py](scripts/jetson/build_trt.py)). Keeping the head in FP16 did not help, so the loss
+comes from the quantised backbone/neck; FP16 is the default engine.
+
+### Counting accuracy (MOT17 ground truth)
+
+Static-camera MOT17 training sequences 02, 04, 09, one counting line each, fixed before any detector run
+([configs/mot17/lines.yaml](configs/mot17/lines.yaml)). True in/out counts come from the GT tracks through the same
+counter. Accuracy = 1 - |pred - true| / true, overall = 1 - sum|errors| / sum(true) over sequences and directions.
+
+| Engine | MOT17-02 (true 5 in / 16 out) | MOT17-04 (9 / 9) | MOT17-09 (1 / 10) | Overall (50 crossings) |
+|---|---|---|---|---|
+| TensorRT FP16 | 1 / 9 | 9 / 10 | 3 / 10 | **72.0%** |
+| PyTorch FP32 | 1 / 9 | 11 / 9 | 3 / 10 | 70.0% |
+| TensorRT INT8 | 1 / 9 | 3 / 6 | 2 / 8 | 54.0% |
+| PyTorch FP32 at 1280 px (ablation, same sequences) | 3 / 10 | 9 / 9 | 3 / 9 | 78.0% |
+
+10 of the 21 GT crossings in MOT17-02 happen while the person is fully occluded (MOT visibility <= 0.05).
+Counting only GT crossings with >= 25% visibility (a secondary metric defined after seeing the results,
+36 crossings) gives FP16 72.2%, INT8 69.4%, 1280 px 75.0%.
 
 ## Dashboard
 
@@ -147,7 +205,8 @@ docker build -t edgecount:jetson .
 dr() { docker run --rm --runtime nvidia --ipc host -v $PWD:/app -w /app --entrypoint python3 edgecount:jetson "$@"; }
 dr scripts/coco/prepare_coco.py                  # COCO val2017: 300 calibration / 4700 evaluation images
 dr scripts/jetson/export_engines.py              # ONNX, TensorRT FP16, TensorRT INT8 (calibrated)
-scripts/jetson/bench_all.sh                      # FPS / latency / power, 1, 2, 4 streams (host script)
+scripts/jetson/run_all.sh                        # benchmarks + power, demos, COCO mAP, MOT17 counting (host)
+scripts/jetson/run_int8_fp16head.sh              # INT8 with FP16 head + 1280 px counting ablation
 dr scripts/coco/eval_map.py                      # mAP per backend
 dr scripts/mot/prepare_mot17.py                  # MOT17 02/04/09 (CC BY-NC-SA, not committed)
 dr scripts/mot/count_eval.py --weights models/yolo11n_int8.engine --tag int8
@@ -157,7 +216,20 @@ pytest -q                                        # unit tests (no GPU needed)
 
 ## Limitations
 
-<!-- LIMITATIONS -->
+- **Counting accuracy is 72% on MOT17 (FP16), not the >= 90% many briefs ask for.** Misses come from crowded,
+  occluded scenes and small distant people at 640 px (1280 px input improves it to 78% at a large FPS cost), plus
+  track fragmentation, because a track born past the line is never counted. The evaluation has only 50 crossings, so
+  each error moves the score by 2 points. Site-specific line placement (a top-down camera at the door) is the usual
+  way to reach 90%+, and it is not measured here.
+- Jitter double counts still happen with a 4 px hysteresis (visible in the demo event log: one track
+  out/in/out within 2 s). Larger hysteresis or a minimum-distance rule per track would reduce them.
+- INT8 costs 10.7 person-AP points with plain entropy calibration; percentile/MinMax calibration or QAT is untested.
+- The `ultralytics:latest-jetson-jetpack6` image does not run on L4T R36.3 (`device kernel image is invalid`),
+  so the image is pinned to 8.3.49 (last R36.3 build). Its OpenCV has no GStreamer, so RTSP uses FFmpeg
+  (CPU decode); the hardware-decode GStreamer path is implemented but was not exercised. No live camera
+  was tested; RTSP reconnect logic is unit-untested.
+- Throughput is CPU-bound beyond two 1080p streams (about 48 FPS aggregate).
+- Power is whole-board `VDD_IN` and includes the idle research services running on the device (idle 3.08 W).
 
 ## Licences
 
