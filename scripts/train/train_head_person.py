@@ -17,6 +17,7 @@ def main() -> None:
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--name", default="head_person_n")
+    ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--fraction", type=float, default=1.0)
     a = ap.parse_args()
     from ultralytics import YOLO
@@ -27,7 +28,7 @@ def main() -> None:
         epochs=a.epochs,
         imgsz=a.imgsz,
         batch=a.batch,
-        workers=2,
+        workers=a.workers,
         device=0,
         project="runs/train",
         name=a.name,
@@ -44,7 +45,7 @@ def main() -> None:
         data=a.data,
         split="test",
         imgsz=a.imgsz,
-        batch=8,
+        batch=4,
         max_det=500,
         plots=False,
         project="runs/train",
