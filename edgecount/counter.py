@@ -58,6 +58,8 @@ class CrossingEvent:
     direction: str  # "in" | "out"
     frame: int
     point: Point
+    count_in: int = 0  # line totals right after this event
+    count_out: int = 0
 
 
 @dataclass
@@ -133,7 +135,9 @@ class LineCounter:
                     self.count_in += 1
                 else:
                     self.count_out += 1
-                events.append(CrossingEvent(self.line.name, int(tid), direction, frame, pt))
+                events.append(
+                    CrossingEvent(self.line.name, int(tid), direction, frame, pt, self.count_in, self.count_out)
+                )
             # also re-anchor when the side changed outside the segment (walked around the end)
             st.side, st.point, st.last_frame = side, pt, frame
         self._expire(frame)

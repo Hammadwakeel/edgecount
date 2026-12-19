@@ -118,3 +118,15 @@ def test_line_counting_options(tmp_path):
     raw["sources"][0]["lines"][0]["cooldown_frames"] = -1
     with pytest.raises(ConfigError, match=">= 0"):
         parse_config(raw)
+
+
+def test_counting_section():
+    src = [{"uri": "v.mp4", "lines": [{"p1": [0, 0], "p2": [1, 1]}]}]
+    cfg = parse_config({"sources": src, "counting": {"stitch": {"delay_frames": 45}}})
+    assert cfg.counting.mode == "body" and cfg.counting.stitch == {"delay_frames": 45}
+    head = {"mode": "head"}
+    assert parse_config({"sources": src, "model": {"classes": [0, 1]}, "counting": head}).counting.mode == "head"
+    with pytest.raises(ConfigError, match="model.classes"):
+        parse_config({"sources": src, "counting": head})
+    with pytest.raises(ConfigError, match="bogus"):
+        parse_config({"sources": src, "counting": {"stitch": {"bogus": 1}}})

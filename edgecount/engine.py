@@ -16,6 +16,7 @@ import numpy as np
 
 from .config import LineConfig, TrackerConfig
 from .counter import CrossingEvent, LineCounter, anchor_point
+from .detector import Detections
 from .heads import associate_heads, virtual_foot
 from .stitcher import StitchConfig, TrackletStitcher
 
@@ -75,10 +76,9 @@ class CountingEngine:
         track_cls = c.head_class if c.mode == "head" else c.person_class
         sel = cls == track_cls
         sel_idx = np.flatnonzero(sel)
-        boxes = DetBoxes(xyxy[sel], conf[sel], np.zeros(int(sel.sum())))
-        tracks = np.asarray(self.tracker._t.update(boxes, frame), np.float32).reshape(-1, 8)
-        if tracks.size == 0:
-            tracks = np.zeros((0, 8), np.float32)
+        zeros = np.zeros(int(sel.sum()), np.float32)
+        det = Detections(xyxy[sel], conf[sel], zeros, DetBoxes(xyxy[sel], conf[sel], zeros))
+        tracks = np.asarray(self.tracker.update(det, frame), np.float32).reshape(-1, 8)
 
         body_of = None
         if c.mode == "head":

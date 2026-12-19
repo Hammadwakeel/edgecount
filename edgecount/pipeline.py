@@ -23,9 +23,11 @@ from pathlib import Path
 import numpy as np
 
 from .config import AppConfig, SourceConfig
-from .counter import LineCounter, anchor_point
+from .engine import CountingEngine, EngineConfig
 from .events import EventLogger, now_iso
+from .heads import hsv_embedding
 from .heatmap import HeatmapAccumulator, ZoneMonitor
+from .stitcher import StitchConfig
 
 log = logging.getLogger(__name__)
 WARMUP_FRAMES = 10
@@ -120,7 +122,7 @@ class SourceRunner(threading.Thread):
 
     def _run(self) -> None:
         from .annotate import VideoWriter, draw
-        from .detector import Detector, Tracker
+        from .detector import Detector
         from .source import VideoSource
 
         app, out = self.app, self.out_dir
@@ -133,8 +135,24 @@ class SourceRunner(threading.Thread):
         )
         src = self.src.resolved(vs.width, vs.height)
         det = Detector(app.model)
-        trk = Tracker(app.tracker, frame_rate=vs.fps)
-        counters = [LineCounter(ln, max_age_frames=int(vs.fps * 3)) for ln in src.lines]
+        cc = app.counting
+        stitch = StitchConfig(**cc.stitch) if cc.stitch is not None else None
+        counting = CountingEngine(
+            EngineConfig(
+                mode=cc.mode,
+                person_class=cc.person_class,
+                head_class=cc.head_class,
+                anchor=src.anchor,
+                body_heads=cc.body_heads,
+                stitch=stitch,
+                use_appearance=cc.use_appearance,
+                tracker=app.tracker,
+            ),
+            src.lines,
+            vs.fps,
+        )
+        counters = counting.counters
+        need_emb = stitch is not None and cc.use_appearance
         zones = [ZoneMonitor(z, fps=vs.fps, max_age_frames=int(vs.fps)) for z in src.zones]
         heat = HeatmapAccumulator(vs.width, vs.height, cell=src.heatmap_cell)
         engine = f"{det.backend} {Path(app.model.weights).name} @{app.model.imgsz}"
@@ -180,24 +198,14 @@ class SourceRunner(threading.Thread):
             t0 = time.perf_counter()
             d = det(frame)
             t1 = time.perf_counter()
-            tracks = trk.update(d, frame)
+            emb = [hsv_embedding(frame, b) for b in d.xyxy] if need_emb else None
+            step = counting.step(frame_idx, d.xyxy, d.conf, d.cls, frame, emb)
+            tracks = step.tracks
             t2 = time.perf_counter()
 
-            pts = [(int(r[4]), anchor_point(r[:4], src.anchor)) for r in tracks]
+            pts = step.anchors
             heat.add(p for _, p in pts)
-            for lc in counters:
-                for ev in lc.update(frame_idx, pts):
-                    self.events.log(
-                        source=src.name,
-                        frame=frame_idx,
-                        video_s=round(video_s, 3),
-                        event="cross",
-                        name=ev.line,
-                        track_id=ev.track_id,
-                        direction=ev.direction,
-                        count_in=lc.count_in,
-                        count_out=lc.count_out,
-                    )
+            self._log_crossings(src.name, step.events, vs.fps)
             for zm in zones:
                 for ev in zm.update(frame_idx, pts):
                     self.events.log(
@@ -274,6 +282,7 @@ class SourceRunner(threading.Thread):
             if self.max_frames and processed >= self.max_frames:
                 break
 
+        self._log_crossings(src.name, counting.finish(), vs.fps)  # flush the stitching delay buffer
         wall = (time.perf_counter() - t_start) if t_start else 0.0
         epoch_end = time.time()
         for zm in zones:
@@ -313,6 +322,21 @@ class SourceRunner(threading.Thread):
         }
         self._publish(src, counters, zones, heat, e2e_hist, processed, wall, 0, engine, last_frame)
         np.save(out / f"heatmap_{src.name}.npy", heat.grid)
+
+    def _log_crossings(self, source: str, events, fps: float) -> None:
+        # with stitching, crossings are reported for frames that left the delay buffer
+        for f, ev in events:
+            self.events.log(
+                source=source,
+                frame=f,
+                video_s=round(f / fps, 3) if fps else "",
+                event="cross",
+                name=ev.line,
+                track_id=ev.track_id,
+                direction=ev.direction,
+                count_in=ev.count_in,
+                count_out=ev.count_out,
+            )
 
     def _publish(self, src, counters, zones, heat, e2e_hist, processed, wall, people, engine, frame) -> None:
         recent = e2e_hist[-300:]

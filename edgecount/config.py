@@ -90,6 +90,20 @@ class TrackerConfig:
 
 
 @dataclass(frozen=True)
+class CountingConfig:
+    """What is counted and how trajectories are cleaned before the line test (see engine.py)."""
+
+    mode: str = "body"  # "body": track person boxes | "head": track heads, link them to bodies
+    person_class: int = 0
+    head_class: int = 1  # only used in head mode (needs a person+head detector, model.classes [0, 1])
+    body_heads: float = 6.5  # head mode: foot point = head bottom + body_heads * head height if no body
+    use_appearance: bool = True  # HSV torso embedding in the stitching cost
+    # Tracklet stitching (delayed re-linking, adds delay_frames of count latency); null = off.
+    # Keys of edgecount.stitcher.StitchConfig, e.g. {delay_frames: 60, max_gap_frames: 60}
+    stitch: dict | None = None
+
+
+@dataclass(frozen=True)
 class OutputConfig:
     dir: str = "runs/edgecount"
     save_video: bool = True
@@ -105,6 +119,7 @@ class AppConfig:
     sources: tuple[SourceConfig, ...]
     model: ModelConfig = field(default_factory=ModelConfig)
     tracker: TrackerConfig = field(default_factory=TrackerConfig)
+    counting: CountingConfig = field(default_factory=CountingConfig)
     output: OutputConfig = field(default_factory=OutputConfig)
 
 
@@ -143,7 +158,7 @@ def parse_config(raw: dict) -> AppConfig:
     """Validate a config mapping (as loaded from YAML) and build an :class:`AppConfig`."""
     if not isinstance(raw, dict):
         raise ConfigError("config root must be a mapping")
-    _only_keys(raw, {"sources", "model", "tracker", "output"}, "config")
+    _only_keys(raw, {"sources", "model", "tracker", "counting", "output"}, "config")
     sources_raw = raw.get("sources")
     if not sources_raw or not isinstance(sources_raw, list):
         raise ConfigError("'sources' must be a non-empty list")
@@ -248,12 +263,23 @@ def parse_config(raw: dict) -> AppConfig:
         raise ConfigError("tracker.params must be a mapping")
     if tracker.type not in ("bytetrack", "botsort"):
         raise ConfigError("tracker.type must be 'bytetrack' or 'botsort'")
+    counting = _section(raw, CountingConfig, "counting")
+    if counting.mode not in ("body", "head"):
+        raise ConfigError("counting.mode must be 'body' or 'head'")
+    if counting.stitch is not None:
+        if not isinstance(counting.stitch, dict):
+            raise ConfigError("counting.stitch must be a mapping or null")
+        from .stitcher import StitchConfig
+
+        _only_keys(counting.stitch, set(StitchConfig.__dataclass_fields__), "counting.stitch")
+    if counting.mode == "head" and not {counting.person_class, counting.head_class} <= set(model.classes):
+        raise ConfigError("counting.mode 'head' needs model.classes to include person_class and head_class")
     output = _section(raw, OutputConfig, "output")
     if not (0.0 < model.conf < 1.0):
         raise ConfigError("model.conf must be in (0, 1)")
     if model.imgsz % 32:
         raise ConfigError("model.imgsz must be a multiple of 32")
-    return AppConfig(sources=tuple(sources), model=model, tracker=tracker, output=output)
+    return AppConfig(sources=tuple(sources), model=model, tracker=tracker, counting=counting, output=output)
 
 
 def load_config(path: str | Path, overrides: dict | None = None) -> AppConfig:
