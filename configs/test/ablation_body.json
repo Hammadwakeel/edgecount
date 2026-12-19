@@ -1,0 +1,7 @@
+[
+ {"name": "a_baseline"},
+ {"name": "b_tracker", "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "c_tracker_rearm", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "d_tracker_rearm_stitch", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "e_tracker_rearm_stitch_hsv", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}}
+]
