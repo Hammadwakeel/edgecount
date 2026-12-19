@@ -167,3 +167,15 @@ def test_count_once_ignores_back_and_forth():
     for f, y in enumerate(ys):
         c.update(f, [(1, (50.0, float(y)))])
     assert (c.count_in + c.count_out) == 1
+
+
+def test_rearm_requires_walking_away_before_counting_again():
+    from edgecount.config import LineConfig as LC
+
+    c = LineCounter(LC("l", (0, 50), (100, 50), 2.0, rearm_px=20.0))
+    for f, y in enumerate([40, 60, 40, 60]):  # flips near the line: one count only
+        c.update(f, [(1, (50.0, float(y)))])
+    assert c.count_in + c.count_out == 1
+    for f, y in enumerate([90, 40, 10, 60], start=10):  # walks 40 px away, comes back: counts again
+        c.update(f, [(1, (50.0, float(y)))])
+    assert c.count_in + c.count_out == 3

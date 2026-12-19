@@ -36,6 +36,10 @@ class LineConfig:
     # Count each track at most once (its first crossing): ID swaps and jitter near the line then cannot
     # add back-and-forth counts. Pairs well with tracklet stitching, which keeps one id per person.
     count_once: bool = False
+    # After a crossing, the same track counts again only once it has been at least this far (px) from
+    # the line: identity swaps and jitter flip sides close to the line, people who really turn back walk
+    # away first. 0 = off.
+    rearm_px: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -136,6 +140,7 @@ LINE_KEYS = {
     "link_radius_px",
     "link_max_gap_frames",
     "count_once",
+    "rearm_px",
 }
 
 
@@ -227,6 +232,7 @@ def parse_config(raw: dict) -> AppConfig:
                     **{k: int(v) for k, v in extra.items()},
                     link_radius_px=float(ln.get("link_radius_px", 0.0)),
                     count_once=bool(ln.get("count_once", False)),
+                    rearm_px=float(ln.get("rearm_px", 0.0)),
                 )
             )
 

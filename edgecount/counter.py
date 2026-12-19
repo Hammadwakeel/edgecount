@@ -70,6 +70,7 @@ class _TrackState:
     seen: Point = (0.0, 0.0)  # last observed point (for fragment linking)
     last_count_frame: int = -(10**9)
     counted: bool = False
+    armed: bool = True  # see LineConfig.rearm_px
 
 
 @dataclass
@@ -117,6 +118,8 @@ class LineCounter:
             if st is not None:
                 st.seen = pt
             d = side_of_line(p1, p2, pt)
+            if st is not None and not st.armed and abs(d) >= self.line.rearm_px:
+                st.armed = True
             if abs(d) <= h or d == 0.0:
                 # inside the dead band: keep the previous side, only refresh age
                 if st is not None:
@@ -128,9 +131,11 @@ class LineCounter:
                 continue
             cooled = frame - st.last_count_frame >= self.line.cooldown_frames
             again = self.line.count_once and st.counted
-            if side != st.side and segments_intersect(st.point, pt, p1, p2) and cooled and not again:
+            ok = cooled and st.armed and not again
+            if side != st.side and segments_intersect(st.point, pt, p1, p2) and ok:
                 st.last_count_frame = frame
                 st.counted = True
+                st.armed = self.line.rearm_px <= 0
                 direction = "in" if side == 1 else "out"
                 if self.line.invert:
                     direction = "out" if direction == "in" else "in"

@@ -1,0 +1,19 @@
+[
+ {"name": "baseline"},
+ {"name": "rearm30", "rearm_px": 30},
+ {"name": "rearm30_trk", "rearm_px": 30, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}},
+ {"name": "rearm30_trk_low", "rearm_px": 30, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "rearm30_trk_stitchT_noapp", "rearm_px": 30, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "rearm30_trk_low_stitchT_noapp", "rearm_px": 30, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "rearm60", "rearm_px": 60},
+ {"name": "rearm60_trk", "rearm_px": 60, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}},
+ {"name": "rearm60_trk_low", "rearm_px": 60, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "rearm60_trk_stitchT_noapp", "rearm_px": 60, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "rearm60_trk_low_stitchT_noapp", "rearm_px": 60, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "rearm100", "rearm_px": 100},
+ {"name": "rearm100_trk", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}},
+ {"name": "rearm100_trk_low", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "rearm100_trk_stitchT_noapp", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "rearm100_trk_low_stitchT_noapp", "rearm_px": 100, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "once_trk_low_stitchT_noapp", "count_once": true, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}}
+]

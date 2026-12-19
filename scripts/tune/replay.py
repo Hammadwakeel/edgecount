@@ -73,6 +73,7 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path
             link_radius_px=cfg.get("link_radius_px", 0.0),
             link_max_gap_frames=max(1, round(cfg.get("link_max_gap", 30) * k)),
             count_once=cfg.get("count_once", False),
+            rearm_px=cfg.get("rearm_px", 0.0) * size[0] / 1080.0,  # given for 1080p, scaled to the frame
         )
         if seq not in gt_cache:
             gl = replace(base, hysteresis_px=5.0)
