@@ -63,11 +63,15 @@ def main() -> None:
     ap.add_argument("--tag", required=True, help="name used in output files, e.g. int8")
     ap.add_argument("--out", default="results/raw")
     ap.add_argument("--video", action="store_true", help="also write annotated videos")
+    ap.add_argument("--imgsz", type=int, default=640, help="detector input size (.pt/.onnx only; engines are fixed)")
+    ap.add_argument("--sequences", nargs="*", default=None, help="subset of sequences (default: all in --lines)")
     a = ap.parse_args()
 
     spec = yaml.safe_load(Path(a.lines).read_text())
     rows = []
     for seq, s in spec["sequences"].items():
+        if a.sequences and seq not in a.sequences:
+            continue
         d = Path(a.data) / seq
         info = seqinfo(d)
         W, H, fps = int(info["imwidth"]), int(info["imheight"]), float(info["framerate"])
@@ -80,7 +84,7 @@ def main() -> None:
 
         run_dir = Path(a.out) / f"mot17_{a.tag}" / seq
         cfg = {
-            "model": {"weights": a.weights, "imgsz": 640, "conf": spec.get("conf", 0.1), "classes": [0]},
+            "model": {"weights": a.weights, "imgsz": a.imgsz, "conf": spec.get("conf", 0.1), "classes": [0]},
             "tracker": {"type": "bytetrack"},
             "output": {"dir": str(run_dir), "save_video": bool(a.video), "state_every_s": 0},
             "sources": [
@@ -118,6 +122,7 @@ def main() -> None:
     result = {
         "weights": a.weights,
         "tag": a.tag,
+        "imgsz": a.imgsz,
         "hysteresis_px": spec.get("hysteresis_px", 0),
         "conf": spec.get("conf", 0.1),
         "sequences": rows,

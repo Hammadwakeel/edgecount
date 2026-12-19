@@ -39,6 +39,37 @@ Ultralytics validator, imgsz 640, batch 1, conf 0.001, IoU 0.7, rect=False, on t
 
 INT8 minus FP16: person AP50-95 -10.74 points, all-class mAP50-95 -13.45 points.
 
+## Counting accuracy (MOT17 static-camera training sequences)
+
+True in/out counts come from the MOT17 ground-truth tracks (pedestrians, consider-flag 1) run through the same line counter; predictions are EdgeCount's counts on the raw frames. Accuracy = 1 - |pred - true| / true; overall = 1 - sum|error| / sum(true) over all sequences and both directions (per-direction accuracy is shown clamped at 0% when the error exceeds the true count). Lines: configs/mot17/lines.yaml (fixed before any run). Pipeline FPS here includes JPEG decoding of the MOT image folders. Runs tagged *_ablation are diagnostics on the same 3 sequences (not a held-out result).
+
+### fp16: `models/yolo11n_fp16.engine` at 640 px (hysteresis 5 px, conf 0.1)
+
+| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MOT17-02-FRCNN | 600 | 62 | 5 | 1 | 16 | 9 | 20.0% | 56.2% | 47.6% | 23.3 |
+| MOT17-04-FRCNN | 1050 | 83 | 9 | 9 | 9 | 10 | 100.0% | 88.9% | 94.4% | 21.5 |
+| MOT17-09-FRCNN | 525 | 26 | 1 | 3 | 10 | 10 | 0.0% | 100.0% | 81.8% | 22.8 |
+| **Overall** | | | | | | | | | **72.0%** (14 errors / 50 crossings) | |
+
+### int8: `models/yolo11n_int8.engine` at 640 px (hysteresis 5 px, conf 0.1)
+
+| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MOT17-02-FRCNN | 600 | 62 | 5 | 1 | 16 | 9 | 20.0% | 56.2% | 47.6% | 18.1 |
+| MOT17-04-FRCNN | 1050 | 83 | 9 | 3 | 9 | 6 | 33.3% | 66.7% | 50.0% | 17.4 |
+| MOT17-09-FRCNN | 525 | 26 | 1 | 2 | 10 | 8 | 0.0% | 80.0% | 90.9% | 18.1 |
+| **Overall** | | | | | | | | | **54.0%** (23 errors / 50 crossings) | |
+
+### pt: `models/yolo11n.pt` at 640 px (hysteresis 5 px, conf 0.1)
+
+| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MOT17-02-FRCNN | 600 | 62 | 5 | 1 | 16 | 9 | 20.0% | 56.2% | 47.6% | 18.3 |
+| MOT17-04-FRCNN | 1050 | 83 | 9 | 11 | 9 | 9 | 77.8% | 100.0% | 88.9% | 17.8 |
+| MOT17-09-FRCNN | 525 | 26 | 1 | 3 | 10 | 10 | 0.0% | 100.0% | 81.8% | 18.6 |
+| **Overall** | | | | | | | | | **70.0%** (15 errors / 50 crossings) | |
+
 ## Engine builds
 
 | Artifact | Build time (s) | Size (MB) |

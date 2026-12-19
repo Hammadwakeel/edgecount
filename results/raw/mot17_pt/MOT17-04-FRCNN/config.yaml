@@ -1,0 +1,25 @@
+model:
+  weights: models/yolo11n.pt
+  imgsz: 640
+  conf: 0.1
+  classes:
+  - 0
+tracker:
+  type: bytetrack
+output:
+  dir: results/raw/mot17_pt/MOT17-04-FRCNN
+  save_video: false
+  state_every_s: 0
+sources:
+- name: MOT17-04-FRCNN
+  uri: data/MOT17/train/MOT17-04-FRCNN/img1
+  coords: pixels
+  lines:
+  - name: line
+    p1:
+    - 38.4
+    - 540.0
+    p2:
+    - 1881.6
+    - 540.0
+    hysteresis_px: 5.0

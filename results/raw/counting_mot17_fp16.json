@@ -1,0 +1,50 @@
+{
+  "weights": "models/yolo11n_fp16.engine",
+  "tag": "fp16",
+  "hysteresis_px": 5,
+  "conf": 0.1,
+  "sequences": [
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "frames": 600,
+      "fps": 23.281,
+      "gt_tracks": 62,
+      "true_in": 5,
+      "true_out": 16,
+      "pred_in": 1,
+      "pred_out": 9,
+      "acc_in": 0.2,
+      "acc_out": 0.5625,
+      "acc_total": 0.4762
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 21.476,
+      "gt_tracks": 83,
+      "true_in": 9,
+      "true_out": 9,
+      "pred_in": 9,
+      "pred_out": 10,
+      "acc_in": 1.0,
+      "acc_out": 0.8889,
+      "acc_total": 0.9444
+    },
+    {
+      "sequence": "MOT17-09-FRCNN",
+      "frames": 525,
+      "fps": 22.789,
+      "gt_tracks": 26,
+      "true_in": 1,
+      "true_out": 10,
+      "pred_in": 3,
+      "pred_out": 10,
+      "acc_in": -1.0,
+      "acc_out": 1.0,
+      "acc_total": 0.8182
+    }
+  ],
+  "overall_accuracy": 0.72,
+  "sum_abs_error": 14,
+  "sum_true": 50
+}

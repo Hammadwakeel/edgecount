@@ -194,12 +194,18 @@ def counting_section() -> list[str]:
         "True in/out counts come from the MOT17 ground-truth tracks (pedestrians, consider-flag 1) "
         "run through the same line counter; predictions are EdgeCount's counts on the raw frames. "
         "Accuracy = 1 - |pred - true| / true; overall = 1 - sum|error| / sum(true) over all sequences "
-        "and both directions. Lines: configs/mot17/lines.yaml (fixed before any run)."
+        "and both directions (per-direction accuracy is shown clamped at 0% when the error exceeds the true "
+        "count). Lines: configs/mot17/lines.yaml (fixed before any run). Pipeline FPS here includes JPEG "
+        "decoding of the MOT image folders. Runs tagged *_ablation are diagnostics on the same 3 sequences "
+        "(not a held-out result)."
     )
     out.append("")
     for p in files:
         r = json.loads(p.read_text())
-        out.append(f"### {r['tag']}: `{r['weights']}` (hysteresis {r['hysteresis_px']} px, conf {r['conf']})")
+        out.append(
+            f"### {r['tag']}: `{r['weights']}` at {r.get('imgsz', 640)} px "
+            f"(hysteresis {r['hysteresis_px']} px, conf {r['conf']})"
+        )
         out.append("")
         out.append(
             "| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | "
@@ -207,7 +213,7 @@ def counting_section() -> list[str]:
         )
         out.append("|---|---|---|---|---|---|---|---|---|---|---|")
         for s in r["sequences"]:
-            pct = lambda v: "n/a" if v is None else f"{v * 100:.1f}%"  # noqa: E731
+            pct = lambda v: "n/a" if v is None else f"{max(0.0, v) * 100:.1f}%"  # noqa: E731
             out.append(
                 f"| {s['sequence']} | {s['frames']} | {s['gt_tracks']} | {s['true_in']} | {s['pred_in']} | "
                 f"{s['true_out']} | {s['pred_out']} | {pct(s['acc_in'])} | {pct(s['acc_out'])} | "
@@ -256,7 +262,7 @@ def main() -> None:
     lines += map_section()
     lines += counting_section()
     lines += export_section()
-    (ROOT / "results" / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "results" / "summary.md").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     print("\n".join(lines))
 
 

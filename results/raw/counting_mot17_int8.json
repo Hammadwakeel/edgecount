@@ -1,0 +1,50 @@
+{
+  "weights": "models/yolo11n_int8.engine",
+  "tag": "int8",
+  "hysteresis_px": 5,
+  "conf": 0.1,
+  "sequences": [
+    {
+      "sequence": "MOT17-02-FRCNN",
+      "frames": 600,
+      "fps": 18.078,
+      "gt_tracks": 62,
+      "true_in": 5,
+      "true_out": 16,
+      "pred_in": 1,
+      "pred_out": 9,
+      "acc_in": 0.2,
+      "acc_out": 0.5625,
+      "acc_total": 0.4762
+    },
+    {
+      "sequence": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 17.408,
+      "gt_tracks": 83,
+      "true_in": 9,
+      "true_out": 9,
+      "pred_in": 3,
+      "pred_out": 6,
+      "acc_in": 0.3333,
+      "acc_out": 0.6667,
+      "acc_total": 0.5
+    },
+    {
+      "sequence": "MOT17-09-FRCNN",
+      "frames": 525,
+      "fps": 18.15,
+      "gt_tracks": 26,
+      "true_in": 1,
+      "true_out": 10,
+      "pred_in": 2,
+      "pred_out": 8,
+      "acc_in": 0.0,
+      "acc_out": 0.8,
+      "acc_total": 0.9091
+    }
+  ],
+  "overall_accuracy": 0.54,
+  "sum_abs_error": 23,
+  "sum_true": 50
+}
