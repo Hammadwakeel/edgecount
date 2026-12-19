@@ -1,0 +1,806 @@
+[
+ {
+  "acc": 0.5531,
+  "err": 543,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     2,
+     2
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     247,
+     148
+    ],
+    "err": 183,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     33,
+     300
+    ],
+    "err": 99,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     61,
+     355
+    ],
+    "err": 259,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "baseline"
+  }
+ },
+ {
+  "acc": 0.6247,
+  "err": 456,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     206,
+     124
+    ],
+    "err": 118,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     18,
+     293
+    ],
+    "err": 91,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     36,
+     342
+    ],
+    "err": 247,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "cooldown15",
+   "cooldown_frames": 15
+  }
+ },
+ {
+  "acc": 0.6519,
+  "err": 423,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     180,
+     58
+    ],
+    "err": 50,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     9,
+     281
+    ],
+    "err": 94,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     322
+    ],
+    "err": 279,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "once",
+   "count_once": true
+  }
+ },
+ {
+  "acc": 0.6519,
+  "err": 423,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     180,
+     58
+    ],
+    "err": 50,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     9,
+     281
+    ],
+    "err": 94,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     322
+    ],
+    "err": 279,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "once_cd15",
+   "count_once": true,
+   "cooldown_frames": 15
+  }
+ },
+ {
+  "acc": 0.6667,
+  "err": 405,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     174,
+     67
+    ],
+    "err": 65,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     5,
+     289
+    ],
+    "err": 86,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     347
+    ],
+    "err": 254,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "once_lowthr",
+   "count_once": true,
+   "conf": 0.05,
+   "tracker_params": {
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   }
+  }
+ },
+ {
+  "acc": 0.6823,
+  "err": 386,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     188,
+     58
+    ],
+    "err": 42,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     9,
+     293
+    ],
+    "err": 82,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     339
+    ],
+    "err": 262,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "once_buf90",
+   "count_once": true,
+   "tracker_params": {
+    "track_buffer": 90
+   }
+  }
+ },
+ {
+  "acc": 0.693,
+  "err": 373,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     179,
+     63
+    ],
+    "err": 56,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     8,
+     309
+    ],
+    "err": 65,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     16,
+     353
+    ],
+    "err": 252,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "once_match09",
+   "count_once": true,
+   "tracker_params": {
+    "match_thresh": 0.9
+   }
+  }
+ },
+ {
+  "acc": 0.628,
+  "err": 452,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 168
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     121,
+     49
+    ],
+    "err": 100,
+    "links": 875
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     6,
+     310
+    ],
+    "err": 64,
+    "links": 1197
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     27,
+     306
+    ],
+    "err": 288,
+    "links": 2201
+   }
+  ],
+  "cfg": {
+   "name": "once_stitch",
+   "count_once": true,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60
+   }
+  }
+ },
+ {
+  "acc": 0.6831,
+  "err": 385,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 67
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     167,
+     58
+    ],
+    "err": 63,
+    "links": 378
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     7,
+     295
+    ],
+    "err": 78,
+    "links": 515
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     357
+    ],
+    "err": 244,
+    "links": 902
+   }
+  ],
+  "cfg": {
+   "name": "once_stitch_tight",
+   "count_once": true,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7012,
+  "err": 363,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 71
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     160,
+     61
+    ],
+    "err": 73,
+    "links": 422
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     8,
+     306
+    ],
+    "err": 68,
+    "links": 650
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     25,
+     374
+    ],
+    "err": 222,
+    "links": 1208
+   }
+  ],
+  "cfg": {
+   "name": "once_stitch_tight_noapp",
+   "count_once": true,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.5605,
+  "err": 534,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     2,
+     2
+    ],
+    "err": 2,
+    "links": 67
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     266,
+     172
+    ],
+    "err": 226,
+    "links": 378
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     37,
+     321
+    ],
+    "err": 82,
+    "links": 515
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     71,
+     400
+    ],
+    "err": 224,
+    "links": 902
+   }
+  ],
+  "cfg": {
+   "name": "stitch_tight",
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.6831,
+  "err": 385,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     2
+    ],
+    "err": 0,
+    "links": 67
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     167,
+     58
+    ],
+    "err": 63,
+    "links": 378
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     7,
+     295
+    ],
+    "err": 78,
+    "links": 515
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     20,
+     357
+    ],
+    "err": 244,
+    "links": 902
+   }
+  ],
+  "cfg": {
+   "name": "once_stitch_tight_cd",
+   "count_once": true,
+   "cooldown_frames": 15,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ }
+]

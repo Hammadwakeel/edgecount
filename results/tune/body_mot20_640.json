@@ -1,0 +1,998 @@
+[
+ {
+  "acc": 0.1868,
+  "err": 988,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     101,
+     55
+    ],
+    "err": 126,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     1,
+     101
+    ],
+    "err": 278,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     38
+    ],
+    "err": 582,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "baseline"
+  }
+ },
+ {
+  "acc": 0.1893,
+  "err": 985,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     87,
+     37
+    ],
+    "err": 122,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     0,
+     101
+    ],
+    "err": 279,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     38
+    ],
+    "err": 582,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "cooldown15",
+   "cooldown_frames": 15
+  }
+ },
+ {
+  "acc": 0.1885,
+  "err": 986,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     108,
+     64
+    ],
+    "err": 128,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     3,
+     103
+    ],
+    "err": 274,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     38
+    ],
+    "err": 582,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "link60",
+   "link_radius_px": 60,
+   "link_max_gap": 45
+  }
+ },
+ {
+  "acc": 0.1909,
+  "err": 983,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     103,
+     57
+    ],
+    "err": 126,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     1,
+     105
+    ],
+    "err": 274,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     39
+    ],
+    "err": 581,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "buf90",
+   "tracker_params": {
+    "track_buffer": 90
+   }
+  }
+ },
+ {
+  "acc": 0.2222,
+  "err": 945,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     133,
+     73
+    ],
+    "err": 112,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     3,
+     119
+    ],
+    "err": 258,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     47
+    ],
+    "err": 573,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "buf90_match09",
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9
+   }
+  }
+ },
+ {
+  "acc": 0.2,
+  "err": 972,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     100,
+     72
+    ],
+    "err": 144,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     3,
+     123
+    ],
+    "err": 254,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     48
+    ],
+    "err": 572,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "lowthr",
+   "conf": 0.05,
+   "tracker_params": {
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   }
+  }
+ },
+ {
+  "acc": 0.2362,
+  "err": 928,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 60
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     151,
+     99
+    ],
+    "err": 120,
+    "links": 449
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     12,
+     127
+    ],
+    "err": 251,
+    "links": 505
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     12,
+     54
+    ],
+    "err": 555,
+    "links": 466
+   }
+  ],
+  "cfg": {
+   "name": "stitch_motion",
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60
+   }
+  }
+ },
+ {
+  "acc": 0.2198,
+  "err": 948,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 60
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     151,
+     101
+    ],
+    "err": 122,
+    "links": 439
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     12,
+     119
+    ],
+    "err": 259,
+    "links": 475
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     8,
+     48
+    ],
+    "err": 565,
+    "links": 426
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app",
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60
+   }
+  }
+ },
+ {
+  "acc": 0.2272,
+  "err": 939,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 61
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     152,
+     104
+    ],
+    "err": 124,
+    "links": 457
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     11,
+     123
+    ],
+    "err": 254,
+    "links": 520
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     11,
+     51
+    ],
+    "err": 559,
+    "links": 470
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app_long",
+   "stitch": {
+    "delay_frames": 90,
+    "max_gap_frames": 90
+   }
+  }
+ },
+ {
+  "acc": 0.2148,
+  "err": 954,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 60
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     128,
+     83
+    ],
+    "err": 127,
+    "links": 439
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     11,
+     118
+    ],
+    "err": 259,
+    "links": 475
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     7,
+     48
+    ],
+    "err": 566,
+    "links": 426
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app_cd",
+   "cooldown_frames": 15,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60
+   }
+  }
+ },
+ {
+  "acc": 0.1942,
+  "err": 979,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     102,
+     54
+    ],
+    "err": 124,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     4,
+     104
+    ],
+    "err": 272,
+    "links": 0
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     1,
+     39
+    ],
+    "err": 581,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "botsort",
+   "tracker": "botsort",
+   "tracker_params": {
+    "gmc_method": "none"
+   }
+  }
+ },
+ {
+  "acc": 0.2189,
+  "err": 949,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 61
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     127,
+     75
+    ],
+    "err": 120,
+    "links": 410
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     12,
+     116
+    ],
+    "err": 262,
+    "links": 405
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     7,
+     49
+    ],
+    "err": 565,
+    "links": 407
+   }
+  ],
+  "cfg": {
+   "name": "botsort_stitch_cd",
+   "tracker": "botsort",
+   "tracker_params": {
+    "gmc_method": "none"
+   },
+   "cooldown_frames": 15,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60
+   }
+  }
+ },
+ {
+  "acc": 0.2354,
+  "err": 929,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 45
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     147,
+     95
+    ],
+    "err": 120,
+    "links": 417
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     11,
+     123
+    ],
+    "err": 254,
+    "links": 452
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     10,
+     58
+    ],
+    "err": 553,
+    "links": 414
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app_buf90_d120",
+   "tracker_params": {
+    "track_buffer": 90
+   },
+   "stitch": {
+    "delay_frames": 120,
+    "max_gap_frames": 90,
+    "min_dead_frames": 90
+   }
+  }
+ },
+ {
+  "acc": 0.2272,
+  "err": 939,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 61
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     152,
+     104
+    ],
+    "err": 124,
+    "links": 457
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     11,
+     123
+    ],
+    "err": 254,
+    "links": 520
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     11,
+     51
+    ],
+    "err": 559,
+    "links": 470
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app_d90",
+   "stitch": {
+    "delay_frames": 90,
+    "max_gap_frames": 90
+   }
+  }
+ },
+ {
+  "acc": 0.2214,
+  "err": 946,
+  "true": 1215,
+  "rows": [
+   {
+    "seq": "MOT20-01",
+    "true": [
+     0,
+     2
+    ],
+    "pred": [
+     0,
+     0
+    ],
+    "err": 2,
+    "links": 77
+   },
+   {
+    "seq": "MOT20-02",
+    "true": [
+     192,
+     20
+    ],
+    "pred": [
+     152,
+     104
+    ],
+    "err": 124,
+    "links": 488
+   },
+   {
+    "seq": "MOT20-03",
+    "true": [
+     7,
+     373
+    ],
+    "pred": [
+     11,
+     122
+    ],
+    "err": 255,
+    "links": 540
+   },
+   {
+    "seq": "MOT20-05",
+    "true": [
+     34,
+     587
+    ],
+    "pred": [
+     11,
+     45
+    ],
+    "err": 565,
+    "links": 475
+   }
+  ],
+  "cfg": {
+   "name": "stitch_app_buf15",
+   "tracker_params": {
+    "track_buffer": 15
+   },
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "min_dead_frames": 15
+   }
+  }
+ }
+]

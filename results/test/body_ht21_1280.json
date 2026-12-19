@@ -1,0 +1,360 @@
+[
+ {
+  "acc": 0.6869,
+  "err": 263,
+  "true": 840,
+  "rows": [
+   {
+    "seq": "HT21-01",
+    "true": [
+     22,
+     2
+    ],
+    "pred": [
+     24,
+     9
+    ],
+    "err": 9,
+    "links": 0
+   },
+   {
+    "seq": "HT21-02",
+    "true": [
+     50,
+     609
+    ],
+    "pred": [
+     67,
+     406
+    ],
+    "err": 220,
+    "links": 0
+   },
+   {
+    "seq": "HT21-03",
+    "true": [
+     20,
+     63
+    ],
+    "pred": [
+     32,
+     55
+    ],
+    "err": 20,
+    "links": 0
+   },
+   {
+    "seq": "HT21-04",
+    "true": [
+     58,
+     16
+    ],
+    "pred": [
+     45,
+     15
+    ],
+    "err": 14,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "a_baseline"
+  }
+ },
+ {
+  "acc": 0.5083,
+  "err": 413,
+  "true": 840,
+  "rows": [
+   {
+    "seq": "HT21-01",
+    "true": [
+     22,
+     2
+    ],
+    "pred": [
+     32,
+     15
+    ],
+    "err": 23,
+    "links": 0
+   },
+   {
+    "seq": "HT21-02",
+    "true": [
+     50,
+     609
+    ],
+    "pred": [
+     110,
+     496
+    ],
+    "err": 173,
+    "links": 0
+   },
+   {
+    "seq": "HT21-03",
+    "true": [
+     20,
+     63
+    ],
+    "pred": [
+     96,
+     155
+    ],
+    "err": 168,
+    "links": 0
+   },
+   {
+    "seq": "HT21-04",
+    "true": [
+     58,
+     16
+    ],
+    "pred": [
+     72,
+     51
+    ],
+    "err": 49,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "b_tracker",
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.6452,
+  "err": 298,
+  "true": 840,
+  "rows": [
+   {
+    "seq": "HT21-01",
+    "true": [
+     22,
+     2
+    ],
+    "pred": [
+     22,
+     3
+    ],
+    "err": 1,
+    "links": 0
+   },
+   {
+    "seq": "HT21-02",
+    "true": [
+     50,
+     609
+    ],
+    "pred": [
+     27,
+     420
+    ],
+    "err": 212,
+    "links": 0
+   },
+   {
+    "seq": "HT21-03",
+    "true": [
+     20,
+     63
+    ],
+    "pred": [
+     35,
+     106
+    ],
+    "err": 58,
+    "links": 0
+   },
+   {
+    "seq": "HT21-04",
+    "true": [
+     58,
+     16
+    ],
+    "pred": [
+     50,
+     35
+    ],
+    "err": 27,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "c_tracker_rearm",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.631,
+  "err": 310,
+  "true": 840,
+  "rows": [
+   {
+    "seq": "HT21-01",
+    "true": [
+     22,
+     2
+    ],
+    "pred": [
+     22,
+     2
+    ],
+    "err": 0,
+    "links": 45
+   },
+   {
+    "seq": "HT21-02",
+    "true": [
+     50,
+     609
+    ],
+    "pred": [
+     27,
+     425
+    ],
+    "err": 207,
+    "links": 457
+   },
+   {
+    "seq": "HT21-03",
+    "true": [
+     20,
+     63
+    ],
+    "pred": [
+     43,
+     114
+    ],
+    "err": 74,
+    "links": 302
+   },
+   {
+    "seq": "HT21-04",
+    "true": [
+     58,
+     16
+    ],
+    "pred": [
+     55,
+     42
+    ],
+    "err": 29,
+    "links": 224
+   }
+  ],
+  "cfg": {
+   "name": "d_tracker_rearm_stitch",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.6429,
+  "err": 300,
+  "true": 840,
+  "rows": [
+   {
+    "seq": "HT21-01",
+    "true": [
+     22,
+     2
+    ],
+    "pred": [
+     22,
+     3
+    ],
+    "err": 1,
+    "links": 36
+   },
+   {
+    "seq": "HT21-02",
+    "true": [
+     50,
+     609
+    ],
+    "pred": [
+     26,
+     424
+    ],
+    "err": 209,
+    "links": 216
+   },
+   {
+    "seq": "HT21-03",
+    "true": [
+     20,
+     63
+    ],
+    "pred": [
+     41,
+     110
+    ],
+    "err": 68,
+    "links": 191
+   },
+   {
+    "seq": "HT21-04",
+    "true": [
+     58,
+     16
+    ],
+    "pred": [
+     56,
+     36
+    ],
+    "err": 22,
+    "links": 153
+   }
+  ],
+  "cfg": {
+   "name": "e_tracker_rearm_stitch_hsv",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ }
+]
