@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Fine-tune YOLO11 (COCO weights) into a person+head detector on CrowdHuman (run in the container).
+
+Weights trained on CrowdHuman are for research / non-commercial use only (dataset licence).
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="yolo11n.pt")
+    ap.add_argument("--data", default="data/crowdhuman_yolo/crowdhuman.yaml")
+    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--name", default="head_person_n")
+    ap.add_argument("--fraction", type=float, default=1.0)
+    a = ap.parse_args()
+    from ultralytics import YOLO
+
+    model = YOLO(a.model)
+    model.train(
+        data=a.data,
+        epochs=a.epochs,
+        imgsz=a.imgsz,
+        batch=a.batch,
+        workers=2,
+        device=0,
+        project="runs/train",
+        name=a.name,
+        exist_ok=True,
+        patience=10,
+        cos_lr=True,
+        close_mosaic=5,
+        fraction=a.fraction,
+        plots=False,
+        max_det=500,
+    )
+    best = Path("runs/train") / a.name / "weights" / "best.pt"
+    m = YOLO(str(best)).val(
+        data=a.data,
+        split="test",
+        imgsz=a.imgsz,
+        batch=8,
+        max_det=500,
+        plots=False,
+        project="runs/train",
+        name=a.name + "_valfull",
+        exist_ok=True,
+    )
+    res = {
+        "weights": str(best),
+        "split": "CrowdHuman val minus the first 500 images (held out)",
+        "imgsz": a.imgsz,
+        "epochs": a.epochs,
+        "mAP50_95": float(m.box.map),
+        "mAP50": float(m.box.map50),
+        "person_AP50_95": float(m.box.class_result(0)[3]),
+        "head_AP50_95": float(m.box.class_result(1)[3]),
+    }
+    Path("results/raw").mkdir(parents=True, exist_ok=True)
+    Path(f"results/raw/train_{a.name}.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps(res))
+
+
+if __name__ == "__main__":
+    main()

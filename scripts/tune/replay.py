@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Replay cached detections through CountingEngine configurations and score counts against GT.
+
+Ground-truth counts: GT tracks (MOT format) through the same LineCounter, anchored at the feet
+(body GT, e.g. MOT17/MOT15) or at the head centre (head GT, HT21), per the spec's ``gt_anchor``.
+Accuracy = 1 - sum|pred - true| / sum(true) over sequences and directions.
+"""
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from edgecount.config import LineConfig, TrackerConfig  # noqa: E402
+from edgecount.counter import LineCounter  # noqa: E402
+from edgecount.engine import CountingEngine, EngineConfig  # noqa: E402
+from edgecount.stitcher import StitchConfig  # noqa: E402
+
+
+def load_gt(path: Path, anchor: str, fmt: str = "mot17"):
+    per_frame = defaultdict(list)
+    for row in path.read_text().splitlines():
+        c = row.split(",")
+        f, tid, x, y, w, h = int(float(c[0])), int(float(c[1])), *map(float, c[2:6])
+        if fmt == "mot17":
+            if int(float(c[6])) != 1 or int(float(c[7])) != 1:  # MOT17/20: consider flag + pedestrian
+                continue
+        pt = (x + w / 2, y + h) if anchor == "foot" else (x + w / 2, y + h / 2)
+        per_frame[f].append((tid, pt))
+    return per_frame
+
+
+def line_of(s, size):
+    H, W = size
+    return LineConfig("line", (s["p1"][0] * W, s["p1"][1] * H), (s["p2"][0] * W, s["p2"][1] * H), 0.0)
+
+
+def engine_cfg(d: dict) -> EngineConfig:
+    st = d.get("stitch")
+    return EngineConfig(
+        mode=d.get("mode", "body"),
+        anchor=d.get("anchor", "bottom"),
+        body_heads=d.get("body_heads", 6.5),
+        use_appearance=d.get("use_appearance", True),
+        stitch=StitchConfig(**st) if st else None,
+        tracker=TrackerConfig(type=d.get("tracker", "bytetrack"), params=d.get("tracker_params", {})),
+    )
+
+
+def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict):
+    rows, err, tot = [], 0, 0
+    for seq, s in spec["sequences"].items():
+        z = np.load(dets_dir / f"{seq}.npz")
+        size = tuple(int(v) for v in z["size"])
+        fps = float(s.get("fps", 30))
+        base = line_of(s, size)
+        ln = replace(
+            base,
+            hysteresis_px=cfg.get("hysteresis_px", 5.0),
+            cooldown_frames=cfg.get("cooldown_frames", 0),
+            link_radius_px=cfg.get("link_radius_px", 0.0),
+            link_max_gap_frames=cfg.get("link_max_gap", 30),
+        )
+        if seq not in gt_cache:
+            gl = replace(base, hysteresis_px=5.0)
+            lc = LineCounter(gl, max_age_frames=int(fps * 3))
+            gt = load_gt(
+                Path(s["gt"]) if "gt" in s else Path(spec.get("root", "data/MOT17/train")) / seq / "gt" / "gt.txt",
+                s.get("gt_anchor", spec.get("gt_anchor", "foot")),
+            )
+            for f in sorted(gt):
+                lc.update(f, gt[f])
+            gt_cache[seq] = (lc.count_in, lc.count_out)
+        t_in, t_out = gt_cache[seq]
+        eng = CountingEngine(engine_cfg(cfg), (ln,), fps)
+        off, xyxy, conf, cls, emb = z["offsets"], z["xyxy"], z["conf"], z["cls"], z["emb"].astype(np.float32)
+        conf_min = cfg.get("conf", 0.1)
+        for i in range(len(off) - 1):
+            sl = slice(off[i], off[i + 1])
+            keep = conf[sl] >= conf_min
+            eng.step(i + 1, xyxy[sl][keep], conf[sl][keep], cls[sl][keep], None, emb[sl][keep])
+        eng.finish()
+        c = eng.counters[0]
+        e = abs(c.count_in - t_in) + abs(c.count_out - t_out)
+        err, tot = err + e, tot + t_in + t_out
+        links = len(eng.stitcher.links) if eng.stitcher else 0
+        rows.append({"seq": seq, "true": [t_in, t_out], "pred": [c.count_in, c.count_out], "err": e, "links": links})
+    return {"acc": round(1 - err / tot, 4) if tot else None, "err": err, "true": tot, "rows": rows}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", required=True)
+    ap.add_argument("--dets", required=True, help="data/dets/<tag>")
+    ap.add_argument("--grid", required=True, help="json file: list of {name, ...engine/counter settings}")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    spec = yaml.safe_load(Path(a.spec).read_text())
+    grid = json.loads(Path(a.grid).read_text())
+    cache, results = {}, []
+    for cfg in grid:
+        r = run_one(cfg, spec, Path(a.dets), cache)
+        r["cfg"] = cfg
+        results.append(r)
+        print(
+            f"{r['acc']:.4f} err {r['err']}/{r['true']}  {cfg.get('name')}  "
+            + " ".join(f"{x['seq'][-8:]}:{x['pred']}/{x['true']}" for x in r["rows"])
+        )
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(results, indent=1))
+
+
+if __name__ == "__main__":
+    main()

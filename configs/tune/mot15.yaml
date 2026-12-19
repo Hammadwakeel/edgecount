@@ -1,0 +1,23 @@
+# TUNING set (never used for the reported numbers): static-camera MOT15 training sequences.
+# Lines fixed from the first frame + GT trajectories only, before any detector run.
+gt_format: mot15
+gt_anchor: foot
+sequences:
+  PETS09-S2L1:
+    dir: data/MOT15/train/PETS09-S2L1/img1
+    gt: data/MOT15/train/PETS09-S2L1/gt/gt.txt
+    fps: 7
+    p1: [0.50, 0.30]
+    p2: [0.50, 0.75]
+  TUD-Stadtmitte:
+    dir: data/MOT15/train/TUD-Stadtmitte/img1
+    gt: data/MOT15/train/TUD-Stadtmitte/gt/gt.txt
+    fps: 25
+    p1: [0.50, 0.40]
+    p2: [0.50, 0.90]
+  TUD-Campus:
+    dir: data/MOT15/train/TUD-Campus/img1
+    gt: data/MOT15/train/TUD-Campus/gt/gt.txt
+    fps: 25
+    p1: [0.50, 0.60]
+    p2: [0.50, 1.00]
