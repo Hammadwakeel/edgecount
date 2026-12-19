@@ -1,0 +1,13 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+Loading models/yolo11n_int8.engine for TensorRT inference...
+Loading models/yolo11n_int8.engine for TensorRT inference...
+[12/19/2026-03:40:29] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/19/2026-03:40:29] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:40:29] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:40:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +5, now: CPU 0, GPU 5 (MiB)
+[12/19/2026-03:40:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +1, GPU +13, now: CPU 1, GPU 13 (MiB)
+[12/19/2026-03:40:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +1, GPU +8, now: CPU 1, GPU 13 (MiB)
+[12/19/2026-03:40:30] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 1, GPU 22 (MiB)
+{"tag": "2x_best", "aggregate_fps": 47.489, "per_stream": [[23.745, 33.474, 37.55], [23.791, 33.396, 38.025]], "errors": {}}

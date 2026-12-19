@@ -1,0 +1,22 @@
+{
+  "model": "models/yolo11n_fp16.engine",
+  "data": "data/coco/eval.yaml",
+  "images": null,
+  "all_classes": {
+    "mAP50_95": 0.39363,
+    "mAP50": 0.54939
+  },
+  "person": {
+    "AP50_95": 0.52489,
+    "AP50": 0.75334,
+    "precision": 0.76317,
+    "recall": 0.67556
+  },
+  "speed_ms_per_image": {
+    "preprocess": 1.803,
+    "inference": 14.605,
+    "loss": 0.032,
+    "postprocess": 5.985
+  },
+  "seconds": 178.9
+}

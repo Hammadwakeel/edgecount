@@ -1,0 +1,130 @@
+{
+  "finished": "2026-12-19T03:41:36.950+00:00",
+  "wall_s_incl_startup": 76.224,
+  "n_sources": 2,
+  "model": {
+    "weights": "models/yolo11n_int8.engine",
+    "imgsz": 640,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null
+  },
+  "aggregate_fps": 47.489,
+  "sources": [
+    {
+      "source": "s0",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 63.172,
+      "t_start_epoch": 1797651633.661,
+      "t_end_epoch": 1797651696.833,
+      "fps": 23.745,
+      "e2e_ms_p50": 33.474,
+      "e2e_ms_p95": 37.55,
+      "e2e_ms_mean": 34.087,
+      "loop_ms_p50": 41.526,
+      "loop_ms_p95": 45.734,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    },
+    {
+      "source": "s1",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 63.048,
+      "t_start_epoch": 1797651633.761,
+      "t_end_epoch": 1797651696.809,
+      "fps": 23.791,
+      "e2e_ms_p50": 33.396,
+      "e2e_ms_p95": 38.025,
+      "e2e_ms_mean": 33.998,
+      "loop_ms_p50": 41.353,
+      "loop_ms_p95": 46.11,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}

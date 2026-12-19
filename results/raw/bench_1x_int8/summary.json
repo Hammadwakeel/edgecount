@@ -1,0 +1,77 @@
+{
+  "finished": "2026-12-19T03:40:01.918+00:00",
+  "wall_s_incl_startup": 64.97,
+  "n_sources": 1,
+  "model": {
+    "weights": "models/yolo11n_int8.engine",
+    "imgsz": 640,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null
+  },
+  "aggregate_fps": 29.236,
+  "sources": [
+    {
+      "source": "s0",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 51.306,
+      "t_start_epoch": 1797651550.522,
+      "t_end_epoch": 1797651601.828,
+      "fps": 29.236,
+      "e2e_ms_p50": 27.727,
+      "e2e_ms_p95": 29.176,
+      "e2e_ms_mean": 27.633,
+      "loop_ms_p50": 34.357,
+      "loop_ms_p95": 35.91,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}

@@ -75,12 +75,12 @@ class HeatmapAccumulator:
         smooth = cv2.GaussianBlur(norm, (k, k), 0)
         m = float(smooth.max())
         if m > 0:
-            smooth = smooth / m
+            smooth = np.sqrt(smooth / m)  # gamma 0.5: moderate activity shows as green/yellow, not dark blue
         colour = cv2.applyColorMap((smooth * 255).astype(np.uint8), cv2.COLORMAP_JET)
         mask = cv2.GaussianBlur((norm > 0.02).astype(np.float32), (k, k), 0)
         return colour, np.clip(mask, 0.0, 1.0)
 
-    def overlay(self, frame: np.ndarray, alpha: float = 0.45, blur_px: int = 31, refresh_frames: int = 1) -> np.ndarray:
+    def overlay(self, frame: np.ndarray, alpha: float = 0.55, blur_px: int = 31, refresh_frames: int = 1) -> np.ndarray:
         """Blend the heatmap over ``frame`` where there is activity.
 
         The colour map is rendered at 1/4 resolution and cached for ``refresh_frames`` calls,

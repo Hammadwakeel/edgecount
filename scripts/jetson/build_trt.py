@@ -46,6 +46,12 @@ def main() -> None:
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--workspace-gb", type=float, default=2.0)
     ap.add_argument("--log", default="results/raw/export_log.json")
+    ap.add_argument(
+        "--fp16-layers",
+        default=None,
+        help=r"int8 only: regex of layer names kept in FP16 (e.g. '/model\.23/' = YOLO11 Detect head)",
+    )
+    ap.add_argument("--tag", default=None, help="key in the export log (default: precision)")
     a = ap.parse_args()
 
     import onnx
@@ -66,6 +72,7 @@ def main() -> None:
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, int(a.workspace_gb * (1 << 30)))
     config.set_flag(trt.BuilderFlag.FP16)
     n_calib = 0
+    n_fp16 = 0
     if a.precision == "int8":
         config.set_flag(trt.BuilderFlag.INT8)
         lst = Path(a.calib_list)
@@ -100,6 +107,19 @@ def main() -> None:
 
         calib = Calibrator()
         config.int8_calibrator = calib
+        if a.fp16_layers:
+            import re
+
+            pat = re.compile(a.fp16_layers)
+            config.set_flag(trt.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
+            for i in range(network.num_layers):
+                layer = network.get_layer(i)
+                outs = [layer.get_output(j) for j in range(layer.num_outputs)]
+                if pat.search(layer.name) and all(o.dtype in (trt.float32, trt.float16) for o in outs):
+                    layer.precision = trt.float16
+                    for j in range(layer.num_outputs):
+                        layer.set_output_type(j, trt.float16)
+                    n_fp16 += 1
 
     serialized = builder.build_serialized_network(network, config)
     if serialized is None:
@@ -128,13 +148,15 @@ def main() -> None:
         "static_shape": list(shape),
         "tensorrt": trt.__version__,
         "calibration_images": n_calib,
+        "fp16_layers_regex": a.fp16_layers,
+        "fp16_constrained_layers": n_fp16,
         "builder": "scripts/jetson/build_trt.py",
     }
     print(json.dumps(rec))
     lp = Path(a.log)
     lp.parent.mkdir(parents=True, exist_ok=True)
     prev = json.loads(lp.read_text()) if lp.exists() else {}
-    prev[a.precision] = rec
+    prev[a.tag or a.precision] = rec
     lp.write_text(json.dumps(prev, indent=2))
 
 

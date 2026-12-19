@@ -1,0 +1,4 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+{"tag": "1x_pt", "aggregate_fps": 21.301, "per_stream": [[21.301, 40.223, 41.21]], "errors": {}}

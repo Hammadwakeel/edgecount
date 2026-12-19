@@ -157,11 +157,10 @@ def map_section() -> list[str]:
         return []
     out = ["## Detection accuracy: INT8 vs FP16 vs PyTorch (COCO val2017)", ""]
     rs = [json.loads(p.read_text()) for p in files]
-    imgs = {r.get("images") for r in rs}
     out.append(
-        f"Ultralytics validator, imgsz 640, batch 1, conf 0.001, IoU 0.7, rect=False, on {sorted(imgs)} "
-        "COCO val2017 images: the 4700 images NOT used for INT8 calibration (the other 300 were the "
-        "calibration set). Person = COCO class 0."
+        "Ultralytics validator, imgsz 640, batch 1, conf 0.001, IoU 0.7, rect=False, on the 4700 COCO val2017 "
+        "images listed in data/coco/eval.txt (34,090 labelled instances), i.e. the images NOT used for INT8 "
+        "calibration (the other 300 were the calibration set). Person = COCO class 0."
     )
     out.append("")
     out.append("| Model | Person AP50-95 | Person AP50 | All-class mAP50-95 | All-class mAP50 |")
@@ -249,7 +248,8 @@ def main() -> None:
             lines.append(f"- {k}: `{env[k]}`")
     ce = RAW / "env_container.json"
     if ce.exists():
-        c = json.loads(ce.read_text())
+        txt = ce.read_text(encoding="utf-8")
+        c = json.loads(txt[txt.index("{") :])  # Ultralytics may print a banner first
         lines.append("- container: " + ", ".join(f"{k} `{v}`" for k, v in c.items() if k != "sources"))
     lines.append("")
     lines += bench_section(env)

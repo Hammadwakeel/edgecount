@@ -1,0 +1,236 @@
+{
+  "finished": "2026-12-19T03:44:14.708+00:00",
+  "wall_s_incl_startup": 138.844,
+  "n_sources": 4,
+  "model": {
+    "weights": "models/yolo11n_int8.engine",
+    "imgsz": 640,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null
+  },
+  "aggregate_fps": 48.341,
+  "sources": [
+    {
+      "source": "s0",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 123.284,
+      "t_start_epoch": 1797651730.427,
+      "t_end_epoch": 1797651853.711,
+      "fps": 12.167,
+      "e2e_ms_p50": 71.201,
+      "e2e_ms_p95": 93.155,
+      "e2e_ms_mean": 71.113,
+      "loop_ms_p50": 82.3,
+      "loop_ms_p95": 105.186,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    },
+    {
+      "source": "s1",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 123.717,
+      "t_start_epoch": 1797651730.535,
+      "t_end_epoch": 1797651854.252,
+      "fps": 12.124,
+      "e2e_ms_p50": 71.573,
+      "e2e_ms_p95": 94.57,
+      "e2e_ms_mean": 71.471,
+      "loop_ms_p50": 82.479,
+      "loop_ms_p95": 106.452,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    },
+    {
+      "source": "s2",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 123.191,
+      "t_start_epoch": 1797651730.479,
+      "t_end_epoch": 1797651853.669,
+      "fps": 12.176,
+      "e2e_ms_p50": 70.752,
+      "e2e_ms_p95": 93.781,
+      "e2e_ms_mean": 71.015,
+      "loop_ms_p50": 82.114,
+      "loop_ms_p95": 105.964,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    },
+    {
+      "source": "s3",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt yolo11n_int8.engine @640",
+      "frames": 1500,
+      "wall_s": 124.118,
+      "t_start_epoch": 1797651730.43,
+      "t_end_epoch": 1797651854.548,
+      "fps": 12.085,
+      "e2e_ms_p50": 70.643,
+      "e2e_ms_p95": 93.479,
+      "e2e_ms_mean": 70.773,
+      "loop_ms_p50": 82.34,
+      "loop_ms_p95": 106.197,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 3
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          996,
+          996,
+          208.0
+        ],
+        [
+          644,
+          860,
+          162.0
+        ],
+        [
+          852,
+          892,
+          152.0
+        ],
+        [
+          1364,
+          852,
+          88.0
+        ],
+        [
+          636,
+          860,
+          85.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}

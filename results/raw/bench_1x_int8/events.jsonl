@@ -1,0 +1,4 @@
+{"ts": "2026-12-19T03:39:18.993+00:00", "source": "s0", "frame": 255, "video_s": 8.508, "event": "cross", "name": "line", "track_id": 178, "direction": "out", "count_in": 0, "count_out": 1}
+{"ts": "2026-12-19T03:39:19.185+00:00", "source": "s0", "frame": 261, "video_s": 8.709, "event": "cross", "name": "line", "track_id": 190, "direction": "out", "count_in": 0, "count_out": 2}
+{"ts": "2026-12-19T03:39:19.218+00:00", "source": "s0", "frame": 262, "video_s": 8.742, "event": "cross", "name": "line", "track_id": 190, "direction": "in", "count_in": 1, "count_out": 2}
+{"ts": "2026-12-19T03:39:37.118+00:00", "source": "s0", "frame": 782, "video_s": 26.093, "event": "cross", "name": "line", "track_id": 464, "direction": "out", "count_in": 1, "count_out": 3}

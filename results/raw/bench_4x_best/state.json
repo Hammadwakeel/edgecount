@@ -1,0 +1,66 @@
+{
+ "started": "2026-12-19T03:41:55.774+00:00",
+ "sources": {
+  "s2": {
+   "engine": "tensorrt yolo11n_int8.engine @640",
+   "frames": 1500,
+   "fps": 12.18,
+   "e2e_ms_p50": 69.29,
+   "e2e_ms_p95": 90.94,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 1,
+     "out": 3
+    }
+   },
+   "zones": {}
+  },
+  "s0": {
+   "engine": "tensorrt yolo11n_int8.engine @640",
+   "frames": 1500,
+   "fps": 12.17,
+   "e2e_ms_p50": 68.79,
+   "e2e_ms_p95": 91.85,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 1,
+     "out": 3
+    }
+   },
+   "zones": {}
+  },
+  "s1": {
+   "engine": "tensorrt yolo11n_int8.engine @640",
+   "frames": 1500,
+   "fps": 12.12,
+   "e2e_ms_p50": 69.34,
+   "e2e_ms_p95": 90.79,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 1,
+     "out": 3
+    }
+   },
+   "zones": {}
+  },
+  "s3": {
+   "engine": "tensorrt yolo11n_int8.engine @640",
+   "frames": 1500,
+   "fps": 12.09,
+   "e2e_ms_p50": 70.26,
+   "e2e_ms_p95": 88.94,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 1,
+     "out": 3
+    }
+   },
+   "zones": {}
+  }
+ },
+ "updated": "2026-12-19T03:44:14.553+00:00"
+}

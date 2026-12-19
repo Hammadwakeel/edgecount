@@ -1,0 +1,205 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.59kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/ultralytics/ultralytics:8.3.49-jetson-jetpack6@sha256:bf0e85dc94d4a40471d5da384f4754a2fe2b0a3abba1153e6415ae785e4ee9da
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 32B
+#3 transferring context: 85B done
+#3 DONE 0.0s
+
+#4 [1/8] FROM docker.io/ultralytics/ultralytics:8.3.49-jetson-jetpack6@sha256:bf0e85dc94d4a40471d5da384f4754a2fe2b0a3abba1153e6415ae785e4ee9da
+#4 DONE 0.0s
+
+#5 [2/8] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 100.92kB 0.0s done
+#6 DONE 0.1s
+
+#7 [3/8] RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg  && rm -rf /var/lib/apt/lists/*  && pip install --no-cache-dir fastapi==0.162.5 uvicorn==0.54.0 pyyaml==6.0.2 onnxslim==0.1.101 lapx==0.13.1
+#7 1.415 Get:1 http://ports.ubuntu.com/ubuntu-ports jammy InRelease [270 kB]
+#7 3.101 Get:2 http://ports.ubuntu.com/ubuntu-ports jammy-updates InRelease [128 kB]
+#7 3.710 Get:3 http://ports.ubuntu.com/ubuntu-ports jammy-backports InRelease [127 kB]
+#7 4.086 Get:4 http://ports.ubuntu.com/ubuntu-ports jammy-security InRelease [129 kB]
+#7 4.666 Get:5 http://ports.ubuntu.com/ubuntu-ports jammy/universe arm64 Packages [17.2 MB]
+#7 12.30 Get:6 http://ports.ubuntu.com/ubuntu-ports jammy/multiverse arm64 Packages [224 kB]
+#7 12.72 Get:7 http://ports.ubuntu.com/ubuntu-ports jammy/restricted arm64 Packages [24.2 kB]
+#7 12.72 Get:8 http://ports.ubuntu.com/ubuntu-ports jammy/main arm64 Packages [1758 kB]
+#7 13.37 Get:9 http://ports.ubuntu.com/ubuntu-ports jammy-updates/main arm64 Packages [4785 kB]
+#7 14.81 Get:10 http://ports.ubuntu.com/ubuntu-ports jammy-updates/universe arm64 Packages [1779 kB]
+#7 15.32 Get:11 http://ports.ubuntu.com/ubuntu-ports jammy-updates/multiverse arm64 Packages [81.3 kB]
+#7 15.32 Get:12 http://ports.ubuntu.com/ubuntu-ports jammy-updates/restricted arm64 Packages [8782 kB]
+#7 19.37 Get:13 http://ports.ubuntu.com/ubuntu-ports jammy-backports/universe arm64 Packages [33.7 kB]
+#7 19.37 Get:14 http://ports.ubuntu.com/ubuntu-ports jammy-backports/main arm64 Packages [82.5 kB]
+#7 19.37 Get:15 http://ports.ubuntu.com/ubuntu-ports jammy-security/universe arm64 Packages [1489 kB]
+#7 19.50 Get:16 http://ports.ubuntu.com/ubuntu-ports jammy-security/main arm64 Packages [4485 kB]
+#7 21.39 Get:17 http://ports.ubuntu.com/ubuntu-ports jammy-security/multiverse arm64 Packages [88.7 kB]
+#7 21.42 Get:18 http://ports.ubuntu.com/ubuntu-ports jammy-security/restricted arm64 Packages [8473 kB]
+#7 25.11 Fetched 49.9 MB in 25s (2037 kB/s)
+#7 25.11 Reading package lists...
+#7 27.32 Reading package lists...
+#7 29.41 Building dependency tree...
+#7 30.06 Reading state information...
+#7 30.97 The following additional packages will be installed:
+#7 30.97   libavdevice58 libcdio-cdda2 libcdio-paranoia2 libxcb-shape0 libxv1
+#7 30.98 Suggested packages:
+#7 30.98   ffmpeg-doc
+#7 31.05 The following NEW packages will be installed:
+#7 31.06   ffmpeg libavdevice58 libcdio-cdda2 libcdio-paranoia2 libxcb-shape0 libxv1
+#7 31.84 0 upgraded, 6 newly installed, 0 to remove and 241 not upgraded.
+#7 31.84 Need to get 1827 kB of archives.
+#7 31.84 After this operation, 2697 kB of additional disk space will be used.
+#7 31.84 Get:1 http://ports.ubuntu.com/ubuntu-ports jammy/main arm64 libcdio-cdda2 arm64 10.2+2.0.0-1build3 [16.5 kB]
+#7 32.54 Get:2 http://ports.ubuntu.com/ubuntu-ports jammy/main arm64 libcdio-paranoia2 arm64 10.2+2.0.0-1build3 [15.1 kB]
+#7 32.97 Get:3 http://ports.ubuntu.com/ubuntu-ports jammy/main arm64 libxcb-shape0 arm64 1.14-3ubuntu3 [6092 B]
+#7 32.97 Get:4 http://ports.ubuntu.com/ubuntu-ports jammy/main arm64 libxv1 arm64 2:1.0.11-1build2 [11.0 kB]
+#7 33.11 Get:5 http://ports.ubuntu.com/ubuntu-ports jammy-updates/universe arm64 libavdevice58 arm64 7:4.4.2-0ubuntu0.22.04.1 [85.2 kB]
+#7 33.97 Get:6 http://ports.ubuntu.com/ubuntu-ports jammy-updates/universe arm64 ffmpeg arm64 7:4.4.2-0ubuntu0.22.04.1 [1693 kB]
+#7 37.74 debconf: delaying package configuration, since apt-utils is not installed
+#7 37.90 Fetched 1827 kB in 6s (300 kB/s)
+#7 38.01 Selecting previously unselected package libcdio-cdda2:arm64.
+#7 38.01 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 47091 files and directories currently installed.)
+#7 38.11 Preparing to unpack .../0-libcdio-cdda2_10.2+2.0.0-1build3_arm64.deb ...
+#7 38.14 Unpacking libcdio-cdda2:arm64 (10.2+2.0.0-1build3) ...
+#7 38.26 Selecting previously unselected package libcdio-paranoia2:arm64.
+#7 38.29 Preparing to unpack .../1-libcdio-paranoia2_10.2+2.0.0-1build3_arm64.deb ...
+#7 38.32 Unpacking libcdio-paranoia2:arm64 (10.2+2.0.0-1build3) ...
+#7 38.44 Selecting previously unselected package libxcb-shape0:arm64.
+#7 38.47 Preparing to unpack .../2-libxcb-shape0_1.14-3ubuntu3_arm64.deb ...
+#7 38.49 Unpacking libxcb-shape0:arm64 (1.14-3ubuntu3) ...
+#7 38.61 Selecting previously unselected package libxv1:arm64.
+#7 38.64 Preparing to unpack .../3-libxv1_2%3a1.0.11-1build2_arm64.deb ...
+#7 38.65 Unpacking libxv1:arm64 (2:1.0.11-1build2) ...
+#7 38.79 Selecting previously unselected package libavdevice58:arm64.
+#7 38.81 Preparing to unpack .../4-libavdevice58_7%3a4.4.2-0ubuntu0.22.04.1_arm64.deb ...
+#7 38.83 Unpacking libavdevice58:arm64 (7:4.4.2-0ubuntu0.22.04.1) ...
+#7 38.95 Selecting previously unselected package ffmpeg.
+#7 38.98 Preparing to unpack .../5-ffmpeg_7%3a4.4.2-0ubuntu0.22.04.1_arm64.deb ...
+#7 39.00 Unpacking ffmpeg (7:4.4.2-0ubuntu0.22.04.1) ...
+#7 39.25 Setting up libcdio-cdda2:arm64 (10.2+2.0.0-1build3) ...
+#7 39.30 Setting up libcdio-paranoia2:arm64 (10.2+2.0.0-1build3) ...
+#7 39.32 Setting up libxcb-shape0:arm64 (1.14-3ubuntu3) ...
+#7 39.35 Setting up libxv1:arm64 (2:1.0.11-1build2) ...
+#7 39.38 Setting up libavdevice58:arm64 (7:4.4.2-0ubuntu0.22.04.1) ...
+#7 39.41 Setting up ffmpeg (7:4.4.2-0ubuntu0.22.04.1) ...
+#7 39.44 Processing triggers for libc-bin (2.35-0ubuntu3.6) ...
+#7 41.09 Collecting fastapi==0.162.5
+#7 41.45   Downloading fastapi-0.162.5-py3-none-any.whl.metadata (27 kB)
+#7 41.78 Collecting uvicorn==0.54.0
+#7 41.87   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#7 41.88 Requirement already satisfied: pyyaml==6.0.2 in /usr/local/lib/python3.10/dist-packages (6.0.2)
+#7 42.13 Collecting onnxslim==0.1.101
+#7 42.23   Downloading onnxslim-0.1.101-py3-none-any.whl.metadata (13 kB)
+#7 43.09 Collecting lapx==0.13.1
+#7 43.15   Downloading lapx-0.13.1-cp310-cp310-manylinux_2_28_aarch64.whl.metadata (6.7 kB)
+#7 43.35 Collecting starlette>=0.46.0 (from fastapi==0.162.5)
+#7 43.41   Downloading starlette-1.7.0-py3-none-any.whl.metadata (6.6 kB)
+#7 43.55 Collecting anyio>=4.1.0 (from fastapi==0.162.5)
+#7 43.62   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#7 45.58 Collecting pydantic>=2.9.0 (from fastapi==0.162.5)
+#7 45.65   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#7 46.35 Requirement already satisfied: typing-extensions>=4.8.0 in /usr/local/lib/python3.10/dist-packages (from fastapi==0.162.5) (4.12.2)
+#7 46.47 Collecting typing-inspection>=0.4.2 (from fastapi==0.162.5)
+#7 46.54   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#7 46.63 Collecting annotated-doc>=0.0.2 (from fastapi==0.162.5)
+#7 46.81   Downloading annotated_doc-0.0.6-py3-none-any.whl.metadata (6.5 kB)
+#7 47.32 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.162.5)
+#7 47.75   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#7 48.24 Collecting click>=7.0 (from uvicorn==0.54.0)
+#7 48.32   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#7 48.65 Collecting h11>=0.8 (from uvicorn==0.54.0)
+#7 48.73   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#7 49.24 Collecting colorama (from onnxslim==0.1.101)
+#7 49.32   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+#7 49.67 Requirement already satisfied: ml-dtypes in /usr/local/lib/python3.10/dist-packages (from onnxslim==0.1.101) (0.4.1)
+#7 49.67 Requirement already satisfied: onnx in /usr/local/lib/python3.10/dist-packages (from onnxslim==0.1.101) (1.17.0)
+#7 49.67 Requirement already satisfied: packaging in /usr/local/lib/python3.10/dist-packages (from onnxslim==0.1.101) (20.9)
+#7 49.68 Requirement already satisfied: sympy>=1.13.3 in /usr/local/lib/python3.10/dist-packages (from onnxslim==0.1.101) (1.13.3)
+#7 49.68 Requirement already satisfied: numpy>=1.21.6 in /usr/local/lib/python3.10/dist-packages (from lapx==0.13.1) (1.23.5)
+#7 49.69 Requirement already satisfied: exceptiongroup>=1.0.2 in /usr/local/lib/python3.10/dist-packages (from anyio>=4.1.0->fastapi==0.162.5) (1.2.2)
+#7 49.69 Requirement already satisfied: idna>=2.8 in /usr/local/lib/python3.10/dist-packages (from anyio>=4.1.0->fastapi==0.162.5) (3.10)
+#7 50.01 Collecting typing-extensions>=4.8.0 (from fastapi==0.162.5)
+#7 50.07   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#7 50.23 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.162.5)
+#7 50.28   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#7 73.99 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi==0.162.5)
+#7 74.07   Downloading pydantic_core-2.50.5-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (6.6 kB)
+#7 74.28 Requirement already satisfied: mpmath<1.4,>=1.1.0 in /usr/local/lib/python3.10/dist-packages (from sympy>=1.13.3->onnxslim==0.1.101) (1.3.0)
+#7 74.31 Requirement already satisfied: protobuf>=3.20.2 in /usr/local/lib/python3.10/dist-packages (from onnx->onnxslim==0.1.101) (4.25.5)
+#7 74.31 Requirement already satisfied: pyparsing>=2.0.2 in /usr/local/lib/python3.10/dist-packages (from packaging->onnxslim==0.1.101) (3.2.0)
+#7 74.40 Downloading fastapi-0.162.5-py3-none-any.whl (151 kB)
+#7 76.19 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#7 76.89 Downloading onnxslim-0.1.101-py3-none-any.whl (258 kB)
+#7 82.00 Downloading lapx-0.13.1-cp310-cp310-manylinux_2_28_aarch64.whl (3.9 MB)
+#7 123.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 92.2 kB/s eta 0:00:00
+#7 123.4 Downloading annotated_doc-0.0.6-py3-none-any.whl (5.3 kB)
+#7 123.5 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#7 124.0 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#7 124.4 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#7 124.6 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#7 124.8 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#7 125.5 Downloading pydantic_core-2.50.5-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (2.1 MB)
+#7 126.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 2.0 MB/s eta 0:00:00
+#7 126.7 Downloading starlette-1.7.0-py3-none-any.whl (78 kB)
+#7 126.8 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#7 126.8 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#7 126.9 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+#7 126.9 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#7 127.4 Installing collected packages: typing-extensions, lapx, h11, colorama, click, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, opentelemetry-api, onnxslim, anyio, starlette, pydantic, fastapi
+#7 127.4   Attempting uninstall: typing-extensions
+#7 127.4     Found existing installation: typing_extensions 4.12.2
+#7 127.4     Uninstalling typing_extensions-4.12.2:
+#7 128.0       Successfully uninstalled typing_extensions-4.12.2
+#7 130.2 Successfully installed annotated-doc-0.0.6 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 colorama-0.4.6 fastapi-0.162.5 h11-0.16.0 lapx-0.13.1 onnxslim-0.1.101 opentelemetry-api-1.46.2 pydantic-2.14.4 pydantic-core-2.50.5 starlette-1.7.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0
+#7 130.2 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#7 130.5 
+#7 130.5 [notice] A new release of pip is available: 24.3.1 -> 26.3.1
+#7 130.5 [notice] To update, run: python3 -m pip install --upgrade pip
+#7 DONE 133.5s
+
+#8 [4/8] COPY pyproject.toml README.md LICENSE ./
+#8 DONE 0.4s
+
+#9 [5/8] COPY edgecount ./edgecount
+#9 DONE 0.2s
+
+#10 [6/8] COPY scripts ./scripts
+#10 DONE 0.3s
+
+#11 [7/8] COPY configs ./configs
+#11 DONE 0.3s
+
+#12 [8/8] RUN pip install --no-cache-dir --no-deps .
+#12 1.255 Processing /app
+#12 1.261   Installing build dependencies: started
+#12 8.158   Installing build dependencies: finished with status 'done'
+#12 8.161   Getting requirements to build wheel: started
+#12 8.530   Getting requirements to build wheel: finished with status 'done'
+#12 8.534   Preparing metadata (pyproject.toml): started
+#12 8.903   Preparing metadata (pyproject.toml): finished with status 'done'
+#12 8.924 Building wheels for collected packages: edgecount
+#12 8.930   Building wheel for edgecount (pyproject.toml): started
+#12 9.347   Building wheel for edgecount (pyproject.toml): finished with status 'done'
+#12 9.349   Created wheel for edgecount: filename=edgecount-0.1.0-py3-none-any.whl size=32533 sha256=a9dce90175a4fe6265e1e8c777a6de1fdc77513d066c63c5c85777e78ed846f4
+#12 9.350   Stored in directory: /tmp/pip-ephem-wheel-cache-y3yp7c_7/wheels/9b/2c/d1/15e20a2b97f37ccf65a87ba1049c73a9076d0bf0fbaf814e83
+#12 9.360 Successfully built edgecount
+#12 9.361 Installing collected packages: edgecount
+#12 9.521 Successfully installed edgecount-0.1.0
+#12 9.523 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#12 10.09 
+#12 10.09 [notice] A new release of pip is available: 24.3.1 -> 26.3.1
+#12 10.09 [notice] To update, run: python3 -m pip install --upgrade pip
+#12 DONE 10.5s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 1.0s done
+#13 writing image sha256:25de0f282432d63ed7510cfca41f2b82cbe6015dedce3e30ffa961d45980a53a 0.0s done
+#13 naming to docker.io/library/edgecount:jetson 0.0s done
+#13 DONE 1.1s

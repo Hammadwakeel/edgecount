@@ -1,0 +1,6 @@
+date_epoch=1797651167
+tz_offset=+0900
+nvpmodel=NV Power Mode: 15W
+l4t=# R36 (release), REVISION: 3.0, GCID: 36106755, BOARD: generic, EABI: aarch64, DATE: Thu Apr 25 03:14:05 UTC 2024
+model=NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+image=edgecount:jetson 

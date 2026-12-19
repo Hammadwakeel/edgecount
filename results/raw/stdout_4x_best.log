@@ -1,0 +1,23 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+Loading models/yolo11n_int8.engine for TensorRT inference...
+Loading models/yolo11n_int8.engine for TensorRT inference...
+Loading models/yolo11n_int8.engine for TensorRT inference...
+Loading models/yolo11n_int8.engine for TensorRT inference...
+[12/19/2026-03:42:06] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/19/2026-03:42:06] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/19/2026-03:42:06] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/19/2026-03:42:06] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:42:06] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026[12/19/2026-03:42:06] [TRT] [I] Loaded engine size: 6 MiB
+-03:42:06] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +11, now: CPU 0, GPU 11 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +1, GPU +19, now: CPU 1, GPU 19 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +1, GPU +8, now: CPU 1, GPU 19 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +1, GPU +14, now: CPU 1, GPU 19 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +8, now: CPU 1, GPU 27 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +2, GPU +22, now: CPU 2, GPU 27 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 2, GPU 36 (MiB)
+[12/19/2026-03:42:06] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +8, now: CPU 2, GPU 44 (MiB)
+{"tag": "4x_best", "aggregate_fps": 48.341, "per_stream": [[12.167, 71.201, 93.155], [12.124, 71.573, 94.57], [12.176, 70.752, 93.781], [12.085, 70.643, 93.479]], "errors": {}}

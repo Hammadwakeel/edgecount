@@ -13,6 +13,14 @@ import time
 from pathlib import Path
 
 
+def _count_images(data_yaml: str):
+    import yaml
+
+    cfg = yaml.safe_load(Path(data_yaml).read_text())
+    lst = Path(cfg["path"]) / cfg["val"]
+    return sum(1 for ln in lst.read_text().splitlines() if ln.strip()) if lst.is_file() else None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/coco/eval.yaml")
@@ -45,7 +53,7 @@ def main() -> None:
         res = {
             "model": m,
             "data": a.data,
-            "images": r.seen if hasattr(r, "seen") else None,
+            "images": _count_images(a.data),
             "all_classes": {"mAP50_95": round(float(r.box.map), 5), "mAP50": round(float(r.box.map50), 5)},
             "person": {
                 "AP50_95": round(float(ap), 5),

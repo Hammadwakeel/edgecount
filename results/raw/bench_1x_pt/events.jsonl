@@ -1,0 +1,15 @@
+{"ts": "2026-12-19T03:33:53.372+00:00", "source": "s0", "frame": 95, "video_s": 3.17, "event": "cross", "name": "line", "track_id": 38, "direction": "out", "count_in": 0, "count_out": 1}
+{"ts": "2026-12-19T03:34:00.641+00:00", "source": "s0", "frame": 244, "video_s": 8.141, "event": "cross", "name": "line", "track_id": 54, "direction": "out", "count_in": 0, "count_out": 2}
+{"ts": "2026-12-19T03:34:00.688+00:00", "source": "s0", "frame": 245, "video_s": 8.175, "event": "cross", "name": "line", "track_id": 54, "direction": "in", "count_in": 1, "count_out": 2}
+{"ts": "2026-12-19T03:34:01.109+00:00", "source": "s0", "frame": 254, "video_s": 8.475, "event": "cross", "name": "line", "track_id": 54, "direction": "out", "count_in": 1, "count_out": 3}
+{"ts": "2026-12-19T03:34:04.733+00:00", "source": "s0", "frame": 331, "video_s": 11.044, "event": "cross", "name": "line", "track_id": 261, "direction": "in", "count_in": 2, "count_out": 3}
+{"ts": "2026-12-19T03:34:31.978+00:00", "source": "s0", "frame": 914, "video_s": 30.497, "event": "cross", "name": "line", "track_id": 736, "direction": "in", "count_in": 3, "count_out": 3}
+{"ts": "2026-12-19T03:34:35.054+00:00", "source": "s0", "frame": 979, "video_s": 32.666, "event": "cross", "name": "line", "track_id": 918, "direction": "out", "count_in": 4, "count_out": 4}
+{"ts": "2026-12-19T03:34:35.054+00:00", "source": "s0", "frame": 979, "video_s": 32.666, "event": "cross", "name": "line", "track_id": 950, "direction": "in", "count_in": 4, "count_out": 4}
+{"ts": "2026-12-19T03:34:35.102+00:00", "source": "s0", "frame": 980, "video_s": 32.699, "event": "cross", "name": "line", "track_id": 918, "direction": "in", "count_in": 5, "count_out": 4}
+{"ts": "2026-12-19T03:34:35.245+00:00", "source": "s0", "frame": 983, "video_s": 32.799, "event": "cross", "name": "line", "track_id": 918, "direction": "out", "count_in": 5, "count_out": 5}
+{"ts": "2026-12-19T03:34:36.331+00:00", "source": "s0", "frame": 1006, "video_s": 33.567, "event": "cross", "name": "line", "track_id": 913, "direction": "out", "count_in": 5, "count_out": 6}
+{"ts": "2026-12-19T03:34:41.530+00:00", "source": "s0", "frame": 1118, "video_s": 37.304, "event": "cross", "name": "line", "track_id": 1070, "direction": "out", "count_in": 5, "count_out": 7}
+{"ts": "2026-12-19T03:34:55.664+00:00", "source": "s0", "frame": 1420, "video_s": 47.381, "event": "cross", "name": "line", "track_id": 1162, "direction": "out", "count_in": 5, "count_out": 8}
+{"ts": "2026-12-19T03:34:55.711+00:00", "source": "s0", "frame": 1421, "video_s": 47.414, "event": "cross", "name": "line", "track_id": 1162, "direction": "in", "count_in": 6, "count_out": 8}
+{"ts": "2026-12-19T03:34:55.758+00:00", "source": "s0", "frame": 1422, "video_s": 47.447, "event": "cross", "name": "line", "track_id": 1162, "direction": "out", "count_in": 6, "count_out": 9}
