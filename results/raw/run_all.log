@@ -174,3 +174,223 @@ Loading models/yolo11n_int8.engine for TensorRT inference...
 [12/19/2026-03:56:51] [TRT] [I] Loaded engine size: 6 MiB
 [12/19/2026-03:56:51] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +2, now: CPU 0, GPU 2 (MiB)
 [12/19/2026-03:56:51] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 0, GPU 11 (MiB)
+{
+  "aggregate_fps": 18.078,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-02-FRCNN",
+      "frames": 600,
+      "fps": 18.078,
+      "e2e_ms_p50": 31.515,
+      "e2e_ms_p95": 33.79,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 9
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-02-FRCNN", "frames": 600, "fps": 18.078, "gt_tracks": 62, "true_in": 5, "true_out": 16, "pred_in": 1, "pred_out": 9, "acc_in": 0.2, "acc_out": 0.5625, "acc_total": 0.4762}
+2026-12-19 03:57:39,039 INFO edgecount.pipeline: source MOT17-04-FRCNN: data/MOT17/train/MOT17-04-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine tensorrt yolo11n_int8.engine @640
+Loading models/yolo11n_int8.engine for TensorRT inference...
+[12/19/2026-03:57:39] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:57:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +2, now: CPU 0, GPU 2 (MiB)
+[12/19/2026-03:57:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 0, GPU 11 (MiB)
+{
+  "aggregate_fps": 17.409,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 17.408,
+      "e2e_ms_p50": 31.388,
+      "e2e_ms_p95": 34.131,
+      "lines": {
+        "line": {
+          "in": 3,
+          "out": 6
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-04-FRCNN", "frames": 1050, "fps": 17.408, "gt_tracks": 83, "true_in": 9, "true_out": 9, "pred_in": 3, "pred_out": 6, "acc_in": 0.3333, "acc_out": 0.6667, "acc_total": 0.5}
+2026-12-19 03:58:53,580 INFO edgecount.pipeline: source MOT17-09-FRCNN: data/MOT17/train/MOT17-09-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine tensorrt yolo11n_int8.engine @640
+Loading models/yolo11n_int8.engine for TensorRT inference...
+[12/19/2026-03:58:53] [TRT] [I] Loaded engine size: 6 MiB
+[12/19/2026-03:58:53] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +2, now: CPU 0, GPU 2 (MiB)
+[12/19/2026-03:58:53] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 0, GPU 11 (MiB)
+{
+  "aggregate_fps": 18.15,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-09-FRCNN",
+      "frames": 525,
+      "fps": 18.15,
+      "e2e_ms_p50": 30.128,
+      "e2e_ms_p95": 31.7,
+      "lines": {
+        "line": {
+          "in": 2,
+          "out": 8
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-09-FRCNN", "frames": 525, "fps": 18.15, "gt_tracks": 26, "true_in": 1, "true_out": 10, "pred_in": 2, "pred_out": 8, "acc_in": 0.0, "acc_out": 0.8, "acc_total": 0.9091}
+overall 0.54 -> results/raw/counting_mot17_int8.json
+2026-12-19 03:59:34,371 INFO matplotlib.font_manager: generated new fontManager
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-12-19 03:59:38,908 INFO edgecount.pipeline: source MOT17-02-FRCNN: data/MOT17/train/MOT17-02-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine tensorrt yolo11n_fp16.engine @640
+Loading models/yolo11n_fp16.engine for TensorRT inference...
+[12/19/2026-03:59:39] [TRT] [I] Loaded engine size: 8 MiB
+[12/19/2026-03:59:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +5, now: CPU 0, GPU 5 (MiB)
+[12/19/2026-03:59:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +10, now: CPU 0, GPU 15 (MiB)
+{
+  "aggregate_fps": 23.281,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-02-FRCNN",
+      "frames": 600,
+      "fps": 23.281,
+      "e2e_ms_p50": 29.765,
+      "e2e_ms_p95": 31.082,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 9
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-02-FRCNN", "frames": 600, "fps": 23.281, "gt_tracks": 62, "true_in": 5, "true_out": 16, "pred_in": 1, "pred_out": 9, "acc_in": 0.2, "acc_out": 0.5625, "acc_total": 0.4762}
+2026-12-19 04:00:19,741 INFO edgecount.pipeline: source MOT17-04-FRCNN: data/MOT17/train/MOT17-04-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine tensorrt yolo11n_fp16.engine @640
+Loading models/yolo11n_fp16.engine for TensorRT inference...
+[12/19/2026-04:00:19] [TRT] [I] Loaded engine size: 8 MiB
+[12/19/2026-04:00:20] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +5, now: CPU 0, GPU 5 (MiB)
+[12/19/2026-04:00:20] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +10, now: CPU 0, GPU 15 (MiB)
+{
+  "aggregate_fps": 21.476,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 21.476,
+      "e2e_ms_p50": 30.423,
+      "e2e_ms_p95": 31.707,
+      "lines": {
+        "line": {
+          "in": 9,
+          "out": 10
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-04-FRCNN", "frames": 1050, "fps": 21.476, "gt_tracks": 83, "true_in": 9, "true_out": 9, "pred_in": 9, "pred_out": 10, "acc_in": 1.0, "acc_out": 0.8889, "acc_total": 0.9444}
+2026-12-19 04:01:22,900 INFO edgecount.pipeline: source MOT17-09-FRCNN: data/MOT17/train/MOT17-09-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine tensorrt yolo11n_fp16.engine @640
+Loading models/yolo11n_fp16.engine for TensorRT inference...
+[12/19/2026-04:01:23] [TRT] [I] Loaded engine size: 8 MiB
+[12/19/2026-04:01:23] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +5, now: CPU 0, GPU 5 (MiB)
+[12/19/2026-04:01:23] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +10, now: CPU 0, GPU 15 (MiB)
+{
+  "aggregate_fps": 22.789,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-09-FRCNN",
+      "frames": 525,
+      "fps": 22.789,
+      "e2e_ms_p50": 28.912,
+      "e2e_ms_p95": 30.037,
+      "lines": {
+        "line": {
+          "in": 3,
+          "out": 10
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-09-FRCNN", "frames": 525, "fps": 22.789, "gt_tracks": 26, "true_in": 1, "true_out": 10, "pred_in": 3, "pred_out": 10, "acc_in": -1.0, "acc_out": 1.0, "acc_total": 0.8182}
+overall 0.72 -> results/raw/counting_mot17_fp16.json
+2026-12-19 04:01:57,891 INFO matplotlib.font_manager: generated new fontManager
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-12-19 04:02:02,846 INFO edgecount.pipeline: source MOT17-02-FRCNN: data/MOT17/train/MOT17-02-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine pytorch yolo11n.pt @640
+{
+  "aggregate_fps": 18.338,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-02-FRCNN",
+      "frames": 600,
+      "fps": 18.338,
+      "e2e_ms_p50": 40.107,
+      "e2e_ms_p95": 41.355,
+      "lines": {
+        "line": {
+          "in": 1,
+          "out": 9
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-02-FRCNN", "frames": 600, "fps": 18.338, "gt_tracks": 62, "true_in": 5, "true_out": 16, "pred_in": 1, "pred_out": 9, "acc_in": 0.2, "acc_out": 0.5625, "acc_total": 0.4762}
+2026-12-19 04:02:52,354 INFO edgecount.pipeline: source MOT17-04-FRCNN: data/MOT17/train/MOT17-04-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine pytorch yolo11n.pt @640
+{
+  "aggregate_fps": 17.822,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 17.822,
+      "e2e_ms_p50": 40.834,
+      "e2e_ms_p95": 42.031,
+      "lines": {
+        "line": {
+          "in": 11,
+          "out": 9
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-04-FRCNN", "frames": 1050, "fps": 17.822, "gt_tracks": 83, "true_in": 9, "true_out": 9, "pred_in": 11, "pred_out": 9, "acc_in": 0.7778, "acc_out": 1.0, "acc_total": 0.8889}
+2026-12-19 04:04:07,503 INFO edgecount.pipeline: source MOT17-09-FRCNN: data/MOT17/train/MOT17-09-FRCNN/img1 1920x1080 @ 30.00 fps via images, engine pytorch yolo11n.pt @640
+{
+  "aggregate_fps": 18.646,
+  "errors": {},
+  "sources": [
+    {
+      "source": "MOT17-09-FRCNN",
+      "frames": 525,
+      "fps": 18.646,
+      "e2e_ms_p50": 39.638,
+      "e2e_ms_p95": 40.506,
+      "lines": {
+        "line": {
+          "in": 3,
+          "out": 10
+        }
+      }
+    }
+  ]
+}
+{"sequence": "MOT17-09-FRCNN", "frames": 525, "fps": 18.646, "gt_tracks": 26, "true_in": 1, "true_out": 10, "pred_in": 3, "pred_out": 10, "acc_in": -1.0, "acc_out": 1.0, "acc_total": 0.8182}
+overall 0.7 -> results/raw/counting_mot17_pt.json
+ALL_DONE

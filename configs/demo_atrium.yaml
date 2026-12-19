@@ -1,6 +1,6 @@
 # Demo 2: elevated camera over a multi-level mall atrium (Pexels video 20597684, see media/SOURCES.md).
 model:
-  weights: models/yolo11n_int8.engine
+  weights: models/yolo11n_fp16.engine
   imgsz: 640
   conf: 0.1
   classes: [0]

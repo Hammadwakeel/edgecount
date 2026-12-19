@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-19T04:31:09.690+00:00",
+ "sources": {
+  "MOT17-04-FRCNN": {
+   "engine": "pytorch yolo11n.pt @1280",
+   "frames": 1050,
+   "fps": 10.61,
+   "e2e_ms_p50": 77.41,
+   "e2e_ms_p95": 88.8,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 9,
+     "out": 9
+    }
+   },
+   "zones": {}
+  }
+ },
+ "updated": "2026-12-19T04:33:01.767+00:00"
+}

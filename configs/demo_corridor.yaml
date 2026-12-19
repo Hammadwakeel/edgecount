@@ -1,7 +1,7 @@
 # Demo 1: elevated camera over a mall corridor (Pexels video 4750076, see media/SOURCES.md).
 # Download the clip into media_in/ first (scripts/download_demo_media.sh).
 model:
-  weights: models/yolo11n_int8.engine
+  weights: models/yolo11n_fp16.engine
   imgsz: 640
   conf: 0.1
   classes: [0]

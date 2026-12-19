@@ -2,7 +2,7 @@
 # Replace the RTSP URLs with your cameras'. Keep credentials out of this file: use an
 # environment-specific copy that is not committed (see .gitignore: configs/local*.yaml).
 model:
-  weights: models/yolo11n_int8.engine   # or yolo11n.pt / yolo11n.onnx / yolo11n_fp16.engine
+  weights: models/yolo11n_fp16.engine   # or yolo11n.pt / yolo11n.onnx / yolo11n_fp16.engine
   imgsz: 640
   conf: 0.1                              # low on purpose, ByteTrack uses low-score boxes
   classes: [0]                           # COCO "person"

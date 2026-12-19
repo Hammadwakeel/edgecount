@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-19T04:00:10.834+00:00",
+ "sources": {
+  "MOT17-04-FRCNN": {
+   "engine": "tensorrt yolo11n_fp16.engine @640",
+   "frames": 1050,
+   "fps": 21.48,
+   "e2e_ms_p50": 30.09,
+   "e2e_ms_p95": 30.76,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 9,
+     "out": 10
+    }
+   },
+   "zones": {}
+  }
+ },
+ "updated": "2026-12-19T04:01:12.022+00:00"
+}

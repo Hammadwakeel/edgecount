@@ -1,6 +1,7 @@
 {
   "weights": "models/yolo11n.pt",
   "tag": "pt",
+  "imgsz": 640,
   "hysteresis_px": 5,
   "conf": 0.1,
   "sequences": [
@@ -15,7 +16,10 @@
       "pred_out": 9,
       "acc_in": 0.2,
       "acc_out": 0.5625,
-      "acc_total": 0.4762
+      "acc_total": 0.4762,
+      "true_vis_in": 1,
+      "true_vis_out": 11,
+      "acc_vis_total": 0.8333
     },
     {
       "sequence": "MOT17-04-FRCNN",
@@ -28,7 +32,10 @@
       "pred_out": 9,
       "acc_in": 0.7778,
       "acc_out": 1.0,
-      "acc_total": 0.8889
+      "acc_total": 0.8889,
+      "true_vis_in": 8,
+      "true_vis_out": 8,
+      "acc_vis_total": 0.75
     },
     {
       "sequence": "MOT17-09-FRCNN",
@@ -41,10 +48,17 @@
       "pred_out": 10,
       "acc_in": -1.0,
       "acc_out": 1.0,
-      "acc_total": 0.8182
+      "acc_total": 0.8182,
+      "true_vis_in": 1,
+      "true_vis_out": 7,
+      "acc_vis_total": 0.375
     }
   ],
   "overall_accuracy": 0.7,
   "sum_abs_error": 15,
-  "sum_true": 50
+  "sum_true": 50,
+  "min_visibility": 0.25,
+  "overall_accuracy_visible": 0.6944,
+  "sum_abs_error_visible": 11,
+  "sum_true_visible": 36
 }

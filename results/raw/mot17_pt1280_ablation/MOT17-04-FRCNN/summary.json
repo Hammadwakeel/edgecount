@@ -1,0 +1,77 @@
+{
+  "finished": "2026-12-19T04:33:01.843+00:00",
+  "wall_s_incl_startup": 112.135,
+  "n_sources": 1,
+  "model": {
+    "weights": "models/yolo11n.pt",
+    "imgsz": 1280,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null
+  },
+  "aggregate_fps": 10.615,
+  "sources": [
+    {
+      "source": "MOT17-04-FRCNN",
+      "uri": "data/MOT17/train/MOT17-04-FRCNN/img1",
+      "backend": "images",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 30.0,
+      "engine": "pytorch yolo11n.pt @1280",
+      "frames": 1050,
+      "wall_s": 98.919,
+      "t_start_epoch": 1797654682.846,
+      "t_end_epoch": 1797654781.765,
+      "fps": 10.615,
+      "e2e_ms_p50": 77.572,
+      "e2e_ms_p95": 88.957,
+      "e2e_ms_mean": 79.29,
+      "loop_ms_p50": 92.43,
+      "loop_ms_p95": 103.855,
+      "lines": {
+        "line": {
+          "in": 9,
+          "out": 9
+        }
+      },
+      "zones": {},
+      "hottest_cells": [
+        [
+          708,
+          412,
+          982.0
+        ],
+        [
+          1756,
+          668,
+          810.0
+        ],
+        [
+          716,
+          412,
+          527.0
+        ],
+        [
+          316,
+          292,
+          485.0
+        ],
+        [
+          660,
+          916,
+          457.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}

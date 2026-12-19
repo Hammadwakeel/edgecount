@@ -1,0 +1,10 @@
+{"ts": "2026-12-19T04:02:16.258+00:00", "source": "MOT17-02-FRCNN", "frame": 164, "video_s": 5.467, "event": "cross", "name": "line", "track_id": 145, "direction": "out", "count_in": 0, "count_out": 1}
+{"ts": "2026-12-19T04:02:17.334+00:00", "source": "MOT17-02-FRCNN", "frame": 184, "video_s": 6.133, "event": "cross", "name": "line", "track_id": 5, "direction": "out", "count_in": 0, "count_out": 2}
+{"ts": "2026-12-19T04:02:19.530+00:00", "source": "MOT17-02-FRCNN", "frame": 225, "video_s": 7.5, "event": "cross", "name": "line", "track_id": 1, "direction": "out", "count_in": 0, "count_out": 3}
+{"ts": "2026-12-19T04:02:20.599+00:00", "source": "MOT17-02-FRCNN", "frame": 245, "video_s": 8.167, "event": "cross", "name": "line", "track_id": 102, "direction": "out", "count_in": 0, "count_out": 4}
+{"ts": "2026-12-19T04:02:26.069+00:00", "source": "MOT17-02-FRCNN", "frame": 341, "video_s": 11.367, "event": "cross", "name": "line", "track_id": 233, "direction": "out", "count_in": 0, "count_out": 5}
+{"ts": "2026-12-19T04:02:31.810+00:00", "source": "MOT17-02-FRCNN", "frame": 447, "video_s": 14.9, "event": "cross", "name": "line", "track_id": 445, "direction": "in", "count_in": 1, "count_out": 5}
+{"ts": "2026-12-19T04:02:34.033+00:00", "source": "MOT17-02-FRCNN", "frame": 488, "video_s": 16.267, "event": "cross", "name": "line", "track_id": 517, "direction": "out", "count_in": 1, "count_out": 6}
+{"ts": "2026-12-19T04:02:35.073+00:00", "source": "MOT17-02-FRCNN", "frame": 507, "video_s": 16.9, "event": "cross", "name": "line", "track_id": 327, "direction": "out", "count_in": 1, "count_out": 7}
+{"ts": "2026-12-19T04:02:36.557+00:00", "source": "MOT17-02-FRCNN", "frame": 534, "video_s": 17.8, "event": "cross", "name": "line", "track_id": 395, "direction": "out", "count_in": 1, "count_out": 8}
+{"ts": "2026-12-19T04:02:38.259+00:00", "source": "MOT17-02-FRCNN", "frame": 565, "video_s": 18.833, "event": "cross", "name": "line", "track_id": 406, "direction": "out", "count_in": 1, "count_out": 9}

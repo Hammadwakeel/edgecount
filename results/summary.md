@@ -22,6 +22,7 @@ Idle board power before the runs: 3.08 W (n=145 samples).
 | ONNX Runtime (yolo11n.onnx) | 1 | 1500 | 19.3 | 19.3 | 47.6 | 49.2 | 30.1 | 7.29 | 378 | 52 | 4242 |
 | TensorRT FP16 engine | 1 | 1500 | 24.6 | 24.6 | 33.5 | 35.0 | 12.3 | 5.58 | 227 | 34 | 3750 |
 | TensorRT INT8 engine | 1 | 1500 | 29.2 | 29.2 | 27.7 | 29.2 | 9.7 | 5.52 | 189 | 34 | 3761 |
+| tensorrt yolo11n_int8h.engine @640 | 1 | 1500 | 28.5 | 28.5 | 28.4 | 29.9 | 10.2 | 5.46 | 192 | 35 | 3648 |
 | tensorrt yolo11n_int8.engine @640 | 2 | 1500 | 23.8 | 47.5 | 33.4 | 37.8 | 10.0 | 6.24 | 131 | 52 | 3879 |
 | tensorrt yolo11n_int8.engine @640 | 4 | 1500 | 12.1 | 48.3 | 71.0 | 93.7 | 12.1 | 6.35 | 131 | 50 | 4104 |
 
@@ -36,6 +37,7 @@ Ultralytics validator, imgsz 640, batch 1, conf 0.001, IoU 0.7, rect=False, on t
 | models/yolo11n.pt | 0.5249 | 0.7533 | 0.3934 | 0.5495 |
 | models/yolo11n_fp16.engine | 0.5249 | 0.7533 | 0.3936 | 0.5494 |
 | models/yolo11n_int8.engine | 0.4175 | 0.6470 | 0.2591 | 0.3833 |
+| models/yolo11n_int8h.engine | 0.4167 | 0.6464 | 0.2590 | 0.3831 |
 
 INT8 minus FP16: person AP50-95 -10.74 points, all-class mAP50-95 -13.45 points.
 
@@ -52,6 +54,8 @@ True in/out counts come from the MOT17 ground-truth tracks (pedestrians, conside
 | MOT17-09-FRCNN | 525 | 26 | 1 | 3 | 10 | 10 | 0.0% | 100.0% | 81.8% | 22.8 |
 | **Overall** | | | | | | | | | **72.0%** (14 errors / 50 crossings) | |
 
+Secondary (post-hoc) metric, GT crossings where the person is >= 25% visible at the crossing frame (true in/out per sequence: 02: 1/11, 04: 8/8, 09: 1/7): overall **72.2%** (10 errors / 36 crossings).
+
 ### int8: `models/yolo11n_int8.engine` at 640 px (hysteresis 5 px, conf 0.1)
 
 | Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
@@ -60,6 +64,19 @@ True in/out counts come from the MOT17 ground-truth tracks (pedestrians, conside
 | MOT17-04-FRCNN | 1050 | 83 | 9 | 3 | 9 | 6 | 33.3% | 66.7% | 50.0% | 17.4 |
 | MOT17-09-FRCNN | 525 | 26 | 1 | 2 | 10 | 8 | 0.0% | 80.0% | 90.9% | 18.1 |
 | **Overall** | | | | | | | | | **54.0%** (23 errors / 50 crossings) | |
+
+Secondary (post-hoc) metric, GT crossings where the person is >= 25% visible at the crossing frame (true in/out per sequence: 02: 1/11, 04: 8/8, 09: 1/7): overall **69.4%** (11 errors / 36 crossings).
+
+### int8h: `models/yolo11n_int8h.engine` at 640 px (hysteresis 5 px, conf 0.1)
+
+| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MOT17-02-FRCNN | 600 | 62 | 5 | 1 | 16 | 9 | 20.0% | 56.2% | 47.6% | 17.7 |
+| MOT17-04-FRCNN | 1050 | 83 | 9 | 3 | 9 | 6 | 33.3% | 66.7% | 50.0% | 21.4 |
+| MOT17-09-FRCNN | 525 | 26 | 1 | 2 | 10 | 8 | 0.0% | 80.0% | 90.9% | 24.9 |
+| **Overall** | | | | | | | | | **54.0%** (23 errors / 50 crossings) | |
+
+Secondary (post-hoc) metric, GT crossings where the person is >= 25% visible at the crossing frame (true in/out per sequence: 02: 1/11, 04: 8/8, 09: 1/7): overall **69.4%** (11 errors / 36 crossings).
 
 ### pt: `models/yolo11n.pt` at 640 px (hysteresis 5 px, conf 0.1)
 
@@ -70,6 +87,19 @@ True in/out counts come from the MOT17 ground-truth tracks (pedestrians, conside
 | MOT17-09-FRCNN | 525 | 26 | 1 | 3 | 10 | 10 | 0.0% | 100.0% | 81.8% | 18.6 |
 | **Overall** | | | | | | | | | **70.0%** (15 errors / 50 crossings) | |
 
+Secondary (post-hoc) metric, GT crossings where the person is >= 25% visible at the crossing frame (true in/out per sequence: 02: 1/11, 04: 8/8, 09: 1/7): overall **69.4%** (11 errors / 36 crossings).
+
+### pt1280_ablation: `models/yolo11n.pt` at 1280 px (hysteresis 5 px, conf 0.1)
+
+| Sequence | Frames | GT tracks | True in | Pred in | True out | Pred out | Acc in | Acc out | Acc total | Pipeline FPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MOT17-02-FRCNN | 600 | 62 | 5 | 3 | 16 | 10 | 60.0% | 62.5% | 61.9% | 11.9 |
+| MOT17-04-FRCNN | 1050 | 83 | 9 | 9 | 9 | 9 | 100.0% | 100.0% | 100.0% | 10.6 |
+| MOT17-09-FRCNN | 525 | 26 | 1 | 3 | 10 | 9 | 0.0% | 90.0% | 90.9% | 12.2 |
+| **Overall** | | | | | | | | | **78.0%** (11 errors / 50 crossings) | |
+
+Secondary (post-hoc) metric, GT crossings where the person is >= 25% visible at the crossing frame (true in/out per sequence: 02: 1/11, 04: 8/8, 09: 1/7): overall **75.0%** (9 errors / 36 crossings).
+
 ## Engine builds
 
 | Artifact | Build time (s) | Size (MB) |
@@ -77,4 +107,5 @@ True in/out counts come from the MOT17 ground-truth tracks (pedestrians, conside
 | onnx: models/yolo11n.onnx | 6.0 | 10.74 |
 | fp16: models/yolo11n_fp16.engine | 644.3 | 9.0 |
 | int8: models/yolo11n_int8.engine | 1165.0 | 6.49 |
+| int8_fp16head: models/yolo11n_int8h.engine | 1067.0 | 6.8 |
 

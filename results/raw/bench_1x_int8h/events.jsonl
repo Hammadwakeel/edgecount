@@ -1,0 +1,2 @@
+{"ts": "2026-12-19T04:26:44.492+00:00", "source": "s0", "frame": 255, "video_s": 8.508, "event": "cross", "name": "line", "track_id": 133, "direction": "out", "count_in": 0, "count_out": 1}
+{"ts": "2026-12-19T04:27:03.027+00:00", "source": "s0", "frame": 781, "video_s": 26.059, "event": "cross", "name": "line", "track_id": 470, "direction": "out", "count_in": 0, "count_out": 2}

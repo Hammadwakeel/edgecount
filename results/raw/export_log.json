@@ -34,5 +34,22 @@
     "tensorrt": "8.6.2",
     "calibration_images": 300,
     "builder": "scripts/jetson/build_trt.py"
+  },
+  "int8_fp16head": {
+    "file": "models/yolo11n_int8h.engine",
+    "seconds": 1067.0,
+    "size_mb": 6.8,
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "fp16_layers_regex": "/model\\.23/",
+    "fp16_constrained_layers": 89,
+    "builder": "scripts/jetson/build_trt.py"
   }
 }
