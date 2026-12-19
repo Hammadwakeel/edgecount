@@ -41,8 +41,13 @@ def line_of(s, size):
     return LineConfig("line", (s["p1"][0] * W, s["p1"][1] * H), (s["p2"][0] * W, s["p2"][1] * H), 0.0)
 
 
-def engine_cfg(d: dict) -> EngineConfig:
-    st = d.get("stitch")
+def engine_cfg(d: dict, k: float = 1.0) -> EngineConfig:
+    """``k`` = fps / 30: frame-count parameters are given for 30 fps and scaled per sequence."""
+    st = dict(d["stitch"]) if d.get("stitch") else None
+    if st:
+        for key in ("delay_frames", "max_gap_frames", "velocity_window", "min_dead_frames"):
+            if key in st:
+                st[key] = max(1, round(st[key] * k))
     return EngineConfig(
         mode=d.get("mode", "body"),
         anchor=d.get("anchor", "bottom"),
@@ -59,13 +64,14 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict):
         z = np.load(dets_dir / f"{seq}.npz")
         size = tuple(int(v) for v in z["size"])
         fps = float(s.get("fps", 30))
+        k = fps / 30.0  # frame-count settings are given for 30 fps
         base = line_of(s, size)
         ln = replace(
             base,
             hysteresis_px=cfg.get("hysteresis_px", 5.0),
-            cooldown_frames=cfg.get("cooldown_frames", 0),
+            cooldown_frames=round(cfg.get("cooldown_frames", 0) * k),
             link_radius_px=cfg.get("link_radius_px", 0.0),
-            link_max_gap_frames=cfg.get("link_max_gap", 30),
+            link_max_gap_frames=max(1, round(cfg.get("link_max_gap", 30) * k)),
         )
         if seq not in gt_cache:
             gl = replace(base, hysteresis_px=5.0)
@@ -73,12 +79,13 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict):
             gt = load_gt(
                 Path(s["gt"]) if "gt" in s else Path(spec.get("root", "data/MOT17/train")) / seq / "gt" / "gt.txt",
                 s.get("gt_anchor", spec.get("gt_anchor", "foot")),
+                s.get("gt_format", spec.get("gt_format", "mot17")),
             )
             for f in sorted(gt):
                 lc.update(f, gt[f])
             gt_cache[seq] = (lc.count_in, lc.count_out)
         t_in, t_out = gt_cache[seq]
-        eng = CountingEngine(engine_cfg(cfg), (ln,), fps)
+        eng = CountingEngine(engine_cfg(cfg, k), (ln,), fps)
         off, xyxy, conf, cls, emb = z["offsets"], z["xyxy"], z["conf"], z["cls"], z["emb"].astype(np.float32)
         conf_min = cfg.get("conf", 0.1)
         for i in range(len(off) - 1):
@@ -109,7 +116,7 @@ def main() -> None:
         r["cfg"] = cfg
         results.append(r)
         print(
-            f"{r['acc']:.4f} err {r['err']}/{r['true']}  {cfg.get('name')}  "
+            f"{r['acc']} err {r['err']}/{r['true']}  {cfg.get('name')}  "
             + " ".join(f"{x['seq'][-8:]}:{x['pred']}/{x['true']}" for x in r["rows"])
         )
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,17 @@
+[
+ {"name": "baseline"},
+ {"name": "cooldown15", "cooldown_frames": 15},
+ {"name": "link60", "link_radius_px": 60, "link_max_gap": 45},
+ {"name": "buf90", "tracker_params": {"track_buffer": 90}},
+ {"name": "buf90_match09", "tracker_params": {"track_buffer": 90, "match_thresh": 0.9}},
+ {"name": "lowthr", "conf": 0.05, "tracker_params": {"track_low_thresh": 0.05, "new_track_thresh": 0.3}},
+ {"name": "stitch_motion", "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "stitch_app", "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "stitch_app_long", "stitch": {"delay_frames": 90, "max_gap_frames": 90}},
+ {"name": "stitch_app_cd", "cooldown_frames": 15, "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "botsort", "tracker": "botsort", "tracker_params": {"gmc_method": "none"}},
+ {"name": "botsort_stitch_cd", "tracker": "botsort", "tracker_params": {"gmc_method": "none"}, "cooldown_frames": 15, "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "stitch_app_buf90_d120", "tracker_params": {"track_buffer": 90}, "stitch": {"delay_frames": 120, "max_gap_frames": 90, "min_dead_frames": 90}},
+ {"name": "stitch_app_d90", "stitch": {"delay_frames": 90, "max_gap_frames": 90}},
+ {"name": "stitch_app_buf15", "tracker_params": {"track_buffer": 15}, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "min_dead_frames": 15}}
+]

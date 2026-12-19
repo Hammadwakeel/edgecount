@@ -35,6 +35,10 @@ class StitchConfig:
     max_cost: float = 1.6
     velocity_window: int = 10  # frames used for the velocity estimate
     min_tracklet_frames: int = 3  # ignore flickering tracklets as link candidates
+    # A tracklet is only "ended" once the online tracker can no longer revive it (its lost-track
+    # buffer, e.g. ByteTrack track_buffer). Linking earlier lets the old id reappear next to its
+    # successor, and the shared global id then jumps between two people and over-counts.
+    min_dead_frames: int = 30
 
 
 @dataclass
@@ -87,6 +91,7 @@ class TrackletStitcher:
         self._parent: dict[int, int] = {}  # tid -> predecessor tid (union by linking)
         self._has_succ: set[int] = set()
         self.links: list[tuple[int, int, float]] = []  # (old tid, new tid, cost) for diagnostics
+        self.revoked = 0
 
     def gid(self, tid: int) -> int:
         """Global id = root of the predecessor chain."""
@@ -99,6 +104,8 @@ class TrackletStitcher:
             t = self._tl.get(tid)
             if t is None:
                 t = self._tl[tid] = _Tracklet(tid, frame, frame)
+            if t.tid in self._has_succ and frame - t.end > 1:
+                self._revoke(t.tid)  # revived by the tracker after we linked it: undo the link
             t.end = frame
             t.pts.append((frame, float(pt[0]), float(pt[1])))
             t.height = 0.8 * t.height + 0.2 * float(h) if t.n else float(h)
@@ -128,7 +135,7 @@ class TrackletStitcher:
         ended = [
             t
             for t in self._tl.values()
-            if t.end < frame and t.tid not in self._has_succ and t.n >= c.min_tracklet_frames
+            if frame - t.end >= c.min_dead_frames and t.tid not in self._has_succ and t.n >= c.min_tracklet_frames
         ]
         # new tracklets young enough that their first frames are still in the delay buffer
         fresh = [
@@ -161,6 +168,12 @@ class TrackletStitcher:
                 self._parent[b.tid] = a.tid
                 self._has_succ.add(a.tid)
                 self.links.append((a.tid, b.tid, round(float(cost[i, j]), 3)))
+
+    def _revoke(self, tid: int) -> None:
+        self._has_succ.discard(tid)
+        for child in [k for k, v in self._parent.items() if v == tid]:
+            del self._parent[child]
+        self.revoked += 1
 
     def _gc(self, frame: int) -> None:
         horizon = self.cfg.max_gap_frames + self.cfg.delay_frames + 1
