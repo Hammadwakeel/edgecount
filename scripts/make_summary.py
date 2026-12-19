@@ -223,6 +223,15 @@ def counting_section() -> list[str]:
             f"| **Overall** | | | | | | | | | **{r['overall_accuracy'] * 100:.1f}%** "
             f"({r['sum_abs_error']} errors / {r['sum_true']} crossings) | |"
         )
+        if r.get("overall_accuracy_visible") is not None:
+            vis = ", ".join(f"{s['sequence'][6:8]}: {s['true_vis_in']}/{s['true_vis_out']}" for s in r["sequences"])
+            out.append("")
+            out.append(
+                f"Secondary (post-hoc) metric, GT crossings where the person is >= {r['min_visibility']:.0%} visible "
+                f"at the crossing frame (true in/out per sequence: {vis}): overall "
+                f"**{r['overall_accuracy_visible'] * 100:.1f}%** ({r['sum_abs_error_visible']} errors / "
+                f"{r['sum_true_visible']} crossings)."
+            )
         out.append("")
     return out
 
