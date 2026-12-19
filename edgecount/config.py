@@ -33,6 +33,9 @@ class LineConfig:
     # link_max_gap_frames ago inherits that track's side, so ID switches do not lose crossings. 0 = off.
     link_radius_px: float = 0.0
     link_max_gap_frames: int = 30
+    # Count each track at most once (its first crossing): ID swaps and jitter near the line then cannot
+    # add back-and-forth counts. Pairs well with tracklet stitching, which keeps one id per person.
+    count_once: bool = False
 
 
 @dataclass(frozen=True)
@@ -123,7 +126,17 @@ class AppConfig:
     output: OutputConfig = field(default_factory=OutputConfig)
 
 
-LINE_KEYS = {"name", "p1", "p2", "hysteresis_px", "invert", "cooldown_frames", "link_radius_px", "link_max_gap_frames"}
+LINE_KEYS = {
+    "name",
+    "p1",
+    "p2",
+    "hysteresis_px",
+    "invert",
+    "cooldown_frames",
+    "link_radius_px",
+    "link_max_gap_frames",
+    "count_once",
+}
 
 
 def _point(value: Any, where: str) -> tuple[float, float]:
@@ -213,6 +226,7 @@ def parse_config(raw: dict) -> AppConfig:
                     bool(ln.get("invert", False)),
                     **{k: int(v) for k, v in extra.items()},
                     link_radius_px=float(ln.get("link_radius_px", 0.0)),
+                    count_once=bool(ln.get("count_once", False)),
                 )
             )
 

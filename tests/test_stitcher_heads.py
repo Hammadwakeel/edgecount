@@ -87,3 +87,16 @@ def test_stitcher_waits_until_track_is_dead_and_revokes_revived_links():
     out = _feed(st, _frames(a, b, n=30))
     assert st.links and st.revoked == 1
     assert {g for f, items in out if f >= 14 for g, _ in items} == {1}
+
+
+def test_stitcher_skips_ambiguous_links():
+    a = _walk(1, 0, 10, 40.0, 3.0)
+    b = _walk(2, 20, 40, 100.0, 3.0)
+    c = _walk(3, 20, 40, 101.0, 3.0)  # a second candidate at almost the same place
+    cfg = dict(delay_frames=15, max_gap_frames=30, min_dead_frames=3)
+    st = TrackletStitcher(StitchConfig(**cfg))
+    _feed(st, _frames(a, b, c))
+    assert st.links
+    st = TrackletStitcher(StitchConfig(**cfg, ambiguity_margin=0.2))
+    _feed(st, _frames(a, b, c))
+    assert not st.links

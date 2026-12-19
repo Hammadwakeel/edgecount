@@ -69,6 +69,7 @@ class _TrackState:
     last_frame: int
     seen: Point = (0.0, 0.0)  # last observed point (for fragment linking)
     last_count_frame: int = -(10**9)
+    counted: bool = False
 
 
 @dataclass
@@ -126,8 +127,10 @@ class LineCounter:
                 self._tracks[tid] = _TrackState(side, pt, frame, pt)
                 continue
             cooled = frame - st.last_count_frame >= self.line.cooldown_frames
-            if side != st.side and segments_intersect(st.point, pt, p1, p2) and cooled:
+            again = self.line.count_once and st.counted
+            if side != st.side and segments_intersect(st.point, pt, p1, p2) and cooled and not again:
                 st.last_count_frame = frame
+                st.counted = True
                 direction = "in" if side == 1 else "out"
                 if self.line.invert:
                     direction = "out" if direction == "in" else "in"

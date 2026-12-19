@@ -156,3 +156,14 @@ def test_linking_respects_radius_gap_and_live_tracks():
     live.update(1, [(1, (52, 85)), (2, (55, 130))])  # track 1 still visible: no hand-over
     for c in (far, late, live):
         assert (c.count_in, c.count_out) == (0, 0)
+
+
+def test_count_once_ignores_back_and_forth():
+    from edgecount.config import LineConfig as LC
+
+    ln = LC("l", (0, 50), (100, 50), 2.0, count_once=True)
+    c = LineCounter(ln)
+    ys = [40, 60, 40, 60, 40]  # crosses four times (e.g. an ID swap near the line)
+    for f, y in enumerate(ys):
+        c.update(f, [(1, (50.0, float(y)))])
+    assert (c.count_in + c.count_out) == 1

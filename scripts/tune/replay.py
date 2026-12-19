@@ -72,6 +72,7 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path
             cooldown_frames=round(cfg.get("cooldown_frames", 0) * k),
             link_radius_px=cfg.get("link_radius_px", 0.0),
             link_max_gap_frames=max(1, round(cfg.get("link_max_gap", 30) * k)),
+            count_once=cfg.get("count_once", False),
         )
         if seq not in gt_cache:
             gl = replace(base, hysteresis_px=5.0)

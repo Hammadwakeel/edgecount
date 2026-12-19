@@ -39,6 +39,9 @@ class StitchConfig:
     # buffer, e.g. ByteTrack track_buffer). Linking earlier lets the old id reappear next to its
     # successor, and the shared global id then jumps between two people and over-counts.
     min_dead_frames: int = 30
+    # Skip a link when another candidate (same ended or same new tracklet) is within this cost of the
+    # best one: in dense crowds an ambiguous link merges two people. 0 = off.
+    ambiguity_margin: float = 0.0
 
 
 @dataclass
@@ -163,11 +166,20 @@ class TrackletStitcher:
                     app = 1.0 - float(a.emb @ b.emb / (na * nb)) if na > 0 and nb > 0 else 0.0
                 cost[i, j] = c.w_motion * m / c.motion_gate + c.w_appearance * app + c.w_time * gap / c.max_gap_frames
         for i, j in _hungarian(cost):
-            if cost[i, j] <= c.max_cost:
+            if cost[i, j] <= c.max_cost and not self._ambiguous(cost, i, j):
                 a, b = ended[i], fresh[j]
                 self._parent[b.tid] = a.tid
                 self._has_succ.add(a.tid)
                 self.links.append((a.tid, b.tid, round(float(cost[i, j]), 3)))
+
+    def _ambiguous(self, cost: np.ndarray, i: int, j: int) -> bool:
+        m = self.cfg.ambiguity_margin
+        if m <= 0:
+            return False
+        best = cost[i, j]
+        row = np.delete(cost[i], j)
+        col = np.delete(cost[:, j], i)
+        return bool((row.size and row.min() - best < m) or (col.size and col.min() - best < m))
 
     def _revoke(self, tid: int) -> None:
         self._has_succ.discard(tid)
