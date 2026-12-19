@@ -19,6 +19,7 @@ def main() -> None:
     ap.add_argument("--name", default="head_person_n")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--max-det", type=int, default=300, help="per-image cap during training-time validation")
+    ap.add_argument("--no-val", action="store_true", help="skip per-epoch validation (memory); last epoch is kept")
     ap.add_argument("--fraction", type=float, default=1.0)
     a = ap.parse_args()
     from ultralytics import YOLO
@@ -49,18 +50,20 @@ def _train(model, a) -> None:
         plots=False,
         max_det=a.max_det,
         cache=False,
+        val=not a.no_val,
     )
 
 
 def _final_eval(a) -> None:
     from ultralytics import YOLO
 
-    best = Path("runs/train") / a.name / "weights" / "best.pt"
+    w = Path("runs/train") / a.name / "weights"
+    best = w / "best.pt" if (w / "best.pt").exists() else w / "last.pt"
     m = YOLO(str(best)).val(
         data=a.data,
         split="test",
         imgsz=a.imgsz,
-        batch=4,
+        batch=1,
         max_det=500,
         plots=False,
         project="runs/train",
