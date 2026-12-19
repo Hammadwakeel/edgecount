@@ -1,0 +1,11 @@
+[
+ {"name": "body_baseline"},
+ {"name": "body_stitch", "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "head_foot", "mode": "head", "anchor": "foot"},
+ {"name": "head_foot_stitch", "mode": "head", "anchor": "foot", "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "head_foot_stitch_noapp", "mode": "head", "anchor": "foot", "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "head_foot_stitch90", "mode": "head", "anchor": "foot", "stitch": {"delay_frames": 90, "max_gap_frames": 90}},
+ {"name": "head_foot_buf60_stitch", "mode": "head", "anchor": "foot", "tracker_params": {"track_buffer": 60}, "stitch": {"delay_frames": 90, "max_gap_frames": 60, "min_dead_frames": 60}},
+ {"name": "head_foot_lowthr_stitch", "mode": "head", "anchor": "foot", "conf": 0.05, "tracker_params": {"track_low_thresh": 0.05, "new_track_thresh": 0.3}, "stitch": {"delay_frames": 60, "max_gap_frames": 60}},
+ {"name": "head_foot_cd_stitch", "mode": "head", "anchor": "foot", "cooldown_frames": 15, "stitch": {"delay_frames": 60, "max_gap_frames": 60}}
+]
