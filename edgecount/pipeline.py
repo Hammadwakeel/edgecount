@@ -25,6 +25,7 @@ import numpy as np
 from .config import AppConfig, SourceConfig
 from .engine import CountingEngine, EngineConfig
 from .events import EventLogger, now_iso
+from .fusion import RelinkConfig
 from .heads import hsv_embedding
 from .heatmap import HeatmapAccumulator, ZoneMonitor
 from .stitcher import StitchConfig
@@ -142,17 +143,19 @@ class SourceRunner(threading.Thread):
                 mode=cc.mode,
                 person_class=cc.person_class,
                 head_class=cc.head_class,
-                anchor=src.anchor,
+                anchor=src.anchor if cc.mode == "body" else (cc.anchor or "foot"),
                 body_heads=cc.body_heads,
                 stitch=stitch,
                 use_appearance=cc.use_appearance,
+                relink=RelinkConfig(**cc.relink) if cc.relink is not None else None,
+                bind_votes=cc.bind_votes,
                 tracker=app.tracker,
             ),
             src.lines,
             vs.fps,
         )
         counters = counting.counters
-        need_emb = stitch is not None and cc.use_appearance
+        need_emb = (stitch is not None or cc.relink is not None) and cc.use_appearance
         zones = [ZoneMonitor(z, fps=vs.fps, max_age_frames=int(vs.fps)) for z in src.zones]
         heat = HeatmapAccumulator(vs.width, vs.height, cell=src.heatmap_cell)
         engine = f"{det.backend} {Path(app.model.weights).name} @{app.model.imgsz}"

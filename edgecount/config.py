@@ -100,7 +100,7 @@ class TrackerConfig:
 class CountingConfig:
     """What is counted and how trajectories are cleaned before the line test (see engine.py)."""
 
-    mode: str = "body"  # "body": track person boxes | "head": track heads, link them to bodies
+    mode: str = "body"  # "body": person boxes | "head": heads linked to bodies | "fused": both, one identity
     person_class: int = 0
     head_class: int = 1  # only used in head mode (needs a person+head detector, model.classes [0, 1])
     body_heads: float = 6.5  # head mode: foot point = head bottom + body_heads * head height if no body
@@ -108,6 +108,10 @@ class CountingConfig:
     # Tracklet stitching (delayed re-linking, adds delay_frames of count latency); null = off.
     # Keys of edgecount.stitcher.StitchConfig, e.g. {delay_frames: 60, max_gap_frames: 60}
     stitch: dict | None = None
+    # Appearance-gated online relinking (edgecount.fusion.RelinkConfig keys), null = off
+    relink: dict | None = None
+    bind_votes: int = 3
+    anchor: str | None = None  # head / fused modes: "foot" (default) | "head"; body mode uses the source anchor
 
 
 @dataclass(frozen=True)
@@ -284,15 +288,21 @@ def parse_config(raw: dict) -> AppConfig:
     if tracker.type not in ("bytetrack", "botsort"):
         raise ConfigError("tracker.type must be 'bytetrack' or 'botsort'")
     counting = _section(raw, CountingConfig, "counting")
-    if counting.mode not in ("body", "head"):
-        raise ConfigError("counting.mode must be 'body' or 'head'")
+    if counting.mode not in ("body", "head", "fused"):
+        raise ConfigError("counting.mode must be 'body', 'head' or 'fused'")
+    if counting.relink is not None:
+        if not isinstance(counting.relink, dict):
+            raise ConfigError("counting.relink must be a mapping or null")
+        from .fusion import RelinkConfig
+
+        _only_keys(counting.relink, set(RelinkConfig.__dataclass_fields__), "counting.relink")
     if counting.stitch is not None:
         if not isinstance(counting.stitch, dict):
             raise ConfigError("counting.stitch must be a mapping or null")
         from .stitcher import StitchConfig
 
         _only_keys(counting.stitch, set(StitchConfig.__dataclass_fields__), "counting.stitch")
-    if counting.mode == "head" and not {counting.person_class, counting.head_class} <= set(model.classes):
+    if counting.mode in ("head", "fused") and not {counting.person_class, counting.head_class} <= set(model.classes):
         raise ConfigError("counting.mode 'head' needs model.classes to include person_class and head_class")
     output = _section(raw, OutputConfig, "output")
     if not (0.0 < model.conf < 1.0):

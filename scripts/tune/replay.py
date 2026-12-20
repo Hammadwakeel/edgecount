@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from edgecount.config import LineConfig, TrackerConfig  # noqa: E402
 from edgecount.counter import LineCounter  # noqa: E402
 from edgecount.engine import CountingEngine, EngineConfig  # noqa: E402
+from edgecount.fusion import RelinkConfig  # noqa: E402
 from edgecount.stitcher import StitchConfig  # noqa: E402
 
 
@@ -44,6 +45,9 @@ def line_of(s, size):
 def engine_cfg(d: dict, k: float = 1.0) -> EngineConfig:
     """``k`` = fps / 30: frame-count parameters are given for 30 fps and scaled per sequence."""
     st = dict(d["stitch"]) if d.get("stitch") else None
+    rl = dict(d["relink"]) if d.get("relink") else None
+    if rl and "max_gap_frames" in rl:
+        rl["max_gap_frames"] = max(1, round(rl["max_gap_frames"] * k))
     if st:
         for key in ("delay_frames", "max_gap_frames", "velocity_window", "min_dead_frames"):
             if key in st:
@@ -54,6 +58,8 @@ def engine_cfg(d: dict, k: float = 1.0) -> EngineConfig:
         body_heads=d.get("body_heads", 6.5),
         use_appearance=d.get("use_appearance", True),
         stitch=StitchConfig(**st) if st else None,
+        relink=RelinkConfig(**rl) if rl else None,
+        bind_votes=d.get("bind_votes", 3),
         tracker=TrackerConfig(type=d.get("tracker", "bytetrack"), params=d.get("tracker_params", {})),
     )
 

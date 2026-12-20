@@ -3,6 +3,10 @@
     detections --> tracker (ByteTrack / BoT-SORT) --> [head mode: head<->body association,
     virtual foot] --> [tracklet stitcher, delayed] --> line counters + zones
 
+``mode: fused`` tracks bodies and heads with two trackers and binds them into one identity
+(:class:`edgecount.fusion.FusedIdentity`). An optional appearance-gated relinker
+(:class:`edgecount.fusion.Relinker`) runs before stitching and counting in every mode.
+
 ``mode: body`` tracks person boxes and counts their bottom-centre (classic). ``mode: head`` tracks
 head boxes (class ``head_class``) from a person+head detector, associates bodies for a foot point
 and appearance, and counts the virtual foot point (see :mod:`edgecount.heads`).
@@ -17,19 +21,22 @@ import numpy as np
 from .config import LineConfig, TrackerConfig
 from .counter import CrossingEvent, LineCounter, anchor_point
 from .detector import Detections
+from .fusion import FusedIdentity, RelinkConfig, Relinker
 from .heads import associate_heads, virtual_foot
 from .stitcher import StitchConfig, TrackletStitcher
 
 
 @dataclass(frozen=True)
 class EngineConfig:
-    mode: str = "body"  # "body" | "head"
+    mode: str = "body"  # "body" | "head" | "fused"
     person_class: int = 0
     head_class: int = 1
-    anchor: str = "bottom"  # body mode: "bottom" | "center"; head mode: "foot" | "head"
+    anchor: str = "bottom"  # body: "bottom" | "center" | "head"; head / fused: "foot" | "head"
     body_heads: float = 6.5
     stitch: StitchConfig | None = None  # None = count online tracks directly
     use_appearance: bool = True
+    relink: RelinkConfig | None = None
+    bind_votes: int = 3  # fused mode: frames of consistent head-body association before binding
     tracker: TrackerConfig = field(default_factory=TrackerConfig)
 
 
@@ -64,6 +71,9 @@ class CountingEngine:
 
         self.cfg = cfg
         self.tracker = Tracker(cfg.tracker, frame_rate=frame_rate_tracker or fps)
+        self.head_tracker = Tracker(cfg.tracker, frame_rate=frame_rate_tracker or fps) if cfg.mode == "fused" else None
+        self.fusion = FusedIdentity(cfg.bind_votes, cfg.body_heads, cfg.anchor) if cfg.mode == "fused" else None
+        self.relinker = Relinker(cfg.relink) if cfg.relink else None
         self.counters = [LineCounter(ln, max_age_frames=int(fps * 3)) for ln in lines]
         self.stitcher = TrackletStitcher(cfg.stitch) if cfg.stitch else None
 
@@ -76,9 +86,15 @@ class CountingEngine:
         track_cls = c.head_class if c.mode == "head" else c.person_class
         sel = cls == track_cls
         sel_idx = np.flatnonzero(sel)
-        zeros = np.zeros(int(sel.sum()), np.float32)
-        det = Detections(xyxy[sel], conf[sel], zeros, DetBoxes(xyxy[sel], conf[sel], zeros))
-        tracks = np.asarray(self.tracker.update(det, frame), np.float32).reshape(-1, 8)
+        tracks = self._track(self.tracker, xyxy[sel], conf[sel], frame)
+        if c.mode == "fused":
+            hsel = cls == c.head_class
+            htracks = self._track(self.head_tracker, xyxy[hsel], conf[hsel], frame)
+            bemb = None
+            if emb is not None and c.use_appearance:
+                bemb = [emb[sel_idx[int(r[7])]] if int(r[7]) < len(sel_idx) else None for r in tracks]
+            items = self.fusion.update(tracks, htracks, bemb)
+            return self._count(frame_idx, np.concatenate([tracks, htracks]), items)
 
         body_of = None
         if c.mode == "head":
@@ -103,7 +119,18 @@ class CountingEngine:
                 e = emb[sel_idx[det_i]] if (emb is not None and c.use_appearance and det_i < len(sel_idx)) else None
             anchors.append((tid, pt))
             items.append((tid, pt, h, e))
+        return self._count(frame_idx, tracks, items)
 
+    @staticmethod
+    def _track(tracker, xyxy, conf, frame) -> np.ndarray:
+        zeros = np.zeros(len(conf), np.float32)
+        det = Detections(xyxy, conf, zeros, DetBoxes(xyxy, conf, zeros))
+        return np.asarray(tracker.update(det, frame), np.float32).reshape(-1, 8)
+
+    def _count(self, frame_idx: int, tracks: np.ndarray, items: list) -> StepResult:
+        if self.relinker is not None:
+            items = self.relinker.process(frame_idx, items)
+        anchors = [(tid, pt) for tid, pt, _, _ in items]
         events: list[tuple[int, CrossingEvent]] = []
         if self.stitcher is None:
             batches = [(frame_idx, anchors)]
