@@ -42,3 +42,13 @@ def test_relinker_needs_proximity_and_appearance():
     assert out[0][0] == 3
     out = r.process(9, [(4, (300.0, 100.0), 100.0, b)])  # id 3 lost, close but different look
     assert out[0][0] == 4
+
+
+def test_relinker_never_emits_an_identity_twice():
+    a = np.array([1.0, 0.0])
+    r = Relinker(RelinkConfig(radius=1.0, max_gap_frames=10, min_similarity=0.5))
+    r.process(0, [(1, (100.0, 100.0), 100.0, a)])
+    r.process(2, [(2, (105.0, 100.0), 100.0, a)])  # 2 -> 1
+    r.process(4, [(3, (110.0, 100.0), 100.0, a)])  # 3 -> 1 (2 lost)
+    out = r.process(5, [(1, (100.0, 100.0), 100.0, a), (3, (110.0, 100.0), 100.0, a)])
+    assert len({o[0] for o in out}) == 2

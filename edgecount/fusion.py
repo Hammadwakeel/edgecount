@@ -149,11 +149,11 @@ class Relinker:
         c = self.cfg
         raw_now = {it[0] for it in items}
         # an alias whose target track is itself visible again joined two different people: undo it
-        for src in [s for s, t in self._alias.items() if t in raw_now and s in raw_now]:
+        for src in [s for s in self._alias if s in raw_now and self._canon(s) in raw_now]:
             del self._alias[src]
             self.dropped += 1
         canon_now = {self._canon(i) for i in raw_now}
-        out = []
+        out, used = [], set()
         for tid, pt, h, emb in items:
             if tid not in self._seen and emb is not None:
                 best, best_sim = None, c.min_similarity
@@ -172,6 +172,10 @@ class Relinker:
                     self.links += 1
             self._seen.add(tid)
             cid = self._canon(tid)
+            if cid in used:  # never emit one identity twice in a frame
+                self._alias.pop(tid, None)
+                cid = tid
+            used.add(cid)
             old = self._last.get(cid)
             e = emb if emb is None or old is None or old[3] is None else 0.8 * old[3] + 0.2 * np.asarray(emb)
             self._last[cid] = (frame, pt, h, e)
