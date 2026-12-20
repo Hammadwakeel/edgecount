@@ -1,0 +1,33 @@
+# Demo 2: elevated camera over a multi-level mall atrium (Pexels video 20597684, see media/SOURCES.md).
+model:
+  weights: models/hp_960/head_person_n_int8mm.engine
+  imgsz: 960
+  conf: 0.1
+  classes: [0, 1]
+output:
+  dir: runs/bench_ovhp_960_fused
+  save_video: true
+  draw_heatmap: true
+sources:
+  - name: atrium
+    uri: media_in/pexels_20597684_mall_atrium.mp4
+    coords: normalized
+    anchor: bottom
+    lines:
+      - name: west_walkway    # walking down the image (towards the camera) = IN
+        p1: [0.16, 0.77]
+        p2: [0.40, 0.77]
+        hysteresis_px: 4
+      - name: east_walkway
+        p1: [0.66, 0.80]
+        p2: [0.88, 0.80]
+        hysteresis_px: 4
+    zones:
+      - name: centre_court
+        polygon: [[0.46, 0.78], [0.62, 0.78], [0.64, 0.99], [0.44, 0.99]]
+counting:
+  mode: fused
+  relink: {radius: 0.5, max_gap_frames: 30, min_similarity: 0.8}
+tracker:
+  type: bytetrack
+  params: {track_buffer: 90, match_thresh: 0.9, track_low_thresh: 0.05, new_track_thresh: 0.3}

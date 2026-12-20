@@ -1,0 +1,33 @@
+2026-12-20 08:10:46,131 INFO matplotlib.font_manager: generated new fontManager
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+2026-12-20 08:10:50,695 INFO edgecount.pipeline: source atrium: media_in/pexels_20597684_mall_atrium.mp4 1920x1080 @ 29.97 fps via ffmpeg, engine tensorrt head_person_n_int8mm.engine @960
+Loading models/hp_960/head_person_n_int8mm.engine for TensorRT inference...
+[12/20/2026-08:10:51] [TRT] [I] Loaded engine size: 6 MiB
+[12/20/2026-08:10:51] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/20/2026-08:10:51] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +2, now: CPU 0, GPU 2 (MiB)
+[12/20/2026-08:10:51] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +20, now: CPU 0, GPU 22 (MiB)
+{
+  "aggregate_fps": 11.844,
+  "errors": {},
+  "sources": [
+    {
+      "source": "atrium",
+      "frames": 900,
+      "fps": 11.844,
+      "e2e_ms_p50": 55.11,
+      "e2e_ms_p95": 63.072,
+      "lines": {
+        "west_walkway": {
+          "in": 32,
+          "out": 36
+        },
+        "east_walkway": {
+          "in": 3,
+          "out": 4
+        }
+      }
+    }
+  ]
+}

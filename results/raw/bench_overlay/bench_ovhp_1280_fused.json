@@ -1,0 +1,93 @@
+{
+  "finished": "2026-12-20T08:10:36.600+00:00",
+  "wall_s_incl_startup": 139.196,
+  "n_sources": 1,
+  "model": {
+    "weights": "models/hp_1280/head_person_n_int8mm.engine",
+    "imgsz": 1280,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0,
+      1
+    ],
+    "device": "0",
+    "half": false
+  },
+  "tracker": {
+    "type": "bytetrack",
+    "config": null,
+    "params": {
+      "track_buffer": 90,
+      "match_thresh": 0.9,
+      "track_low_thresh": 0.05,
+      "new_track_thresh": 0.3
+    }
+  },
+  "aggregate_fps": 7.148,
+  "sources": [
+    {
+      "source": "atrium",
+      "uri": "media_in/pexels_20597684_mall_atrium.mp4",
+      "backend": "ffmpeg",
+      "width": 1920,
+      "height": 1080,
+      "source_fps": 29.97002997002997,
+      "engine": "tensorrt head_person_n_int8mm.engine @1280",
+      "frames": 900,
+      "wall_s": 125.91,
+      "t_start_epoch": 1797754110.356,
+      "t_end_epoch": 1797754236.266,
+      "fps": 7.148,
+      "e2e_ms_p50": 104.782,
+      "e2e_ms_p95": 112.263,
+      "e2e_ms_mean": 105.48,
+      "loop_ms_p50": 131.897,
+      "loop_ms_p95": 141.408,
+      "lines": {
+        "west_walkway": {
+          "in": 44,
+          "out": 49
+        },
+        "east_walkway": {
+          "in": 2,
+          "out": 3
+        }
+      },
+      "zones": {
+        "centre_court": {
+          "visits": 58,
+          "mean_dwell_s": 5.733
+        }
+      },
+      "hottest_cells": [
+        [
+          956,
+          588,
+          398.0
+        ],
+        [
+          988,
+          1012,
+          352.0
+        ],
+        [
+          1092,
+          988,
+          331.0
+        ],
+        [
+          1148,
+          836,
+          327.0
+        ],
+        [
+          1356,
+          404,
+          323.0
+        ]
+      ]
+    }
+  ],
+  "errors": {}
+}
