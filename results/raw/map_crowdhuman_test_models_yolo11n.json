@@ -1,0 +1,22 @@
+{
+  "model": "models/yolo11n.pt",
+  "data": "data/crowdhuman_yolo/crowdhuman.yaml",
+  "images": null,
+  "all_classes": {
+    "mAP50_95": 0.13011,
+    "mAP50": 0.25322
+  },
+  "person": {
+    "AP50_95": 0.2602,
+    "AP50": 0.50632,
+    "precision": 0.64383,
+    "recall": 0.43181
+  },
+  "speed_ms_per_image": {
+    "preprocess": 1.077,
+    "inference": 36.054,
+    "loss": 0.025,
+    "postprocess": 3.712
+  },
+  "seconds": 191.5
+}

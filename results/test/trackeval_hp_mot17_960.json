@@ -1,0 +1,505 @@
+{
+ "trackeval_commit": "12c8791b303e0a0b50f753af204249e622d0281a",
+ "results": {
+  "body_base": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 32.32,
+    "IDF1": 38.19,
+    "MOTA": 25.21,
+    "IDSW": 238
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 50.36,
+    "IDF1": 62.93,
+    "MOTA": 59.53,
+    "IDSW": 241
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 46.64,
+    "IDF1": 62.04,
+    "MOTA": 51.61,
+    "IDSW": 98
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 48.61,
+    "IDF1": 55.23,
+    "MOTA": 61.82,
+    "IDSW": 59
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 36.45,
+    "IDF1": 43.46,
+    "MOTA": 52.19,
+    "IDSW": 253
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 56.26,
+    "IDF1": 65.29,
+    "MOTA": 61.98,
+    "IDSW": 68
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 38.03,
+    "IDF1": 46.94,
+    "MOTA": 39.74,
+    "IDSW": 247
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 45.42,
+    "IDF1": 55.12,
+    "MOTA": 50.79,
+    "IDSW": 1204
+   }
+  },
+  "body_trk": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 31.5,
+    "IDF1": 36.85,
+    "MOTA": 18.92,
+    "IDSW": 234
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 49.98,
+    "IDF1": 61.36,
+    "MOTA": 57.09,
+    "IDSW": 208
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 40.32,
+    "IDF1": 52.42,
+    "MOTA": 47.59,
+    "IDSW": 108
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 43.76,
+    "IDF1": 48.66,
+    "MOTA": 56.69,
+    "IDSW": 79
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 38.91,
+    "IDF1": 48.1,
+    "MOTA": 52.85,
+    "IDSW": 206
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 54.05,
+    "IDF1": 59.58,
+    "MOTA": 57.08,
+    "IDSW": 64
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.8,
+    "IDF1": 46.51,
+    "MOTA": 38.61,
+    "IDSW": 212
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 44.42,
+    "IDF1": 53.1,
+    "MOTA": 47.77,
+    "IDSW": 1111
+   }
+  },
+  "body_trk_r200_stitch": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 30.85,
+    "IDF1": 36.51,
+    "MOTA": 18.93,
+    "IDSW": 232
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 49.72,
+    "IDF1": 61.05,
+    "MOTA": 57.09,
+    "IDSW": 206
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 38.35,
+    "IDF1": 49.01,
+    "MOTA": 47.61,
+    "IDSW": 107
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 42.8,
+    "IDF1": 48.98,
+    "MOTA": 56.71,
+    "IDSW": 78
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 38.14,
+    "IDF1": 47.7,
+    "MOTA": 52.87,
+    "IDSW": 204
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 52.74,
+    "IDF1": 59.2,
+    "MOTA": 57.1,
+    "IDSW": 62
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.68,
+    "IDF1": 46.28,
+    "MOTA": 38.64,
+    "IDSW": 208
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 43.85,
+    "IDF1": 52.62,
+    "MOTA": 47.78,
+    "IDSW": 1097
+   }
+  },
+  "fused_base": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 32.21,
+    "IDF1": 39.91,
+    "MOTA": 26.09,
+    "IDSW": 233
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 51.23,
+    "IDF1": 64.88,
+    "MOTA": 57.63,
+    "IDSW": 185
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 45.9,
+    "IDF1": 61.07,
+    "MOTA": 51.29,
+    "IDSW": 108
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 49.46,
+    "IDF1": 57.02,
+    "MOTA": 62.44,
+    "IDSW": 52
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 35.38,
+    "IDF1": 43.02,
+    "MOTA": 51.2,
+    "IDSW": 251
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 57.06,
+    "IDF1": 66.89,
+    "MOTA": 61.95,
+    "IDSW": 67
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.91,
+    "IDF1": 46.95,
+    "MOTA": 39.73,
+    "IDSW": 248
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 45.8,
+    "IDF1": 56.36,
+    "MOTA": 50.02,
+    "IDSW": 1144
+   }
+  },
+  "fused_trk": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 30.67,
+    "IDF1": 37.09,
+    "MOTA": 20.52,
+    "IDSW": 230
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 49.79,
+    "IDF1": 62.5,
+    "MOTA": 55.21,
+    "IDSW": 164
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 39.0,
+    "IDF1": 50.53,
+    "MOTA": 46.45,
+    "IDSW": 109
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 39.42,
+    "IDF1": 43.81,
+    "MOTA": 52.77,
+    "IDSW": 86
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 36.07,
+    "IDF1": 46.45,
+    "MOTA": 50.85,
+    "IDSW": 206
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 55.04,
+    "IDF1": 62.22,
+    "MOTA": 56.99,
+    "IDSW": 64
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.25,
+    "IDF1": 46.23,
+    "MOTA": 38.03,
+    "IDSW": 214
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 43.75,
+    "IDF1": 53.27,
+    "MOTA": 46.68,
+    "IDSW": 1073
+   }
+  },
+  "fused_trk_r200_relink": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 30.6,
+    "IDF1": 37.09,
+    "MOTA": 20.52,
+    "IDSW": 231
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 49.82,
+    "IDF1": 62.52,
+    "MOTA": 55.22,
+    "IDSW": 158
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 38.56,
+    "IDF1": 49.85,
+    "MOTA": 46.48,
+    "IDSW": 107
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 39.34,
+    "IDF1": 43.81,
+    "MOTA": 52.77,
+    "IDSW": 86
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 36.61,
+    "IDF1": 47.02,
+    "MOTA": 50.92,
+    "IDSW": 197
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 54.7,
+    "IDF1": 61.52,
+    "MOTA": 57.01,
+    "IDSW": 63
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.16,
+    "IDF1": 46.17,
+    "MOTA": 38.06,
+    "IDSW": 210
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 43.73,
+    "IDF1": 53.23,
+    "MOTA": 46.7,
+    "IDSW": 1052
+   }
+  },
+  "fused_trk_r200_relink_stitch": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 30.25,
+    "IDF1": 37.16,
+    "MOTA": 20.52,
+    "IDSW": 230
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 49.58,
+    "IDF1": 61.91,
+    "MOTA": 55.22,
+    "IDSW": 160
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 38.48,
+    "IDF1": 49.87,
+    "MOTA": 46.47,
+    "IDSW": 108
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 38.42,
+    "IDF1": 44.83,
+    "MOTA": 52.77,
+    "IDSW": 86
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 35.82,
+    "IDF1": 46.51,
+    "MOTA": 50.87,
+    "IDSW": 203
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 53.58,
+    "IDF1": 61.22,
+    "MOTA": 57.01,
+    "IDSW": 63
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 37.15,
+    "IDF1": 45.88,
+    "MOTA": 38.06,
+    "IDSW": 210
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 43.34,
+    "IDF1": 52.92,
+    "MOTA": 46.7,
+    "IDSW": 1060
+   }
+  },
+  "head_base": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   }
+  },
+  "head_trk": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   }
+  },
+  "head_trk_r200_stitch": {
+   "MOT17-02-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-04-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-05-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-09-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-10-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-11-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "MOT17-13-FRCNN": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   },
+   "COMBINED_SEQ": {
+    "HOTA": 0.0,
+    "IDF1": 0.0,
+    "MOTA": 0.0,
+    "IDSW": 0
+   }
+  }
+ }
+}

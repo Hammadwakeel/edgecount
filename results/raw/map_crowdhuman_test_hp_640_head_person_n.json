@@ -1,0 +1,22 @@
+{
+  "model": "models/hp_640/head_person_n.pt",
+  "data": "data/crowdhuman_yolo/crowdhuman.yaml",
+  "images": null,
+  "all_classes": {
+    "mAP50_95": 0.44001,
+    "mAP50": 0.71864
+  },
+  "person": {
+    "AP50_95": 0.48579,
+    "AP50": 0.78596,
+    "precision": 0.8092,
+    "recall": 0.69017
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.984,
+    "inference": 26.131,
+    "loss": 0.021,
+    "postprocess": 3.345
+  },
+  "seconds": 160.2
+}

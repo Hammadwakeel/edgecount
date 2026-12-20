@@ -1,0 +1,1116 @@
+[
+ {
+  "acc": 0.7882,
+  "err": 36,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     2,
+     10
+    ],
+    "err": 9,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     11,
+     12
+    ],
+    "err": 5,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     2,
+     9
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     10,
+     20
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     12,
+     14
+    ],
+    "err": 4,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     14,
+     15
+    ],
+    "err": 4,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     21,
+     2
+    ],
+    "err": 9,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_base"
+  }
+ },
+ {
+  "acc": 0.7294,
+  "err": 46,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     5,
+     12
+    ],
+    "err": 4,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     12,
+     15
+    ],
+    "err": 9,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     4,
+     10
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     15,
+     24
+    ],
+    "err": 6,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     15,
+     18
+    ],
+    "err": 5,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     22,
+     18
+    ],
+    "err": 15,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     25,
+     3
+    ],
+    "err": 4,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_trk",
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.7824,
+  "err": 37,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     4,
+     15
+    ],
+    "err": 2,
+    "links": 59
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     8,
+     11
+    ],
+    "err": 3,
+    "links": 30
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     3,
+     9
+    ],
+    "err": 3,
+    "links": 18
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     9,
+     19
+    ],
+    "err": 5,
+    "links": 19
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     9,
+     9
+    ],
+    "err": 12,
+    "links": 33
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     12,
+     6
+    ],
+    "err": 7,
+    "links": 39
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     26,
+     1
+    ],
+    "err": 5,
+    "links": 21
+   }
+  ],
+  "cfg": {
+   "name": "body_trk_r200_stitch",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.3941,
+  "err": 103,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     3,
+     11
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     15,
+     15
+    ],
+    "err": 12,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     3,
+     8
+    ],
+    "err": 4,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     4,
+     9
+    ],
+    "err": 20,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     1,
+     3
+    ],
+    "err": 26,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     18,
+     14
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     5,
+     0
+    ],
+    "err": 27,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "head_base",
+   "mode": "head",
+   "anchor": "foot"
+  }
+ },
+ {
+  "acc": 0.4353,
+  "err": 96,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     4,
+     14
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     23,
+     21
+    ],
+    "err": 26,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     3,
+     9
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     7,
+     13
+    ],
+    "err": 13,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     6,
+     8
+    ],
+    "err": 16,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     18,
+     15
+    ],
+    "err": 8,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     5,
+     0
+    ],
+    "err": 27,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "head_trk",
+   "mode": "head",
+   "anchor": "foot",
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.4941,
+  "err": 86,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     2,
+     13
+    ],
+    "err": 6,
+    "links": 53
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     10,
+     11
+    ],
+    "err": 3,
+    "links": 68
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     3,
+     9
+    ],
+    "err": 3,
+    "links": 33
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     7,
+     11
+    ],
+    "err": 15,
+    "links": 41
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     3,
+     8
+    ],
+    "err": 19,
+    "links": 63
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     7,
+     5
+    ],
+    "err": 13,
+    "links": 54
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     5,
+     0
+    ],
+    "err": 27,
+    "links": 13
+   }
+  ],
+  "cfg": {
+   "name": "head_trk_r200_stitch",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7412,
+  "err": 44,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     2,
+     10
+    ],
+    "err": 9,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     14,
+     13
+    ],
+    "err": 9,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     2,
+     9
+    ],
+    "err": 2,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     10,
+     20
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     12,
+     13
+    ],
+    "err": 5,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     17,
+     15
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     21,
+     2
+    ],
+    "err": 9,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "fused_base",
+   "mode": "fused",
+   "anchor": "foot"
+  }
+ },
+ {
+  "acc": 0.7294,
+  "err": 46,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     5,
+     13
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     13,
+     16
+    ],
+    "err": 11,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     5,
+     11
+    ],
+    "err": 5,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     16,
+     23
+    ],
+    "err": 6,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     17,
+     16
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     22,
+     17
+    ],
+    "err": 14,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     24,
+     4
+    ],
+    "err": 4,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "fused_trk",
+   "mode": "fused",
+   "anchor": "foot",
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.7353,
+  "err": 45,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     4,
+     13
+    ],
+    "err": 4,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     8,
+     11
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     4,
+     10
+    ],
+    "err": 3,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     9,
+     17
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     8,
+     8
+    ],
+    "err": 14,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     12,
+     5
+    ],
+    "err": 8,
+    "links": 0
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     24,
+     2
+    ],
+    "err": 6,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "fused_trk_r200_relink",
+   "mode": "fused",
+   "anchor": "foot",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "relink": {
+    "radius": 0.5,
+    "max_gap_frames": 30,
+    "min_similarity": 0.8
+   }
+  }
+ },
+ {
+  "acc": 0.7647,
+  "err": 40,
+  "true": 170,
+  "rows": [
+   {
+    "seq": "MOT17-02-FRCNN",
+    "true": [
+     5,
+     16
+    ],
+    "pred": [
+     5,
+     15
+    ],
+    "err": 1,
+    "links": 55
+   },
+   {
+    "seq": "MOT17-04-FRCNN",
+    "true": [
+     9,
+     9
+    ],
+    "pred": [
+     9,
+     10
+    ],
+    "err": 1,
+    "links": 51
+   },
+   {
+    "seq": "MOT17-09-FRCNN",
+    "true": [
+     1,
+     10
+    ],
+    "pred": [
+     4,
+     11
+    ],
+    "err": 4,
+    "links": 30
+   },
+   {
+    "seq": "MOT17-05-FRCNN",
+    "true": [
+     13,
+     20
+    ],
+    "pred": [
+     9,
+     17
+    ],
+    "err": 7,
+    "links": 31
+   },
+   {
+    "seq": "MOT17-10-FRCNN",
+    "true": [
+     16,
+     14
+    ],
+    "pred": [
+     9,
+     10
+    ],
+    "err": 11,
+    "links": 45
+   },
+   {
+    "seq": "MOT17-11-FRCNN",
+    "true": [
+     12,
+     13
+    ],
+    "pred": [
+     13,
+     5
+    ],
+    "err": 9,
+    "links": 41
+   },
+   {
+    "seq": "MOT17-13-FRCNN",
+    "true": [
+     28,
+     4
+    ],
+    "pred": [
+     24,
+     1
+    ],
+    "err": 7,
+    "links": 26
+   }
+  ],
+  "cfg": {
+   "name": "fused_trk_r200_relink_stitch",
+   "mode": "fused",
+   "anchor": "foot",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "relink": {
+    "radius": 0.5,
+    "max_gap_frames": 30,
+    "min_similarity": 0.8
+   },
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ }
+]
