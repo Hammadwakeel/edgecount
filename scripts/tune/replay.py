@@ -103,7 +103,7 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path
             keep = conf[sl] >= conf_min
             r = eng.step(i + 1, xyxy[sl][keep], conf[sl][keep], cls[sl][keep], None, emb[sl][keep])
             if mot_out is not None:
-                mot_rows += [(i + 1, int(t[4]), *map(float, t[:4]), float(t[5])) for t in r.tracks]
+                mot_rows += [(i + 1, int(g), *map(float, t[:4]), float(t[5])) for g, t in r.body_boxes]
         eng.finish()
         if mot_out is not None:  # MOTChallenge format, ids after stitching (final global ids)
             gid = eng.stitcher.gid if eng.stitcher else (lambda t: t)

@@ -101,6 +101,7 @@ class FusedIdentity:
         for k, r in zip(hkeys, heads):
             groups.setdefault(show[k], {}).setdefault("head", r)
         items = []
+        self.body_boxes = {}  # identity -> body tracker row (for MOT-format output)
         for gid, g in groups.items():
             body, emb = g.get("body", (None, None))
             head = g.get("head")
@@ -114,6 +115,8 @@ class FusedIdentity:
             else:
                 pt = virtual_foot(head[:4], None, self.body_heads)
             h = float(body[3] - body[1]) if body is not None else float(head[3] - head[1]) * (self.body_heads + 1)
+            if body is not None:
+                self.body_boxes[gid] = body
             items.append((gid, (float(pt[0]), float(pt[1])), h, emb))
         return items
 
@@ -133,6 +136,9 @@ class Relinker:
         self._seen: set[int] = set()
         self.links = 0
         self.dropped = 0
+
+    def canon(self, i: int) -> int:
+        return self._canon(i)
 
     def _canon(self, i: int) -> int:
         while i in self._alias:

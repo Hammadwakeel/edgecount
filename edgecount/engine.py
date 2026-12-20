@@ -63,6 +63,7 @@ class StepResult:
     tracks: np.ndarray  # (M, 8) tracker output for drawing: x1 y1 x2 y2 id score cls idx
     anchors: list  # [(track_id, point)] for this frame (undelayed)
     events: list  # [(frame, CrossingEvent)] emitted this step (possibly for a delayed frame)
+    body_boxes: list = field(default_factory=list)  # [(identity, row)] person boxes under counting ids
 
 
 class CountingEngine:
@@ -94,7 +95,8 @@ class CountingEngine:
             if emb is not None and c.use_appearance:
                 bemb = [emb[sel_idx[int(r[7])]] if int(r[7]) < len(sel_idx) else None for r in tracks]
             items = self.fusion.update(tracks, htracks, bemb)
-            return self._count(frame_idx, np.concatenate([tracks, htracks]), items)
+            bb = list(self.fusion.body_boxes.items())
+            return self._count(frame_idx, np.concatenate([tracks, htracks]), items, bb)
 
         body_of = None
         if c.mode == "head":
@@ -119,7 +121,8 @@ class CountingEngine:
                 e = emb[sel_idx[det_i]] if (emb is not None and c.use_appearance and det_i < len(sel_idx)) else None
             anchors.append((tid, pt))
             items.append((tid, pt, h, e))
-        return self._count(frame_idx, tracks, items)
+        bb = [(int(r[4]), r) for r in tracks] if c.mode == "body" else []
+        return self._count(frame_idx, tracks, items, bb)
 
     @staticmethod
     def _track(tracker, xyxy, conf, frame) -> np.ndarray:
@@ -127,9 +130,10 @@ class CountingEngine:
         det = Detections(xyxy, conf, zeros, DetBoxes(xyxy, conf, zeros))
         return np.asarray(tracker.update(det, frame), np.float32).reshape(-1, 8)
 
-    def _count(self, frame_idx: int, tracks: np.ndarray, items: list) -> StepResult:
+    def _count(self, frame_idx: int, tracks: np.ndarray, items: list, body_boxes: list) -> StepResult:
         if self.relinker is not None:
             items = self.relinker.process(frame_idx, items)
+            body_boxes = [(self.relinker.canon(i), r) for i, r in body_boxes]
         anchors = [(tid, pt) for tid, pt, _, _ in items]
         events: list[tuple[int, CrossingEvent]] = []
         if self.stitcher is None:
@@ -139,7 +143,7 @@ class CountingEngine:
         for f, its in batches:
             for lc in self.counters:
                 events += [(f, ev) for ev in lc.update(f, its)]
-        return StepResult(tracks, anchors, events)
+        return StepResult(tracks, anchors, events, body_boxes)
 
     def finish(self) -> list[tuple[int, CrossingEvent]]:
         events: list[tuple[int, CrossingEvent]] = []
