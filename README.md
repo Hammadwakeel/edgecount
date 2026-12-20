@@ -37,9 +37,11 @@ flowchart LR
   end
   subgraph Jetson["Jetson Orin Nano (Docker, JetPack 6)"]
     S[VideoSource<br/>GStreamer nvv4l2decoder<br/>or FFmpeg]
-    D[Detector<br/>YOLO11n: .pt / .onnx /<br/>TensorRT FP16 / INT8]
-    T[ByteTrack]
-    L[LineCounter<br/>in / out per line]
+    D[Detector<br/>YOLO11n COCO or person+head<br/>TensorRT FP16 / INT8]
+    T[ByteTrack<br/>bodies and/or heads]
+    F[Identity<br/>body / head / fused<br/>+ appearance relink]
+    SS[Tracklet stitcher<br/>delay buffer, Hungarian]
+    L[LineCounter<br/>hysteresis, rearm,<br/>cooldown]
     Z[ZoneMonitor + Heatmap<br/>occupancy, dwell]
     E[(events.csv<br/>events.jsonl)]
     V[annotated MP4<br/>H.264]
@@ -47,7 +49,8 @@ flowchart LR
     API[FastAPI<br/>/api/state /api/hourly]
   end
   U[Dashboard<br/>browser]
-  A & B & C --> S --> D --> T --> L & Z
+  A & B & C --> S --> D --> T --> F --> SS --> L
+  F --> Z
   L & Z --> E
   L & Z --> V
   L & Z --> ST --> API --> U
@@ -56,6 +59,25 @@ flowchart LR
 
 One thread per camera, each with its own TensorRT execution context and tracker; all cameras share one event
 log and one live-state file that the API serves.
+
+The counting chain after the detector is one module, [edgecount/engine.py](edgecount/engine.py). Both the
+live pipeline and the offline tuner ([scripts/tune/replay.py](scripts/tune/replay.py)) use it, so tuned and deployed
+behaviour are identical. Each stage is its own class, configured under `counting:` / `lines:`:
+
+- **Identity** ([fusion.py](edgecount/fusion.py), [heads.py](edgecount/heads.py)):
+  - `body` counts person tracks.
+  - `head` tracks heads from the person+head detector and uses the associated body (or a virtual foot) as the point.
+  - `fused` runs two trackers and binds a head track and a body track into one identity after a few consistent frames (head centre in the upper 40% of the body). An occluded body then keeps its head track and vice versa.
+  - An optional relinker hands a lost identity to a new track that starts nearby and looks the same (HSV torso histogram).
+- **Tracklet stitcher** ([stitcher.py](edgecount/stitcher.py)): holds tracks for `delay_frames` and re-links
+  tracklets broken by occlusion.
+  - Matching is a Hungarian assignment over motion extrapolation, appearance and gap cost.
+  - It only links tracks the tracker can no longer revive and skips ambiguous links.
+  - It revokes a link if the old track comes back.
+- **Line counter** ([counter.py](edgecount/counter.py)): segment crossing with a hysteresis band, plus three options:
+  - `rearm_px`: a track counts again only after walking that far from the line.
+  - `cooldown_frames`.
+  - `count_once`.
 
 ## Quick start (Jetson, JetPack 6)
 
@@ -239,5 +261,11 @@ pytest -q                                        # unit tests (no GPU needed)
 - MOT17: CC BY-NC-SA 3.0, not redistributed here; only the download script and our results are included.
   Milan et al., "MOT16: A Benchmark for Multi-Object Tracking", arXiv:1603.00831.
 - COCO val2017: annotations CC BY 4.0, images under Flickr terms; not redistributed.
+- CrowdHuman (training data of the person+head model): non-commercial research use only
+  (https://www.crowdhuman.org). **The trained person+head weights are research-only** and are not committed or
+  distributed; `scripts/train/` reproduces them.
+- MOT15, MOT20 (tuning) and HT21 / CroHD (testing): CC BY-NC-SA 3.0, research use, https://motchallenge.net;
+  not redistributed.
+- TrackEval (HOTA / IDF1): MIT, cloned at a pinned commit by `scripts/eval/run_trackeval.py`.
 - Demo footage: Pexels License (Anvar Tushakov, Engin Akyurt), details in [media/SOURCES.md](media/SOURCES.md).
   The raw clips are not committed; `media/demo.*` are EdgeCount's annotated output.
