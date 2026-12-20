@@ -69,7 +69,8 @@ def main() -> None:
         }
         print(json.dumps(res))
         Path(a.out).mkdir(parents=True, exist_ok=True)
-        (Path(a.out) / f"map_{Path(a.data).stem}_{a.split}_{Path(m).parent.name}_{Path(m).stem}.json").write_text(json.dumps(res, indent=2))
+        name = f"map_{Path(a.data).stem}_{a.split}_{Path(m).parent.name}_{Path(m).stem}.json"
+        (Path(a.out) / name).write_text(json.dumps(res, indent=2))
 
 
 if __name__ == "__main__":
