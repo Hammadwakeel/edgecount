@@ -1,0 +1,10 @@
+{
+  "weights": "runs/train/head_person_n_full/weights/best.pt",
+  "split": "CrowdHuman val minus the first 500 images (held out)",
+  "imgsz": 640,
+  "epochs": 25,
+  "mAP50_95": 0.43659834556790456,
+  "mAP50": 0.7199991614467385,
+  "person_AP50_95": 0.48404666544919966,
+  "head_AP50_95": 0.3891500256866095
+}

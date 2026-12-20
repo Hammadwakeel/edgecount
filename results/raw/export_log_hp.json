@@ -1,0 +1,84 @@
+{
+  "onnx": {
+    "file": "models/hp_1280/head_person_n.onnx",
+    "seconds": 9.9,
+    "size_mb": 11.11,
+    "builder": "ultralytics export"
+  },
+  "fp16": {
+    "file": "models/hp_1280/head_person_n_fp16.engine",
+    "seconds": 789.6,
+    "size_mb": 8.83,
+    "precision": "fp16",
+    "static_shape": [
+      1,
+      3,
+      1280,
+      1280
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 0,
+    "fp16_layers_regex": null,
+    "calibrator": null,
+    "obey_constraints": false,
+    "fp16_constrained_layers": 0,
+    "builder": "scripts/jetson/build_trt.py"
+  },
+  "int8mm_640": {
+    "file": "models/hp_640/head_person_n_int8mm.engine",
+    "seconds": 992.0,
+    "size_mb": 6.49,
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "fp16_layers_regex": "^/model\\.(0|1|2)/",
+    "calibrator": "minmax",
+    "obey_constraints": true,
+    "fp16_constrained_layers": 22,
+    "builder": "scripts/jetson/build_trt.py"
+  },
+  "int8mm_960": {
+    "file": "models/hp_960/head_person_n_int8mm.engine",
+    "seconds": 1114.0,
+    "size_mb": 6.82,
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      960,
+      960
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "fp16_layers_regex": "^/model\\.(0|1|2)/",
+    "calibrator": "minmax",
+    "obey_constraints": true,
+    "fp16_constrained_layers": 22,
+    "builder": "scripts/jetson/build_trt.py"
+  },
+  "int8mm_1280": {
+    "file": "models/hp_1280/head_person_n_int8mm.engine",
+    "seconds": 1361.7,
+    "size_mb": 7.01,
+    "precision": "int8",
+    "static_shape": [
+      1,
+      3,
+      1280,
+      1280
+    ],
+    "tensorrt": "8.6.2",
+    "calibration_images": 300,
+    "fp16_layers_regex": "^/model\\.(0|1|2)/",
+    "calibrator": "minmax",
+    "obey_constraints": true,
+    "fp16_constrained_layers": 22,
+    "builder": "scripts/jetson/build_trt.py"
+  }
+}

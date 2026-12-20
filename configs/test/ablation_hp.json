@@ -1,0 +1,12 @@
+[
+ {"name": "body_base"},
+ {"name": "body_trk", "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "body_trk_r200_stitch", "rearm_px": 200, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "head_base", "mode": "head", "anchor": "foot"},
+ {"name": "head_trk", "mode": "head", "anchor": "foot", "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "head_trk_r200_stitch", "mode": "head", "anchor": "foot", "rearm_px": 200, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}},
+ {"name": "fused_base", "mode": "fused", "anchor": "foot"},
+ {"name": "fused_trk", "mode": "fused", "anchor": "foot", "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05},
+ {"name": "fused_trk_r200_relink", "mode": "fused", "anchor": "foot", "rearm_px": 200, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "relink": {"radius": 0.5, "max_gap_frames": 30, "min_similarity": 0.8}},
+ {"name": "fused_trk_r200_relink_stitch", "mode": "fused", "anchor": "foot", "rearm_px": 200, "tracker_params": {"track_buffer": 90, "match_thresh": 0.9, "track_low_thresh": 0.05, "new_track_thresh": 0.3}, "conf": 0.05, "relink": {"radius": 0.5, "max_gap_frames": 30, "min_similarity": 0.8}, "use_appearance": false, "stitch": {"delay_frames": 60, "max_gap_frames": 60, "motion_gate": 1.0, "ambiguity_margin": 0.2, "min_tracklet_frames": 10, "max_cost": 1.0}}
+]

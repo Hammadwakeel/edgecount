@@ -1,0 +1,772 @@
+[
+ {
+  "acc": 0.9412,
+  "err": 2,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_r100_trk",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.9118,
+  "err": 3,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     7
+    ],
+    "err": 3,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_r100_trk2",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9
+   },
+   "conf": 0.1
+  }
+ },
+ {
+  "acc": 0.9412,
+  "err": 2,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 3
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_r100_trk_stitchT_noapp",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.9412,
+  "err": 2,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 3
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_r200_trk_stitchT_noapp",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.9412,
+  "err": 2,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 2
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "body_r100_trk_stitchT_app",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.9118,
+  "err": 3,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     15,
+     12
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 2
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     7
+    ],
+    "err": 3,
+    "links": 1
+   }
+  ],
+  "cfg": {
+   "name": "body_r100_trk2_stitchT_noapp",
+   "mode": "body",
+   "anchor": "bottom",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9
+   },
+   "conf": 0.1,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7647,
+  "err": 8,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     10,
+     10
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     5
+    ],
+    "err": 1,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "head_r100_trk",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05
+  }
+ },
+ {
+  "acc": 0.7941,
+  "err": 7,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     11,
+     10
+    ],
+    "err": 6,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     5
+    ],
+    "err": 1,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "head_r100_trk2",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9
+   },
+   "conf": 0.1
+  }
+ },
+ {
+  "acc": 0.7353,
+  "err": 9,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     10,
+     10
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 1
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 1
+   }
+  ],
+  "cfg": {
+   "name": "head_r100_trk_stitchT_noapp",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7353,
+  "err": 9,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     10,
+     10
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 1
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 1
+   }
+  ],
+  "cfg": {
+   "name": "head_r200_trk_stitchT_noapp",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 200,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7353,
+  "err": 9,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     10,
+     10
+    ],
+    "err": 7,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 2
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     6
+    ],
+    "err": 2,
+    "links": 1
+   }
+  ],
+  "cfg": {
+   "name": "head_r100_trk_stitchT_app",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9,
+    "track_low_thresh": 0.05,
+    "new_track_thresh": 0.3
+   },
+   "conf": 0.05,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ },
+ {
+  "acc": 0.7941,
+  "err": 7,
+  "true": 34,
+  "rows": [
+   {
+    "seq": "PETS09-S2L1",
+    "true": [
+     15,
+     12
+    ],
+    "pred": [
+     11,
+     10
+    ],
+    "err": 6,
+    "links": 0
+   },
+   {
+    "seq": "TUD-Stadtmitte",
+    "true": [
+     1,
+     1
+    ],
+    "pred": [
+     1,
+     1
+    ],
+    "err": 0,
+    "links": 2
+   },
+   {
+    "seq": "TUD-Campus",
+    "true": [
+     1,
+     4
+    ],
+    "pred": [
+     1,
+     5
+    ],
+    "err": 1,
+    "links": 0
+   }
+  ],
+  "cfg": {
+   "name": "head_r100_trk2_stitchT_noapp",
+   "mode": "head",
+   "anchor": "foot",
+   "rearm_px": 100,
+   "tracker_params": {
+    "track_buffer": 90,
+    "match_thresh": 0.9
+   },
+   "conf": 0.1,
+   "use_appearance": false,
+   "stitch": {
+    "delay_frames": 60,
+    "max_gap_frames": 60,
+    "motion_gate": 1.0,
+    "ambiguity_margin": 0.2,
+    "min_tracklet_frames": 10,
+    "max_cost": 1.0
+   }
+  }
+ }
+]

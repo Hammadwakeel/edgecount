@@ -14,3 +14,15 @@ appearance in the stitching cost (slightly worse than motion only), BoT-SORT wit
 compensation (same as ByteTrack), 960 input (MOT20 0.52 vs 0.77).
 
 Test ablation rows: `configs/test/ablation_body.json`.
+
+## Person+head model (CrowdHuman), tuning grids head, head2, fused (`results/tune/head*_`, `fused_*`)
+
+Best per mode by the same score: body `body_r200_trk_stitchT_noapp` at 960 (0.8233: MOT15 0.9412, MOT20
+0.7053); head `head_r200_trk_stitchT_noapp` at 1280 (0.7513: 0.7059 / 0.7967); fused
+`fused_foot_r200_trk_relink` at 960 (0.7914: 0.9706 / 0.6123). Overall best on the tuning sets remains the
+COCO body configuration at 1280 (0.8432). The fused mode did not beat body mode on MOT20 (identity merges
+in very dense crowds), the appearance relinker helped fused mode with rearm 200 but hurt body mode at 1280.
+
+Test rows (`configs/test/ablation_hp.json`, frozen before the test run): body / head / fused x
+{default tracker, tuned tracker, tuned tracker + rearm + stitching (+ relink for fused)}, at 640, 960 and
+1280 with the INT8 (MinMax, FP16 blocks 0-2) engines of the person+head model.
