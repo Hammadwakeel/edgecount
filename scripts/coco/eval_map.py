@@ -28,6 +28,8 @@ def main() -> None:
         "--models", nargs="+", default=["models/yolo11n.pt", "models/yolo11n_fp16.engine", "models/yolo11n_int8.engine"]
     )
     ap.add_argument("--out", default="results/raw")
+    ap.add_argument("--split", default="val", help="dataset split key in the yaml (CrowdHuman held-out: test)")
+    ap.add_argument("--imgsz", type=int, default=640)
     a = ap.parse_args()
     from ultralytics import YOLO
 
@@ -36,7 +38,8 @@ def main() -> None:
         model = YOLO(m, task="detect")
         r = model.val(
             data=a.data,
-            imgsz=640,
+            imgsz=a.imgsz,
+            split=a.split,
             batch=1,
             conf=0.001,
             iou=0.7,
@@ -66,7 +69,7 @@ def main() -> None:
         }
         print(json.dumps(res))
         Path(a.out).mkdir(parents=True, exist_ok=True)
-        (Path(a.out) / f"coco_map_{Path(m).stem}.json").write_text(json.dumps(res, indent=2))
+        (Path(a.out) / f"map_{Path(a.data).stem}_{a.split}_{Path(m).parent.name}_{Path(m).stem}.json").write_text(json.dumps(res, indent=2))
 
 
 if __name__ == "__main__":
