@@ -100,3 +100,16 @@ def test_stitcher_skips_ambiguous_links():
     st = TrackletStitcher(StitchConfig(**cfg, ambiguity_margin=0.2))
     _feed(st, _frames(a, b, c))
     assert not st.links
+
+
+def test_tracker_drops_non_finite_rows():
+    from edgecount import detector
+
+    class _T:
+        def update(self, boxes, frame):
+            return [[0, 0, 10, 10, 1, 0.9, 0, 0], [np.nan, 0, 10, 10, 2, 0.9, 0, 1]]
+
+    t = detector.Tracker.__new__(detector.Tracker)
+    t._t = _T()
+    det = detector.Detections(np.zeros((2, 4)), np.ones(2), np.zeros(2), object())
+    assert t.update(det, None)[:, 4].tolist() == [1.0]

@@ -117,7 +117,9 @@ class Tracker:
         """Return (M, 8) rows ``[x1, y1, x2, y2, track_id, score, cls, det_idx]``."""
         out = self._t.update(det.raw if det.raw is not None else _EmptyBoxes(), frame)
         out = np.asarray(out, dtype=np.float32)
-        return out.reshape(-1, 8) if out.size else np.zeros((0, 8), np.float32)
+        out = out.reshape(-1, 8) if out.size else np.zeros((0, 8), np.float32)
+        # a degenerate Kalman state (dense crowds) can yield NaN boxes: never pass them downstream
+        return out[np.isfinite(out).all(axis=1)]
 
 
 class _EmptyBoxes:
