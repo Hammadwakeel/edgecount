@@ -60,10 +60,36 @@ class Detector:
         return Detections(boxes.xyxy.astype(np.float32), boxes.conf, boxes.cls, boxes, dict(r.speed))
 
 
+def _robust_kalman_update() -> None:
+    """Make Ultralytics' Kalman update survive a non positive-definite innovation covariance.
+
+    In very dense scenes a lost track's covariance can become numerically indefinite and the
+    Cholesky factorisation raises ``LinAlgError``, which would abort the whole stream. On failure the
+    covariance is symmetrised and a small jitter added before retrying (identical results otherwise).
+    """
+    from ultralytics.trackers.utils import kalman_filter as kf
+
+    cls = kf.KalmanFilterXYAH
+    if getattr(cls.update, "_edgecount_robust", False):
+        return
+    orig = cls.update
+
+    def update(self, mean, covariance, measurement):
+        try:
+            return orig(self, mean, covariance, measurement)
+        except np.linalg.LinAlgError:
+            cov = 0.5 * (covariance + covariance.T) + np.eye(covariance.shape[0]) * 1e-3
+            return orig(self, mean, cov, measurement)
+
+    update._edgecount_robust = True
+    cls.update = update
+
+
 class Tracker:
     """Thin wrapper over Ultralytics' BYTETracker / BOTSORT (no ReID model)."""
 
     def __init__(self, cfg: TrackerConfig, frame_rate: float = 30.0):
+        _robust_kalman_update()
         from ultralytics.utils import IterableSimpleNamespace
         from ultralytics.utils.checks import check_yaml
 
