@@ -1,0 +1,143 @@
+{
+ "threshold_heads_per_mpx": 55.188,
+ "mode": "applied",
+ "score": 0.5822,
+ "pooled": {
+  "mot17_all": 0.7824,
+  "ht21": 0.3821
+ },
+ "sequences": {
+  "MOT17-02-FRCNN": {
+   "density": 5.305,
+   "mode": "body",
+   "pred": [
+    4,
+    15
+   ],
+   "true": [
+    5,
+    16
+   ]
+  },
+  "MOT17-04-FRCNN": {
+   "density": 15.432,
+   "mode": "body",
+   "pred": [
+    8,
+    11
+   ],
+   "true": [
+    9,
+    9
+   ]
+  },
+  "MOT17-09-FRCNN": {
+   "density": 4.34,
+   "mode": "body",
+   "pred": [
+    3,
+    9
+   ],
+   "true": [
+    1,
+    10
+   ]
+  },
+  "MOT17-05-FRCNN": {
+   "density": 16.276,
+   "mode": "body",
+   "pred": [
+    9,
+    19
+   ],
+   "true": [
+    13,
+    20
+   ]
+  },
+  "MOT17-10-FRCNN": {
+   "density": 4.823,
+   "mode": "body",
+   "pred": [
+    9,
+    9
+   ],
+   "true": [
+    16,
+    14
+   ]
+  },
+  "MOT17-11-FRCNN": {
+   "density": 4.823,
+   "mode": "body",
+   "pred": [
+    12,
+    6
+   ],
+   "true": [
+    12,
+    13
+   ]
+  },
+  "MOT17-13-FRCNN": {
+   "density": 1.929,
+   "mode": "body",
+   "pred": [
+    26,
+    1
+   ],
+   "true": [
+    28,
+    4
+   ]
+  },
+  "HT21-01": {
+   "density": 16.879,
+   "mode": "body",
+   "pred": [
+    27,
+    10
+   ],
+   "true": [
+    22,
+    2
+   ]
+  },
+  "HT21-02": {
+   "density": 54.253,
+   "mode": "body",
+   "pred": [
+    165,
+    864
+   ],
+   "true": [
+    50,
+    609
+   ]
+  },
+  "HT21-03": {
+   "density": 67.033,
+   "mode": "head",
+   "pred": [
+    23,
+    71
+   ],
+   "true": [
+    20,
+    63
+   ]
+  },
+  "HT21-04": {
+   "density": 53.048,
+   "mode": "body",
+   "pred": [
+    123,
+    76
+   ],
+   "true": [
+    58,
+    16
+   ]
+  }
+ }
+}
