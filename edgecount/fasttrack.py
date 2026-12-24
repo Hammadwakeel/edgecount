@@ -23,18 +23,21 @@ _F = np.eye(8)
 _F[:4, 4:] = np.eye(4)
 _H = np.eye(4, 8)
 
-TRACKED, LOST = 1, 2
+TRACKED, LOST, REMOVED = 1, 2, 3
 
 
 def iou_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """IoU in float32 with eps 1e-7, exactly as Ultralytics' iou_distance (near-ties decide dense scenes)."""
     if len(a) == 0 or len(b) == 0:
         return np.zeros((len(a), len(b)), np.float32)
-    lt = np.maximum(a[:, None, :2], b[None, :, :2])
-    rb = np.minimum(a[:, None, 2:], b[None, :, 2:])
-    inter = np.prod(np.clip(rb - lt, 0, None), axis=2)
-    aa = np.prod(a[:, 2:] - a[:, :2], axis=1)
-    ab = np.prod(b[:, 2:] - b[:, :2], axis=1)
-    return inter / np.maximum(aa[:, None] + ab[None, :] - inter, 1e-9)
+    a = np.ascontiguousarray(a, np.float32)
+    b = np.ascontiguousarray(b, np.float32)
+    inter = (np.minimum(a[:, None, 2], b[None, :, 2]) - np.maximum(a[:, None, 0], b[None, :, 0])).clip(0) * (
+        np.minimum(a[:, None, 3], b[None, :, 3]) - np.maximum(a[:, None, 1], b[None, :, 1])
+    ).clip(0)
+    area = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    area = area[None, :] + ((a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1]))[:, None] - inter
+    return inter / (area + 1e-7)
 
 
 def _assign(cost: np.ndarray, thresh: float):
@@ -75,6 +78,7 @@ class FastByteTracker:
         self.max_lost = int(frame_rate / 30.0 * track_buffer)
         self.frame = 0
         self.next_id = 1
+        self.removed_ids: list[int] = []  # Ultralytics' removed_stracks (ids), clipped the same way
         n = 0
         self.mean = np.zeros((n, 8))
         self.cov = np.zeros((n, 8, 8))
@@ -168,6 +172,7 @@ class FastByteTracker:
         hi = all_idx[score >= self.high]
         lo = all_idx[(score > self.low) & (score < self.high)]
 
+        was_lost = self.state >= LOST  # Ultralytics' self.lost_stracks at frame start (incl. last frame's removals)
         confirmed = np.flatnonzero(self.activated | (self.state == LOST))
         unconfirmed = np.flatnonzero(~self.activated & (self.state == TRACKED))
         pool = confirmed  # tracked (activated) + lost
@@ -199,20 +204,31 @@ class FastByteTracker:
         # 4) new tracks
         start = hi_left[u_det3]
         start = start[score[start] >= self.new]
-        lost_old = (self.state == LOST) & (self.frame - self.end > self.max_lost)
-        self._keep(~(removed | lost_old))
+        # Lost-track expiry exactly as Ultralytics 8.3: an expired track is marked removed but stays in the lost
+        # list for one more frame (it can still be re-matched next frame and takes part in duplicate removal);
+        # lost tracks whose id is in the (clipped) removed history are dropped.
+        expired = was_lost & (self.state != TRACKED) & (self.frame - self.end > self.max_lost)
+        drop_lost = (self.state >= LOST) & np.isin(self.ids, self.removed_ids)
+        new_removed = [*self.ids[removed].tolist(), *self.ids[expired].tolist()]
+        self.state[expired] = REMOVED
+        self._keep(~(removed | drop_lost))
         self._new(xyxy[start], score[start], cls[start], start, activated=self.frame == 1)
 
         # 5) remove lost tracks that duplicate tracked ones (keep the older track)
-        t, lidx = np.flatnonzero(self.state == TRACKED), np.flatnonzero(self.state == LOST)
+        t, lidx = np.flatnonzero(self.state == TRACKED), np.flatnonzero(self.state >= LOST)
         if len(t) and len(lidx):
             d = 1 - iou_matrix(_xyxy(self.mean[t]), _xyxy(self.mean[lidx]))
             drop = np.zeros(len(self.ids), bool)
             for i, j in zip(*np.nonzero(d < 0.15)):
                 a, b = t[i], lidx[j]
-                age_a, age_b = self.frame - self.start[a], self.frame - self.start[b]
+                # age as in Ultralytics: last updated frame - start frame (lost tracks stop ageing)
+                age_a, age_b = self.end[a] - self.start[a], self.end[b] - self.start[b]
                 drop[b if age_a > age_b else a] = True
             self._keep(~drop)
+
+        self.removed_ids += new_removed
+        if len(self.removed_ids) > 1000:
+            self.removed_ids = self.removed_ids[-999:]
 
         out = np.flatnonzero((self.state == TRACKED) & self.activated)
         if len(out) == 0:
