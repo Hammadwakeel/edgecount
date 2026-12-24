@@ -125,6 +125,13 @@ def osnet_x0_25() -> OSNet:
     return OSNet(channels=(16, 64, 96, 128))
 
 
+def osnet_x1_0() -> OSNet:
+    return OSNet(channels=(64, 256, 384, 512))
+
+
+ARCHS = {"osnet_x0_25": osnet_x0_25, "osnet_x1_0": osnet_x1_0}
+
+
 def load_checkpoint(model: nn.Module, path: str) -> list[str]:
     """Load a torchreid checkpoint (drops the classifier and 'module.' prefixes); returns ignored keys."""
     ck = torch.load(path, map_location="cpu")

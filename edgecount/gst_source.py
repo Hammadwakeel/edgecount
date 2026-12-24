@@ -25,18 +25,27 @@ def redact(text: str) -> str:
     return _CRED.sub(lambda m: m.group(1) + "***@", text)
 
 
-def _decode_chain(hw: bool) -> str:
-    return "h264parse ! nvv4l2decoder ! nvvidconv" if hw else "h264parse ! avdec_h264 ! videoconvert ! videoscale"
+def _decode_chain(hw: bool, codec: str = "h264") -> str:
+    parse = "h265parse" if codec == "h265" else "h264parse"
+    if hw:
+        return f"{parse} ! nvv4l2decoder ! nvvidconv"
+    return f"{parse} ! {'avdec_h265' if codec == 'h265' else 'avdec_h264'} ! videoconvert ! videoscale"
 
 
-def pipeline_for(uri: str, width: int, height: int, hw: bool = True, latency_ms: int = 200) -> str:
-    """gst-launch description that writes BGRx ``width``x``height`` frames to stdout."""
+def pipeline_for(uri: str, width: int, height: int, hw: bool = True, latency_ms: int = 200, codec: str = "h264") -> str:
+    """gst-launch description that writes BGRx ``width``x``height`` frames to stdout.
+
+    Only the video stream is used: cameras that also send audio (AAC/PCMU over RTP, or an audio track in the
+    file) are handled by selecting the video pad explicitly."""
+    if codec not in ("h264", "h265"):
+        raise ValueError("codec must be 'h264' or 'h265'")
     if uri.startswith(("rtsp://", "rtsps://")):
-        src = f'rtspsrc location="{uri}" latency={latency_ms} protocols=tcp ! rtph264depay'
+        depay = "rtph265depay" if codec == "h265" else "rtph264depay"
+        src = f'rtspsrc location="{uri}" latency={latency_ms} protocols=tcp ! application/x-rtp,media=video ! {depay}'
     else:
-        src = f'filesrc location="{uri}" ! qtdemux ! queue'
+        src = f'filesrc location="{uri}" ! qtdemux name=d d.video_0 ! queue'
     caps = f"video/x-raw,format=BGRx,width={width},height={height}"
-    return f"{src} ! {_decode_chain(hw)} ! {caps} ! fdsink fd=1 sync=false"
+    return f"{src} ! {_decode_chain(hw, codec)} ! {caps} ! fdsink fd=1 sync=false"
 
 
 class GstSource:
@@ -57,10 +66,11 @@ class GstSource:
         reconnect_s: float = 1.0,
         queue: int = 4,
         loop: bool = False,
+        codec: str = "h264",
     ):
         if shutil.which("gst-launch-1.0") is None:
             raise RuntimeError("gst-launch-1.0 not found")
-        self.uri, self.w, self.h, self.hw = uri, width, height, hw
+        self.uri, self.w, self.h, self.hw, self.codec = uri, width, height, hw, codec
         self.live = uri.startswith(("rtsp://", "rtsps://")) if live is None else live
         self.stall_s, self.reconnect_s = stall_s, reconnect_s
         self.loop = loop and not self.live  # files: restart at end of file
@@ -81,7 +91,7 @@ class GstSource:
 
     # ------------------------------------------------------------------
     def _spawn(self) -> subprocess.Popen:
-        cmd = ["gst-launch-1.0", "-q", *pipeline_for(self.uri, self.w, self.h, self.hw).split()]
+        cmd = ["gst-launch-1.0", "-q", *pipeline_for(self.uri, self.w, self.h, self.hw, codec=self.codec).split()]
         # split() is safe here: locations are quoted only when they contain no spaces (see pipeline_for)
         return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
 

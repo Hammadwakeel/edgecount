@@ -7,6 +7,8 @@ gallery is kept in memory only unless ``persist`` names a file (embeddings only)
 
 from __future__ import annotations
 
+import queue
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -110,15 +112,16 @@ class ReIdService:
     def __init__(
         self,
         engine: str,
-        threshold: float = 0.693,  # frozen: 1% false-match rate on Market-1501 train pairs (MSMT17 model)
+        threshold: float = 0.7838,  # OSNet-x1.0 MSMT17: 0.1% false matches on Market-1501 train pairs
         ttl_s: float = 8 * 3600.0,
         min_gap_s: float = 5.0,
-        min_box_h: int = 64,
+        min_box_h: int = 96,
         sample_at: tuple[int, ...] = (3, 8, 15),
-        max_crops_per_step: int = 16,
+        max_crops_per_step: int = 8,
         track_timeout_s: float = 2.0,
         persist: str | None = None,
         embedder=None,
+        async_mode: bool = True,
     ):
         self.emb = embedder if embedder is not None else OsnetEmbedder(engine)
         self.threshold, self.ttl_s, self.min_gap_s = threshold, ttl_s, min_gap_s
@@ -130,8 +133,15 @@ class ReIdService:
         self.next_vid = 1
         self.n_returning = 0
         self.n_cross = 0
+        self.n_dropped = 0
         self.embed_ms: list[float] = []
         self.persist = Path(persist) if persist else None
+        self.lock = threading.Lock()
+        self.pending: list[dict] = []
+        self.async_mode = async_mode
+        if async_mode:  # embeddings in a worker thread: the counting loop never waits for the ReID network
+            self.q: queue.Queue = queue.Queue(maxsize=64)
+            threading.Thread(target=self._worker, daemon=True, name="reid").start()
 
     # ------------------------------------------------------------------
     def _match(self, e: np.ndarray, camera: str, now: float) -> tuple[int | None, float]:
@@ -149,34 +159,58 @@ class ReIdService:
         """Called after each counting step of ``cam``; returns ``events`` plus returning-person events."""
         now = time.time()
         name = cam.cfg.name
-        if cam.last is None or (cam.mode or "body") != "body":
-            return events  # appearance needs whole-body boxes; head-mode (dense) cameras are not re-identified
-        res = cam.last[1]
-        h_img, w_img = frame.shape[:2]
-        want, keys = [], []
-        for ident, row in res.body_boxes:
-            key = (name, int(ident))
-            ref = self.tracks.setdefault(key, _TrackRef())
-            ref.seen += 1
-            ref.last_frame_t = now
-            x1, y1, x2, y2 = (float(v) for v in row[:4])
-            ok = (y2 - y1) >= self.min_box_h and x1 > 2 and y1 > 2 and x2 < w_img - 2 and y2 < h_img - 2
-            if ok and ref.seen in self.sample_at and len(want) < self.max_crops:
-                want.append((x1, y1, x2, y2))
-                keys.append(key)
-        if want:
-            t0 = time.perf_counter()
-            embs = self.emb.embed_boxes(frame, np.asarray(want))
-            self.embed_ms.append((time.perf_counter() - t0) * 1e3)
-            for key, e in zip(keys, embs):
-                ref = self.tracks[key]
+        items = []
+        if cam.last is not None and (cam.mode or "body") == "body":  # head-mode (dense) cameras: no body crops
+            res = cam.last[1]
+            h_img, w_img = frame.shape[:2]
+            with self.lock:
+                for ident, row in res.body_boxes:
+                    key = (name, int(ident))
+                    ref = self.tracks.setdefault(key, _TrackRef())
+                    ref.seen += 1
+                    ref.last_frame_t = now
+                    x1, y1, x2, y2 = (int(v) for v in row[:4])
+                    ok = (y2 - y1) >= self.min_box_h and x1 > 2 and y1 > 2 and x2 < w_img - 2 and y2 < h_img - 2
+                    if ok and ref.seen in self.sample_at and len(items) < self.max_crops:
+                        items.append((key, np.ascontiguousarray(frame[y1:y2, x1:x2, :3]), ref.seen, now))
+        if items:
+            if self.async_mode:
+                try:
+                    self.q.put_nowait(items)
+                except queue.Full:
+                    self.n_dropped += len(items)
+            else:
+                self._process(items)
+        with self.lock:
+            self._expire(now)
+            out, self.pending = self.pending, []
+        return [*events, *out]
+
+    def _worker(self) -> None:
+        while True:
+            items = self.q.get()
+            while len(items) < 16 and not self.q.empty():
+                items += self.q.get_nowait()
+            try:
+                self._process(items)
+            except Exception as exc:  # keep the service alive; the error is visible in the stats
+                self.last_error = repr(exc)[:200]
+
+    def _process(self, items) -> None:
+        t0 = time.perf_counter()
+        embs = self.emb.embed_images([c for _, c, _, _ in items])
+        self.embed_ms.append((time.perf_counter() - t0) * 1e3)
+        del self.embed_ms[:-1000]
+        with self.lock:
+            for (key, _, seen, now), e in zip(items, embs):
+                ref = self.tracks.get(key)
+                if ref is None:
+                    continue
                 ref.samples.append(e)
-                if ref.visitor is None and (ref.seen >= self.decide_at or len(ref.samples) >= len(self.sample_at)):
-                    ev = self._assign(key, ref, name, now)
+                if ref.visitor is None and (seen >= self.decide_at or len(ref.samples) >= len(self.sample_at)):
+                    ev = self._assign(key, ref, key[0], now)
                     if ev:
-                        events = [*events, ev]
-        self._expire(now)
-        return events
+                        self.pending.append(ev)
 
     def _assign(self, key, ref: _TrackRef, camera: str, now: float) -> dict | None:
         e = np.mean(ref.samples, axis=0)
@@ -233,6 +267,7 @@ class ReIdService:
             "returning_events": self.n_returning,
             "cross_camera_events": self.n_cross,
             "embed_ms_p50": round(float(np.median(self.embed_ms[-500:])), 2) if self.embed_ms else None,
+            "crops_dropped": self.n_dropped,
             "threshold": self.threshold,
             "ttl_s": self.ttl_s,
             "stores_images": False,

@@ -7,7 +7,9 @@ sh scripts/bench/live_bench.sh configs/live/bench_3files.yaml $S v3_640
 sh scripts/bench/live_bench.sh configs/live/bench_3files.yaml $S v3_640_rec --record runs/v3_640_rec.mp4
 sh scripts/bench/live_bench.sh configs/live/bench_3files_960.yaml $S v3_960
 sh scripts/bench/live_bench.sh configs/live/bench_3files_960.yaml $S v3_960_rec --record runs/v3_960_rec.mp4
+[ "${SKIP_V2:-0}" = 1 ] && { echo SUITE_DONE; exit 0; }
 OUT=results/raw/live_bench
+sudo -n rm -f $OUT/v2_640.tegrastats.log
 sudo -n tegrastats --interval 1000 --logfile $OUT/v2_640.tegrastats.log &
 sudo -n docker run --rm --runtime nvidia --ipc=host --memory 5g -e PYTHONPATH=/app -v "$PWD":/app -w /app \
   --entrypoint python3 edgecount:jetson -m edgecount.cli run --config configs/live/bench_3files_v2.yaml \

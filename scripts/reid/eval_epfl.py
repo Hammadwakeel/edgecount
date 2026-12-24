@@ -3,10 +3,10 @@
 
 Pipeline under test = the deployed one: person+head TensorRT detector -> FastByteTracker (body profile settings)
 -> tracklets -> OSNet-x0.25 (MSMT17) TensorRT embeddings (mean of up to 8 crops) -> cosine similarity.
-Ground truth: EPFL ground-plane occupancy labels (every 25th frame, 56x56 grid) projected into each view with the
-published ground-plane homographies; a tracklet takes the identity of the projected GT foot points it matches.
-The grid-index convention (row- or column-major) is not documented; it is picked by the fraction of GT points that
-fall on a detected person (a calibration check, independent of re-identification).
+Ground truth: EPFL ground-plane occupancy labels (every 25th frame, 56x56 grid); tracklet feet are mapped to the top
+view with the published ground-plane homographies and a tracklet takes the identity of the GT positions it matches.
+How the label grid sits in the top view is not documented; an affine grid->top-view map is fitted to the projected
+feet of the detections (independent of appearance), and its hit rate is reported.
 
 Metrics: cross-camera tracklet rank-1 / mAP (query = tracklet, gallery = tracklets of the other cameras); same-camera
 re-entry rank-1 (gallery = earlier tracklets of the same camera that ended >= 2 s before the query started);
@@ -51,13 +51,6 @@ def load_gt(path: Path):
         if any(x >= 0 for x in v):
             gt[f] = v
     return gt, gw, gh
-
-
-def foot_px(H: np.ndarray, cell: int, gw: int, order: str, unit: float = 5.0):  # unit: top-view units per cell
-    a, b = cell % gw, cell // gw
-    gx, gy = (a, b) if order == "row" else (b, a)
-    p = np.linalg.inv(H) @ np.array([gx * unit + unit / 2, gy * unit + unit / 2, 1.0])
-    return p[:2] / p[2]
 
 
 def main():
@@ -109,48 +102,64 @@ def main():
         for f, *b in rows:
             by_frame[(cam, f)].append((tid, np.array(b)))
 
-    # grid convention: fraction of in-view GT foot points lying on a detected person's feet
-    def hit_rate(conv):
-        order, unit = conv
-        hit = tot = 0
-        for f, v in gt.items():
-            for cam in range(4):
-                for cell in v:
-                    if cell < 0:
-                        continue
-                    x, y = foot_px(Hs[cam], cell, gw, order, unit)
-                    if not (0 <= x < size[1] and 0 <= y < size[0]):
-                        continue
-                    tot += 1
-                    for _, b in by_frame.get((cam, f), []):
-                        h = b[3] - b[1]
-                        if b[0] <= x <= b[2] and abs(y - b[3]) <= 0.25 * h:
-                            hit += 1
-                            break
-        return hit / max(tot, 1), tot
+    # Ground truth -> top view. The homographies map image points to a top view; how the 56x56 label grid sits in
+    # that top view is not documented, so an affine grid->top-view map is fitted to the detections' projected feet
+    # (coarse search, then iterative closest-point least squares). Uses detections only, never appearance.
+    tv = defaultdict(list)  # frame -> [(cam, tid, top-view xy)]
+    for (cam, tid), rows in tracks.items():
+        for f, x1, _y1, x2, y2 in rows:
+            if f in gt:
+                q = Hs[cam] @ np.array([(x1 + x2) / 2, y2, 1.0])
+                tv[f].append((cam, tid, q[:2] / q[2]))
+    pts_f = {f: np.array([x[2] for x in v]) for f, v in tv.items()}
+    G = np.array([(f, c % gw, c // gw) for f, v in gt.items() for c in v if c >= 0], float)
 
-    rates = {(o, u): hit_rate((o, u)) for o in ("row", "col") for u in (2.5, 5.0, 7.5, 10.0, 12.5, 25.0)}
-    order, unit = max(rates, key=lambda k: rates[k][0] if rates[k][1] >= 200 else 0)
-    print("grid convention", {f"{k[0]}/{k[1]}": (round(v[0], 3), v[1]) for k, v in rates.items()}, flush=True)
-    print("->", order, unit, flush=True)
+    def hits(A, order, thr):
+        n = 0
+        for f, gx, gy in G:
+            g = np.array([gx, gy, 1.0]) if order == "row" else np.array([gy, gx, 1.0])
+            P = pts_f.get(int(f))
+            n += P is not None and len(P) and np.hypot(*(P - A @ g).T).min() < thr
+        return n / len(G)
+
+    best = (0, None, None)
+    for order in ("row", "col"):
+        for sc in np.arange(3, 12.1, 0.5):
+            for ox in range(-60, 61, 10):
+                for oy in range(-60, 61, 10):
+                    A = np.array([[sc, 0, ox], [0, sc, oy]], float)
+                    h = hits(A, order, 8)
+                    if h > best[0]:
+                        best = (h, order, A)
+    _, order, A = best
+    for _ in range(15):
+        src, dst = [], []
+        for f, gx, gy in G:
+            g = np.array([gx, gy, 1.0]) if order == "row" else np.array([gy, gx, 1.0])
+            P = pts_f.get(int(f))
+            if P is None or not len(P):
+                continue
+            dd = np.hypot(*(P - A @ g).T)
+            if dd.min() < 15:
+                src.append(g)
+                dst.append(P[dd.argmin()])
+        A = np.linalg.lstsq(np.array(src), np.array(dst), rcond=None)[0].T
+    calib = {"order": order, "affine": A.round(4).tolist(), "hit_rate_8": round(hits(A, order, 8), 3),
+             "hit_rate_12": round(hits(A, order, 12), 3), "gt_points": len(G)}  # fmt: skip
+    print("calibration fit", calib, flush=True)
 
     votes = defaultdict(Counter)
     for f, v in gt.items():
+        gts = [(p, A @ (np.array([c % gw, c // gw, 1.0]) if order == "row" else np.array([c // gw, c % gw, 1.0])))
+               for p, c in enumerate(v) if c >= 0]  # fmt: skip
         for cam in range(4):
-            cands = by_frame.get((cam, f), [])
-            pts = [(p, foot_px(Hs[cam], c, gw, order, unit)) for p, c in enumerate(v) if c >= 0]
-            pts = [(p, xy) for p, xy in pts if 0 <= xy[0] < size[1] and 0 <= xy[1] < size[0]]
-            if not cands or not pts:
+            cands = [(tid, xy) for c, tid, xy in tv.get(f, []) if c == cam]
+            if not cands or not gts:
                 continue
-            cost = np.array(
-                [
-                    [np.hypot((b[0] + b[2]) / 2 - xy[0], b[3] - xy[1]) / max(b[3] - b[1], 1) for _, b in cands]
-                    for _, xy in pts
-                ]
-            )
+            cost = np.array([[np.hypot(*(xy - g)) for _, xy in cands] for _, g in gts])
             for i, j in zip(*linear_sum_assignment(cost)):
-                if cost[i, j] < 0.5:
-                    votes[(cam, cands[j][0])][pts[i][0]] += 1
+                if cost[i, j] < 12:
+                    votes[(cam, cands[j][0])][gts[i][0]] += 1
     ident = {}
     for key, c in votes.items():
         pid, n = c.most_common(1)[0]
@@ -210,8 +219,7 @@ def main():
     s = S[iu]
     res = {
         "data": "EPFL Laboratory 6p, 4 cameras, 360x288, 25 fps",
-        "detector": a.engine, "reid": a.reid, "grid_convention": [order, unit],
-        "grid_hit_rates": {f"{k[0]}/{k[1]}": round(v[0], 3) for k, v in rates.items()},
+        "detector": a.engine, "reid": a.reid, "calibration_fit": calib,
         "tracklets": len(tracks), "identified_tracklets": len(ident), "embedded_tracklets": len(keys),
         "cross_camera": cross, "same_camera_reentry": reentry,
         "verify_threshold": a.threshold,

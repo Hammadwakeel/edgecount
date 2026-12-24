@@ -14,15 +14,16 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from edgecount.osnet import load_checkpoint, osnet_x0_25  # noqa: E402
+from edgecount.osnet import ARCHS, load_checkpoint  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--weights", default="models/reid/osnet_x0_25_msmt17.pt")
 ap.add_argument("--batch", type=int, default=16)
+ap.add_argument("--arch", default="osnet_x0_25", choices=sorted(ARCHS))
 ap.add_argument("--out", default="models/reid/osnet_x0_25_msmt17_b16_fp16.engine")
 a = ap.parse_args()
 
-m = osnet_x0_25().eval()
+m = ARCHS[a.arch]().eval()
 ignored = load_checkpoint(m, a.weights)
 print("loaded, ignored", ignored)
 onnx = Path(a.out).with_suffix(".onnx")
@@ -69,4 +70,4 @@ res = {
 }  # fmt: skip
 print(json.dumps(res))
 Path("results/reid").mkdir(parents=True, exist_ok=True)
-Path("results/reid/export_osnet.json").write_text(json.dumps(res, indent=2) + "\n")
+Path(f"results/reid/export_{Path(a.out).stem}.json").write_text(json.dumps(res, indent=2) + "\n")

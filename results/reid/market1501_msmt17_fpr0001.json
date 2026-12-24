@@ -1,0 +1,22 @@
+{
+  "engine": "models/reid/osnet_x0_25_msmt17_b16_fp16.engine",
+  "model": "OSNet-x0.25 trained on MSMT17 (torchreid model zoo), TensorRT FP16",
+  "tuning_train_split": {
+    "threshold": 0.7785,
+    "target_fpr": 0.001,
+    "train_tpr": 0.1708,
+    "train_neg_pairs": 325091,
+    "train_pos_pairs": 228050
+  },
+  "test": {
+    "rank1": 0.4638,
+    "rank5": 0.6378,
+    "mAP": 0.2243,
+    "queries": 3368,
+    "verify_tpr_at_threshold": 0.1741,
+    "verify_fpr_at_threshold": 0.00099
+  },
+  "embed_images_per_s": 849.5,
+  "gallery_images": 15913,
+  "query_images": 3368
+}

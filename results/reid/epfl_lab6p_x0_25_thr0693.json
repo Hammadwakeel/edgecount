@@ -1,0 +1,41 @@
+{
+  "data": "EPFL Laboratory 6p, 4 cameras, 360x288, 25 fps",
+  "detector": "models/hp_640_b3/head_person_n_int8mm.engine",
+  "reid": "models/reid/osnet_x0_25_msmt17_b16_fp16.engine",
+  "calibration_fit": {
+    "order": "row",
+    "affine": [
+      [
+        5.7441,
+        0.2853,
+        7.197
+      ],
+      [
+        0.1378,
+        5.899,
+        18.7073
+      ]
+    ],
+    "hit_rate_8": 0.697,
+    "hit_rate_12": 0.893,
+    "gt_points": 476
+  },
+  "tracklets": 131,
+  "identified_tracklets": 56,
+  "embedded_tracklets": 56,
+  "cross_camera": {
+    "queries": 56,
+    "rank1": 0.7679,
+    "mAP": 0.7176
+  },
+  "same_camera_reentry": {
+    "queries": 25,
+    "rank1": 0.84,
+    "mAP": 0.8891
+  },
+  "verify_threshold": 0.693,
+  "verify_cross_camera_tpr": 1.0,
+  "verify_cross_camera_fpr": 0.8513,
+  "pairs_same": 188,
+  "pairs_different": 975
+}

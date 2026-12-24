@@ -37,6 +37,7 @@ class CameraConfig:
     roi: tuple[tuple[float, float], ...] = ()  # polygon in decode pixels; empty = whole frame
     fps: float = 25.0  # nominal stream rate (frame-count settings scale with it)
     native_size: tuple[int, int] | None = None  # (w, h) of the camera image, for the auto-mode density
+    codec: str = "h264"  # "h264" | "h265" (camera stream)
     loop: bool = False  # file sources: start again at the end (demos, benchmarks)
     coords: str = "pixels"  # "pixels" (decode resolution) | "normalized" (fractions of width / height)
     profile_overrides: dict = field(default_factory=dict)
@@ -113,6 +114,7 @@ def load_multicam(path: str | Path) -> MultiCamConfig:
                 native_size=tuple(c["native_size"]) if c.get("native_size") else None,
                 coords=str(c.get("coords", "pixels")),
                 loop=bool(c.get("loop", False)),
+                codec=str(c.get("codec", "h264")),
                 profile_overrides=dict(c.get("profile_overrides") or {}),
             )
         )
@@ -150,6 +152,8 @@ class Camera:
         self.lat_ms: deque = deque(maxlen=512)
         self.last = None  # (frame, StepResult, mode) for the renderer
         self.events: list[dict] = []
+        self.t_first = 0.0
+        self.t_last = 0.0
         self.held: dict[str, list] = {}  # auto mode: events of each profile while deciding
 
     @property
@@ -194,9 +198,15 @@ class Camera:
             )  # fmt: skip
         now = time.monotonic()
         self.t_done.append(now)
+        self.t_first = self.t_first or now
+        self.t_last = now
         self.lat_ms.append((now - t_frame) * 1e3)
         self.last = (frame, res, self.mode or "auto?")
         return new_events
+
+    def fps_avg(self) -> float:
+        """Frames per second from the first to the last processed frame (whole run)."""
+        return (self.frame_idx - 1) / (self.t_last - self.t_first) if self.t_last > self.t_first else 0.0
 
     def fps(self, horizon_s: float = 5.0) -> float:
         if len(self.t_done) < 2:
@@ -225,7 +235,9 @@ class MultiCamService:
         self.cams = [Camera(c, cfg.width, cfg.height, cfg.auto_threshold) for c in cfg.cameras]
         live = None if not file_mode else False
         self.srcs = [
-            GstSource(c.uri, cfg.width, cfg.height, cfg.hw_decode, live=live, stall_s=cfg.stall_s, loop=c.loop)
+            GstSource(
+                c.uri, cfg.width, cfg.height, cfg.hw_decode, live=live, stall_s=cfg.stall_s, loop=c.loop, codec=c.codec
+            )
             for c in cfg.cameras
         ]
         self.file_mode = file_mode
@@ -265,8 +277,23 @@ class MultiCamService:
             dets = self.det(frames)
             self.infer_ms.append((time.perf_counter() - t) * 1e3)
             self.batch_sizes.append(len(frames))
-            self.q.put((idx, frames, dets, ts))
-        self.q.put(None)
+            self._put((idx, frames, dets, ts))
+        self._put(None, force=True)
+
+    def _put(self, item, force: bool = False) -> None:
+        """Queue put that gives up when the service stops (a blocked put would hang the shutdown)."""
+        while True:
+            try:
+                self.q.put(item, timeout=0.2)
+                return
+            except queue.Full:
+                if self.stop.is_set():
+                    if not force:
+                        return
+                    try:  # make room for the end marker
+                        self.q.get_nowait()
+                    except queue.Empty:
+                        pass
 
     # ---- render thread
     def _render_loop(self) -> None:
@@ -374,7 +401,8 @@ class MultiCamService:
                 {
                     "name": cam.cfg.name, "mode": cam.mode or "auto (deciding)", "configured_mode": cam.cfg.mode,
                     "density_heads_per_mpx": None if cam.density is None else round(cam.density, 2),
-                    "fps": round(cam.fps(), 2), "frames": cam.frame_idx, "latency_ms_p50": pct(cam.lat_ms, 50),
+                    "fps": round(cam.fps(), 2), "frames": cam.frame_idx, "fps_avg": round(cam.fps_avg(), 2),
+                    "latency_ms_p50": pct(cam.lat_ms, 50),
                     "latency_ms_p95": pct(cam.lat_ms, 95), "counts": cam.counts(),
                     "people_now": 0 if cam.last is None else len(cam.last[1].tracks), "healthy": bool(healthy),
                     "source": s,

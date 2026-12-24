@@ -124,15 +124,15 @@ class _FakeEmb:
     def __init__(self, vecs):
         self.vecs = vecs
 
-    def embed_boxes(self, frame, boxes):
-        return np.stack([self.vecs.pop(0) for _ in boxes])
+    def embed_images(self, crops):
+        return np.stack([self.vecs.pop(0) for _ in crops])
 
 
 def _reid(vecs):
     from edgecount.reid import ReIdService
 
     return ReIdService(None, threshold=0.7, min_gap_s=0.0, min_box_h=10, sample_at=(1,), track_timeout_s=0.0,
-                       embedder=_FakeEmb(vecs))  # fmt: skip
+                       embedder=_FakeEmb(vecs), async_mode=False)  # fmt: skip
 
 
 def _step(reid, cam_name, tid, frame):

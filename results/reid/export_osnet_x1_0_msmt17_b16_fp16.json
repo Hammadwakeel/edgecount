@@ -1,0 +1,13 @@
+{
+  "engine": "models/reid/osnet_x1_0_msmt17_b16_fp16.engine",
+  "batch": 16,
+  "fp16": true,
+  "ignored_keys": [
+    "classifier.weight",
+    "classifier.bias"
+  ],
+  "latency_ms_p50": 17.589,
+  "per_crop_ms": 1.099,
+  "cosine_vs_pytorch_min": 0.99996,
+  "cosine_vs_pytorch_mean": 0.99998
+}

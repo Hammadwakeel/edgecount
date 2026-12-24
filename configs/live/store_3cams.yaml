@@ -1,13 +1,14 @@
 # Retail store, three IP cameras on one Jetson Orin Nano. ${VAR} in URIs is read from the environment, so
 # addresses and credentials stay out of this file (e.g. rtsp://${CAM_USER}:${CAM_PASS}@${CAM_HOST}:554/...).
-engine: models/hp_640_b3/head_person_n_int8mm.engine   # person+head model, INT8, batch 3 (one inference, 3 cams)
+engine: models/hp_960_b3/head_person_n_int8mm.engine   # person+head model, INT8, 960 px, batch 3 (one inference, 3 cams)
 decode: {width: 1280, height: 720, hw: true}            # NVDEC + VIC scaling
 out_dir: runs/store_3cams
 api_port: 8080
 snapshot_hz: 2
 stall_s: 5                                              # no frame for 5 s -> reconnect (with back-off)
 reid:                                                   # returning visitors, embeddings only
-  engine: models/reid/osnet_x0_25_msmt17_b16_fp16.engine
+  engine: models/reid/osnet_x1_0_msmt17_b16_fp16.engine # chosen on Market-1501 train pairs (x0.25 also works)
+  threshold: 0.7838                                     # 0.1% false-match rate on Market-1501 train pairs
   min_gap_s: 5
   ttl_s: 28800
 cameras:
