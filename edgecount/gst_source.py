@@ -25,14 +25,25 @@ def redact(text: str) -> str:
     return _CRED.sub(lambda m: m.group(1) + "***@", text)
 
 
-def _decode_chain(hw: bool, codec: str = "h264") -> str:
-    parse = "h265parse" if codec == "h265" else "h264parse"
-    if hw:
-        return f"{parse} ! nvv4l2decoder ! nvvidconv"
+def _decode_chain(hw: bool, codec: str = "h264", drop_interval: int = 1) -> str:
+    # config-interval=-1: repeat SPS/PPS before every IDR. RTSP cameras often send them only in the SDP, and
+    # nvv4l2decoder then drops every frame ("Stream format not found").
+    parse = ("h265parse" if codec == "h265" else "h264parse") + " config-interval=-1"
+    if hw:  # drop-frame-interval N: the decoder outputs every N-th frame (no VIC work or pipe copy for the rest)
+        drop = f" drop-frame-interval={drop_interval}" if drop_interval > 1 else ""
+        return f"{parse} ! nvv4l2decoder{drop} ! nvvidconv"
     return f"{parse} ! {'avdec_h265' if codec == 'h265' else 'avdec_h264'} ! videoconvert ! videoscale"
 
 
-def pipeline_for(uri: str, width: int, height: int, hw: bool = True, latency_ms: int = 200, codec: str = "h264") -> str:
+def pipeline_for(
+    uri: str,
+    width: int,
+    height: int,
+    hw: bool = True,
+    latency_ms: int = 200,
+    codec: str = "h264",
+    drop_interval: int = 1,
+) -> str:
     """gst-launch description that writes BGRx ``width``x``height`` frames to stdout.
 
     Only the video stream is used: cameras that also send audio (AAC/PCMU over RTP, or an audio track in the
@@ -45,7 +56,7 @@ def pipeline_for(uri: str, width: int, height: int, hw: bool = True, latency_ms:
     else:
         src = f'filesrc location="{uri}" ! qtdemux name=d d.video_0 ! queue'
     caps = f"video/x-raw,format=BGRx,width={width},height={height}"
-    return f"{src} ! {_decode_chain(hw, codec)} ! {caps} ! fdsink fd=1 sync=false"
+    return f"{src} ! {_decode_chain(hw, codec, drop_interval)} ! {caps} ! fdsink fd=1 sync=false"
 
 
 class GstSource:
@@ -65,18 +76,22 @@ class GstSource:
         stall_s: float = 5.0,
         reconnect_s: float = 1.0,
         queue: int = 4,
+        live_buffer: int = 3,
         loop: bool = False,
         codec: str = "h264",
+        drop_interval: int = 1,
     ):
         if shutil.which("gst-launch-1.0") is None:
             raise RuntimeError("gst-launch-1.0 not found")
         self.uri, self.w, self.h, self.hw, self.codec = uri, width, height, hw, codec
+        self.drop_interval = max(1, int(drop_interval))
         self.live = uri.startswith(("rtsp://", "rtsps://")) if live is None else live
         self.stall_s, self.reconnect_s = stall_s, reconnect_s
         self.loop = loop and not self.live  # files: restart at end of file
         self.loops = 0
         self.size = width * height * 4
-        self.frames: deque = deque(maxlen=1 if self.live else queue)
+        # live: a short ring (oldest dropped) absorbs bursty network delivery without adding much latency
+        self.frames: deque = deque(maxlen=live_buffer if self.live else queue)
         self.cv = threading.Condition()
         self.stop_ev = threading.Event()
         self.eof = False
@@ -91,7 +106,13 @@ class GstSource:
 
     # ------------------------------------------------------------------
     def _spawn(self) -> subprocess.Popen:
-        cmd = ["gst-launch-1.0", "-q", *pipeline_for(self.uri, self.w, self.h, self.hw, codec=self.codec).split()]
+        cmd = [
+            "gst-launch-1.0",
+            "-q",
+            *pipeline_for(
+                self.uri, self.w, self.h, self.hw, codec=self.codec, drop_interval=self.drop_interval
+            ).split(),
+        ]
         # split() is safe here: locations are quoted only when they contain no spaces (see pipeline_for)
         return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
 
@@ -154,7 +175,10 @@ class GstSource:
                 proc.wait()
                 err = proc.stderr.read().decode(errors="replace").strip() if proc.stderr else ""
                 if err:
-                    self.last_error = redact(err.splitlines()[-1][:300])
+                    lines = err.splitlines()
+                    bad = [ln for ln in lines if "ERROR" in ln or "EOS" in ln]
+                    if bad or not self.last_error.startswith("stalled"):
+                        self.last_error = redact(f"exit {proc.returncode}: " + (bad or lines)[-1][:300])
                 if got_any:
                     backoff = self.reconnect_s
             if self.stop_ev.is_set() or not (self.live or self.loop):
@@ -169,7 +193,7 @@ class GstSource:
 
     # ------------------------------------------------------------------
     def read(self, timeout: float = 1.0) -> np.ndarray | None:
-        """Next frame (files) or newest frame (live); None on timeout or end of file."""
+        """Next frame (files: every frame; live: oldest of a short ring); None on timeout or end of file."""
         with self.cv:
             end = time.monotonic() + timeout
             while not self.frames and not self.eof:

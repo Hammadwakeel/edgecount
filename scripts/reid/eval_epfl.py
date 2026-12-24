@@ -217,11 +217,20 @@ def main():
     same = (P[iu[0]] == P[iu[1]]) & diff_cam
     other = (P[iu[0]] != P[iu[1]]) & diff_cam
     s = S[iu]
+    # Label-free site calibration (what the live service can do): tracklets visible at the same time on the same
+    # camera are different people, so their similarities are negatives; threshold = highest negative + 0.01.
+    ov = np.minimum(end[iu[0]], end[iu[1]]) - np.maximum(start[iu[0]], start[iu[1]])
+    covis = (C[iu[0]] == C[iu[1]]) & (ov >= 10)
+    self_thr = float(s[covis].max()) + 0.01 if covis.any() else None
     res = {
         "data": "EPFL Laboratory 6p, 4 cameras, 360x288, 25 fps",
         "detector": a.engine, "reid": a.reid, "calibration_fit": calib,
         "tracklets": len(tracks), "identified_tracklets": len(ident), "embedded_tracklets": len(keys),
         "cross_camera": cross, "same_camera_reentry": reentry,
+        "self_calibrated_threshold": None if self_thr is None else round(self_thr, 4),
+        "self_calibration_negative_pairs": int(covis.sum()),
+        "verify_self_cal_tpr": round(float((s[same] >= self_thr).mean()), 4) if self_thr and same.any() else None,
+        "verify_self_cal_fpr": round(float((s[other] >= self_thr).mean()), 4) if self_thr and other.any() else None,
         "verify_threshold": a.threshold,
         "verify_cross_camera_tpr": round(float((s[same] >= a.threshold).mean()), 4) if same.any() else None,
         "verify_cross_camera_fpr": round(float((s[other] >= a.threshold).mean()), 4) if other.any() else None,

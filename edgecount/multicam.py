@@ -35,7 +35,8 @@ class CameraConfig:
     mode: str = "auto"
     lines: tuple[LineConfig, ...] = ()
     roi: tuple[tuple[float, float], ...] = ()  # polygon in decode pixels; empty = whole frame
-    fps: float = 25.0  # nominal stream rate (frame-count settings scale with it)
+    fps: float = 25.0  # stream rate
+    max_fps: float | None = 15.0  # live: decoder outputs every round(fps / max_fps)-th frame (NVDEC drops); None = all
     native_size: tuple[int, int] | None = None  # (w, h) of the camera image, for the auto-mode density
     codec: str = "h264"  # "h264" | "h265" (camera stream)
     loop: bool = False  # file sources: start again at the end (demos, benchmarks)
@@ -111,6 +112,7 @@ def load_multicam(path: str | Path) -> MultiCamConfig:
                 lines=tuple(lines),
                 roi=tuple(P(p, f"{where}.roi") for p in c.get("roi") or ()),
                 fps=float(c.get("fps", 25.0)),
+                max_fps=None if c.get("max_fps", 15.0) in (None, 0) else float(c.get("max_fps", 15.0)),
                 native_size=tuple(c["native_size"]) if c.get("native_size") else None,
                 coords=str(c.get("coords", "pixels")),
                 loop=bool(c.get("loop", False)),
@@ -130,18 +132,21 @@ def load_multicam(path: str | Path) -> MultiCamConfig:
 
 # ---------------------------------------------------------------- per camera
 class Camera:
-    def __init__(self, cfg: CameraConfig, width: int, height: int, threshold: float):
+    def __init__(self, cfg: CameraConfig, width: int, height: int, threshold: float, rate_limited: bool = True):
         self.cfg, self.w, self.h = cfg, width, height
-        self.k = cfg.fps / 30.0
+        # processed frame rate: frame-count settings (stitching delay, cooldowns, auto window) scale with it
+        n = max(1, round(cfg.fps / cfg.max_fps)) if (rate_limited and cfg.max_fps) else 1
+        self.fps_eff = cfg.fps / n  # the decoder outputs every n-th frame
+        self.k = self.fps_eff / 30.0
         self.threshold = threshold
         self.engines: dict[str, CountingEngine] = {}
         modes = ("body", "head") if cfg.mode == "auto" else (cfg.mode,)
         for m in modes:
             prof = {**PROFILES[m], **cfg.profile_overrides}
             lines = tuple(line_cfg(prof, ln, self.k, height) for ln in cfg.lines)
-            self.engines[m] = CountingEngine(engine_cfg(prof, self.k), lines, cfg.fps)
+            self.engines[m] = CountingEngine(engine_cfg(prof, self.k), lines, self.fps_eff)
         self.mode = cfg.mode if cfg.mode != "auto" else None  # None = auto mode still deciding
-        self.window = max(1, int(round(cfg.fps * AUTO_WINDOW_S)))
+        self.window = max(1, int(round(self.fps_eff * AUTO_WINDOW_S)))
         nw, nh = cfg.native_size or (width, height)
         self.native_mpx = nw * nh / 1e6
         self.head_counts: list[int] = []
@@ -222,8 +227,12 @@ class Camera:
 # ---------------------------------------------------------------- service
 class MultiCamService:
     def __init__(self, cfg: MultiCamConfig, max_seconds: float | None = None, file_mode: bool = False):
+        import torch
+
         from .gpu_detector import GpuDetector
         from .gst_source import GstSource
+
+        torch.set_num_threads(1)  # CPU-side torch ops are tiny here; extra intra-op threads only spin
 
         self.cfg = cfg
         self.max_seconds = max_seconds
@@ -232,12 +241,22 @@ class MultiCamService:
         self.det = GpuDetector(cfg.engine, conf=cfg.conf, classes=(0, 1))
         if self.det.batch < len(cfg.cameras):
             raise ConfigError(f"engine batch {self.det.batch} < {len(cfg.cameras)} cameras")
-        self.cams = [Camera(c, cfg.width, cfg.height, cfg.auto_threshold) for c in cfg.cameras]
+        self.cams = [
+            Camera(c, cfg.width, cfg.height, cfg.auto_threshold, rate_limited=not file_mode) for c in cfg.cameras
+        ]
         live = None if not file_mode else False
         self.srcs = [
             GstSource(
-                c.uri, cfg.width, cfg.height, cfg.hw_decode, live=live, stall_s=cfg.stall_s, loop=c.loop, codec=c.codec
-            )
+                c.uri,
+                cfg.width,
+                cfg.height,
+                cfg.hw_decode,
+                live=live,
+                stall_s=cfg.stall_s,
+                loop=c.loop,
+                codec=c.codec,
+                drop_interval=1 if file_mode or not c.max_fps else max(1, round(c.fps / c.max_fps)),
+            )  # fmt: skip
             for c in cfg.cameras
         ]
         self.file_mode = file_mode
@@ -264,7 +283,8 @@ class MultiCamService:
         while not self.stop.is_set():
             frames, idx, ts = [], [], []
             for i, s in enumerate(self.srcs):
-                fr = s.read(timeout=0.02 if not self.file_mode else 0.5)
+                # live: take whatever is ready now, never wait on one camera while others have frames
+                fr = s.read(timeout=0.0 if not self.file_mode else 0.5)
                 if fr is not None:
                     frames.append(fr)
                     idx.append(i)
@@ -272,6 +292,7 @@ class MultiCamService:
             if not frames:
                 if self.file_mode and all(s.finished for s in self.srcs):
                     break
+                time.sleep(0.002)
                 continue
             t = time.perf_counter()
             dets = self.det(frames)
@@ -345,9 +366,19 @@ class MultiCamService:
         render_every = max(1, int(round(25.0 / self.cfg.record_fps))) if self.cfg.record else 5
         n = 0
         while not self.stop.is_set():
-            item = self.q.get()
+            try:
+                item = self.q.get(timeout=0.5)
+            except queue.Empty:  # no camera delivers frames: keep serving health/state, honour max_seconds
+                item = ()
             if item is None:
                 break
+            if self.max_seconds and time.monotonic() - self.t0 > self.max_seconds:
+                break
+            if not item:
+                if time.monotonic() - last_state > 1.0:
+                    (self.out / "state.json").write_text(json.dumps(self.state()))
+                    last_state = time.monotonic()
+                continue
             idx, frames, dets, ts = item
             for i, fr, d, t in zip(idx, frames, dets, ts):
                 cam = self.cams[i]
