@@ -96,9 +96,7 @@ def main() -> None:
             cs = [(r["t"], next(c for c in r["state"]["cameras"] if c["name"] == name)) for r in rows]
             down = [t for t, c in cs if s <= t <= s + d + 300 and not c["healthy"]]
             back = [t for t, c in cs if t > max(down + [s + d]) and c["healthy"]] if down else []
-            o["recovered_s"][name] = (
-                None if not down else (round(back[0] - (s + d), 1) if back else "not recovered")
-            )
+            o["recovered_s"][name] = None if not down else (round(back[0] - (s + d), 1) if back else "not recovered")
             o.setdefault("unhealthy_from_to", {})[name] = [min(down), max(down)] if down else None
         out["outages"].append(o)
     reid = rows[-1]["state"].get("reid")

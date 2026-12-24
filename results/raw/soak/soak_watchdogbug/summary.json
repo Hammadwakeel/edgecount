@@ -1,0 +1,119 @@
+{
+  "samples": 98,
+  "duration_s": 1139,
+  "status_counts": {
+    "degraded": 21,
+    "ok": 77
+  },
+  "container_mem_mb": {
+    "first": 717.7,
+    "max": 1173.5,
+    "last": 1059.8,
+    "mean_first_third": 1004.1,
+    "mean_last_third": 1101.0
+  },
+  "rss_mb": {
+    "first": 884.8,
+    "max": 1339.7,
+    "last": 1331.7,
+    "mean_first_third": 1171.9,
+    "mean_last_third": 1331.2
+  },
+  "cameras": {
+    "entrance": {
+      "mode": "body",
+      "fps_mean_outside_outages": 13.0,
+      "fps_min_outside_outages": 0.0,
+      "fps_avg_reported_end": 14.97,
+      "frames": 13405,
+      "reconnects": 12,
+      "unhealthy_samples": 21,
+      "latency_ms_p50_end": 40.54,
+      "latency_ms_p95_end": 61.44,
+      "counts_end": {
+        "door": {
+          "in": 180,
+          "out": 0
+        },
+        "sidewalk": {
+          "in": 45,
+          "out": 180
+        }
+      }
+    },
+    "corridor": {
+      "mode": "body",
+      "fps_mean_outside_outages": 9.5,
+      "fps_min_outside_outages": 0.0,
+      "fps_avg_reported_end": 10.57,
+      "frames": 9438,
+      "reconnects": 12,
+      "unhealthy_samples": 21,
+      "latency_ms_p50_end": 50.74,
+      "latency_ms_p95_end": 72.65,
+      "counts_end": {
+        "corridor": {
+          "in": 331,
+          "out": 268
+        }
+      }
+    },
+    "atrium": {
+      "mode": "body",
+      "fps_mean_outside_outages": 10.6,
+      "fps_min_outside_outages": 0.0,
+      "fps_avg_reported_end": 11.88,
+      "frames": 10610,
+      "reconnects": 12,
+      "unhealthy_samples": 21,
+      "latency_ms_p50_end": 58.11,
+      "latency_ms_p95_end": 84.37,
+      "counts_end": {
+        "west": {
+          "in": 193,
+          "out": 205
+        },
+        "east": {
+          "in": 12,
+          "out": 76
+        }
+      }
+    }
+  },
+  "outages": [
+    {
+      "label": "pause",
+      "start_s": 900.0,
+      "duration_s": 60.0,
+      "recovered_s": {
+        "entrance": "not recovered",
+        "corridor": "not recovered",
+        "atrium": "not recovered"
+      },
+      "unhealthy_from_to": {
+        "entrance": [
+          918,
+          1139
+        ],
+        "corridor": [
+          918,
+          1139
+        ],
+        "atrium": [
+          918,
+          1139
+        ]
+      }
+    }
+  ],
+  "reid_end": {
+    "gallery_size": 113,
+    "returning_events": 1538,
+    "cross_camera_events": 10,
+    "embed_ms_p50": 43.63,
+    "crops_dropped": 0,
+    "threshold": 0.7838,
+    "ttl_s": 28800,
+    "stores_images": false
+  }
+}

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from edgecount.gst_source import pipeline_for, redact
+from edgecount.gst_source import GstSource, pipeline_for, redact
 from edgecount.profiles import PROFILES, engine_cfg, line_cfg
 from edgecount.render import mosaic
 
@@ -22,6 +22,17 @@ def test_pipeline_uses_nvdec_and_tcp_for_rtsp():
     p = pipeline_for("rtsp://h/s", 1280, 720)
     assert "nvv4l2decoder" in p and "protocols=tcp" in p and "width=1280" in p
     assert "avdec_h264" in pipeline_for("a.mp4", 640, 360, hw=False)
+
+
+def test_stall_watchdog_gives_a_new_pipeline_time_to_connect():
+    # soak bug: after an outage the stale last_frame_t made every respawned pipeline look stalled at once
+    src = object.__new__(GstSource)
+    src.stall_s, src.last_frame_t = 5.0, 100.0
+    src._spawn_t = 300.0  # respawned long after the last frame
+    assert not src._stalled(302.0)  # 2 s after the spawn: still connecting
+    assert src._stalled(306.0)  # 6 s without a frame since the spawn
+    src.last_frame_t = 305.0
+    assert not src._stalled(309.0)  # frames flow again
 
 
 def test_mosaic_shapes():

@@ -65,7 +65,8 @@ class GstSource:
     """Frames from a file or RTSP URL. Live sources keep only the newest frame; files deliver every frame.
 
     For RTSP, a dead pipeline (EOF, error, or no frame for ``stall_s``) is restarted with exponential backoff
-    (``reconnect_s`` .. 30 s). ``stats()`` reports frames, reconnects, and seconds since the last frame.
+    (``reconnect_s`` .. ``max_backoff_s``, default 10 s). ``stats()`` reports
+    frames, reconnects, and seconds since the last frame.
     """
 
     def __init__(
@@ -83,6 +84,7 @@ class GstSource:
         codec: str = "h264",
         drop_interval: int = 1,
         realtime: bool = False,
+        max_backoff_s: float = 10.0,
     ):
         if shutil.which("gst-launch-1.0") is None:
             raise RuntimeError("gst-launch-1.0 not found")
@@ -90,7 +92,8 @@ class GstSource:
         self.drop_interval = max(1, int(drop_interval))
         self.realtime = realtime
         self.live = uri.startswith(("rtsp://", "rtsps://")) if live is None else live
-        self.stall_s, self.reconnect_s = stall_s, reconnect_s
+        self.stall_s, self.reconnect_s, self.max_backoff_s = stall_s, reconnect_s, max_backoff_s
+        self._spawn_t = 0.0
         self.loop = loop and not uri.startswith(("rtsp://", "rtsps://"))  # files: restart at end of file
         self.loops = 0
         self.size = width * height * 4
@@ -136,11 +139,15 @@ class GstSource:
             got += k
         return buf  # bytearray: np.frombuffer gives a writable view without a copy
 
+    def _stalled(self, now: float) -> bool:
+        # Measured from the later of the last frame and this pipeline's start: after an outage the old
+        # last_frame_t is stale, and using it killed every new pipeline before RTSP could connect (soak bug).
+        return now - max(self.last_frame_t, self._spawn_t) > self.stall_s
+
     def _watchdog(self, proc: subprocess.Popen) -> None:
         while proc.poll() is None and not self.stop_ev.is_set():
             time.sleep(0.5)
-            ref = self.last_frame_t or self._spawn_t
-            if self.live and time.monotonic() - ref > self.stall_s:
+            if self.live and self._stalled(time.monotonic()):
                 self.last_error = f"stalled > {self.stall_s:.0f} s"
                 proc.kill()
                 return
@@ -196,7 +203,7 @@ class GstSource:
             if self.loop:
                 continue
             self.stop_ev.wait(backoff)
-            backoff = min(backoff * 2, 30.0)
+            backoff = min(backoff * 2, self.max_backoff_s)
         with self.cv:
             self.eof = True
             self.cv.notify_all()
