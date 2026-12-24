@@ -1,0 +1,95 @@
+{
+ "threshold_heads_per_mpx": 55.188,
+ "mode": "tuned",
+ "score": 0.8854,
+ "pooled": {
+  "mot15": 0.9412,
+  "mot20": 0.8296
+ },
+ "sequences": {
+  "PETS09-S2L1": {
+   "density": 11.303,
+   "mode": "body",
+   "pred": [
+    15,
+    12
+   ],
+   "true": [
+    15,
+    12
+   ]
+  },
+  "TUD-Stadtmitte": {
+   "density": 19.531,
+   "mode": "body",
+   "pred": [
+    1,
+    1
+   ],
+   "true": [
+    1,
+    1
+   ]
+  },
+  "TUD-Campus": {
+   "density": 19.531,
+   "mode": "body",
+   "pred": [
+    1,
+    6
+   ],
+   "true": [
+    1,
+    4
+   ]
+  },
+  "MOT20-01": {
+   "density": 16.397,
+   "mode": "body",
+   "pred": [
+    0,
+    0
+   ],
+   "true": [
+    0,
+    2
+   ]
+  },
+  "MOT20-02": {
+   "density": 16.397,
+   "mode": "body",
+   "pred": [
+    244,
+    46
+   ],
+   "true": [
+    192,
+    20
+   ]
+  },
+  "MOT20-03": {
+   "density": 50.376,
+   "mode": "body",
+   "pred": [
+    2,
+    377
+   ],
+   "true": [
+    7,
+    373
+   ]
+  },
+  "MOT20-05": {
+   "density": 60.459,
+   "mode": "head",
+   "pred": [
+    117,
+    622
+   ],
+   "true": [
+    34,
+    587
+   ]
+  }
+ }
+}

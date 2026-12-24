@@ -26,3 +26,13 @@ in very dense crowds), the appearance relinker helped fused mode with rearm 200 
 Test rows (`configs/test/ablation_hp.json`, frozen before the test run): body / head / fused x
 {default tracker, tuned tracker, tuned tracker + rearm + stitching (+ relink for fused)}, at 640, 960 and
 1280 with the INT8 (MinMax, FP16 blocks 0-2) engines of the person+head model.
+
+## Auto counting mode (v3), frozen 2026-12-25 before applying it to the test sequences
+
+`scripts/tune/auto_mode.py`: density = median confident (>= 0.3) head detections per frame over the first 10 s,
+per megapixel. Head mode (`head_r200_trk_stitchT_noapp`) if density >= threshold, else body mode
+(`body_r200_trk_stitchT_noapp`). Threshold tuned on MOT15 + MOT20 only: 55.19 heads/MPx at 960 px (tuning score
+0.8854: MOT15 0.9412, MOT20 0.8296), 54.86 at 1280 px (0.8852). Primary profile: **960 px, threshold 55.19**
+(same score, faster); 1280 px with 54.86 is reported as secondary. Caveat: only MOT20-05 lies above the threshold
+on the tuning sets, so the rule rests on few dense examples. The idea of switching modes came from the v2 test
+results; the threshold itself uses tuning data only.
