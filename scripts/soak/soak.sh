@@ -19,7 +19,7 @@ while sudo -n docker ps -q -f name=ec_soak | grep -q .; do
   echo "{\"t\": $((now - t0)), \"container_mem\": \"$mem\", \"state\": $st}" >> $OUT/samples.jsonl
   sleep 10
 done
-sudo -n tegrastats --stop 2>/dev/null; sudo -n pkill -f "tegrastats --interval 5000 --logfile $OUT/" 2>/dev/null
+sudo -n tegrastats --stop 2>/dev/null; sudo -n pkill -f "[t]egrastats --interval 5000 --logfile $OUT/" 2>/dev/null
 sudo -n docker logs ec_soak > $OUT/container.log 2>&1
 sudo -n docker rm -f ec_soak > /dev/null 2>&1
 echo SOAK_DONE

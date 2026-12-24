@@ -12,5 +12,5 @@ sudo -n docker run --rm --runtime nvidia --ipc=host --memory 5g --name ec_bench 
   --files --max-seconds "$SEC" --no-api "$@" > $OUT/$TAG.json 2> $OUT/$TAG.err
 echo "exit $?" >> $OUT/$TAG.err
 sudo -n tegrastats --stop
-sudo -n pkill -f "tegrastats --interval 1000 --logfile $OUT/$TAG" 2>/dev/null
+sudo -n pkill -f "[t]egrastats --interval 1000 --logfile $OUT/$TAG" 2>/dev/null
 echo BENCH_DONE

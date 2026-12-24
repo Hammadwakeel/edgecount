@@ -1,13 +1,315 @@
 # EdgeCount
 
-Real-time people counting for retail and CCTV on an **NVIDIA Jetson Orin Nano**: YOLO11n person detection
-(PyTorch, ONNX or TensorRT FP16/INT8), ByteTrack tracking, directional line-crossing counts, zone dwell
-times and occupancy heatmaps, with a CSV/JSON event log, annotated video and a small web dashboard.
-Everything runs on the device, so no video leaves the store.
+People counting and returning-visitor recognition for retail and CCTV, running entirely on an
+**NVIDIA Jetson Orin Nano 8 GB**. Several RTSP cameras share one box. For each camera you get directional
+entry/exit counts per door line, and a per-camera mode (body or head) picked automatically from crowd density.
+Cross-camera re-identification stores embeddings only. A health/metrics API, a live dashboard and a
+one-command docker compose deploy are included. No video leaves the site.
 
-![EdgeCount demo](media/demo.gif)
+![EdgeCount v3 demo](media/demo.gif)
 
-*Real Jetson Orin Nano output (TensorRT FP16, 15 W mode). Full 48 s video (H.264, 1280x720): [media/demo.mp4](media/demo.mp4).*
+*Real output of one Jetson Orin Nano (15 W): three cameras in one batched TensorRT inference, entry/exit per
+line, and "returning" tags (magenta) when a visitor's embedding matches one seen earlier. Full 60 s video
+(H.264, 1280x720): [media/demo.mp4](media/demo.mp4). Clips: Pexels, see [media/SOURCES.md](media/SOURCES.md).*
+
+**v3 headline numbers** (Orin Nano 8 GB, L4T R36.3, `nvpmodel` 15W; the commands are given with each table):
+
+| What | Result |
+|---|---|
+| 3 streams on one Orin Nano, person+head model (INT8, batch 3, 960 px), headless | **20.8 / 21.1 / 21.1 FPS per stream**, latency p50 60-81 ms, 10.9 W board, CPU 31% |
+| Same, with the 3-camera mosaic recorded to H.264 | 18.9 / 19.2 / 19.2 FPS per stream, 11.1 W, CPU 42% |
+| Same at 640 px | 22.7 / 23.0 / 23.0 FPS per stream, 7.7 W |
+| v2 pipeline on the same 3 clips (thread per camera) | 7.6 / 6.4 / 6.4 FPS per stream |
+| Tracker (vectorised ByteTrack, output identical to Ultralytics) | 4.8x faster on HT21-03 (51.7 -> 10.7 ms p50 per frame, 497 boxes per frame) |
+| Live RTSP, 3 cameras with ReID, 1 h soak with outages injected | 3700 s, 3 outages: all cameras came back on their own, 13-18 s after the outage ended (atrium once 84 s); RSS flat at 1345-1357 MB for the last 40 min; 15.0 / 11.0 / 12.1 FPS (caps 15 / 12.5 / 15) |
+| Auto body/head mode, frozen test, run once | 1280 px: **MOT17 76.5%, HT21 92.9%**; 960 px (primary): MOT17 78.2%, HT21 38.2% |
+| ReID, OSNet-x1.0 TensorRT FP16, Market-1501 (cross-domain, trained on MSMT17) | rank-1 53.1%, mAP 27.9%, 1.1 ms per crop |
+| ReID, EPFL Laboratory 6p, cross-camera (4 cameras) | rank-1 80.4%, mAP 73.2% (56 queries) |
+
+Some of these targets were missed, and it is stated where:
+
+- The auto rule at the primary 960 px keeps two dense HT21 sequences in body mode. Their densities (53-54 heads/MPx) sit just under the threshold of 55.19, which was tuned on MOT15/MOT20 only. So "above 80% on both datasets" is still not met by one frozen configuration.
+- The ReID match threshold taken from Market-1501 does not transfer to the EPFL cameras: 58.6% false matches between different people at that threshold.
+
+Details are in [v3 results](#v3-results).
+
+Earlier versions (kept below as history):
+
+- **v1:** single-stream pipeline, 24.6 FPS FP16, 72% on MOT17.
+- **v2:** occlusion-robust person+head model. Fixed INT8 (-0.7 AP instead of -10.7). Head mode reaches 93.1% on HT21 and body mode 84.1% on MOT17, but with different settings.
+
+## Who needs it
+
+- **Retail shop with a few IP cameras.** Entry/exit per door, people in store now, and the share of returning visitors, without sending video to a cloud service. One Orin Nano handles three 1080p cameras (measured below).
+- **Venue or office reception.** Guest in/out counts per door line, plus returning-person recognition across cameras. Only anonymous embeddings are stored, never images.
+- **Warehouse or site with several RTSP cameras.** Live counts and occupancy per camera and ROI on a Jetson, with health checks, reconnects and Prometheus metrics for the integrator's monitoring.
+
+## v3: live multi-camera service
+
+```mermaid
+flowchart LR
+  subgraph Cams[IP cameras / NVR]
+    C1[RTSP entrance]
+    C2[RTSP corridor]
+    C3[RTSP atrium]
+  end
+  subgraph Jetson["Jetson Orin Nano: one container (docker compose)"]
+    G1[gst-launch: rtspsrc, h264parse,<br/>nvv4l2decoder NVDEC, nvvidconv VIC<br/>drop-frame-interval to 15 fps]
+    I[infer thread<br/>polls all cameras, no waiting<br/>one batch-3 TensorRT call<br/>GPU letterbox + batched NMS]
+    M[counting loop<br/>vectorised ByteTrack<br/>auto body/head mode<br/>line counter, in/out]
+    R[ReID worker async<br/>OSNet TensorRT FP16<br/>gallery, TTL decay<br/>embeddings only]
+    V[render thread<br/>overlay off the hot path<br/>x264 recording, snapshots]
+    API[FastAPI :8080<br/>/api/health /api/state<br/>/api/events /metrics]
+  end
+  D[Dashboard<br/>browser]
+  C1 & C2 & C3 --> G1 --> I --> M --> R
+  M --> V
+  M & R --> API --> D
+  V --> API
+```
+
+Where the speed comes from (v2 measured 16-42 ms of Python tracking plus about 20 ms of drawing per frame):
+
+- **Hardware decode.** Each camera is a `gst-launch-1.0` subprocess: `rtspsrc protocols=tcp` -> `h264parse config-interval=-1` -> `nvv4l2decoder` (NVDEC) -> `nvvidconv` (VIC resize to 1280x720 BGRx) -> raw frames on a pipe.
+  - The container's OpenCV has no GStreamer, so frames are not decoded by OpenCV.
+  - The 15 fps cap per camera is applied inside the decoder (`drop-frame-interval`), so dropped frames are never copied.
+  - The Orin Nano has **no NVENC**, so the optional recording uses x264 on the CPU in a separate process.
+- **Batched inference.** One static batch-3 INT8 engine serves all three cameras ([gpu_detector.py](edgecount/gpu_detector.py)).
+  - Letterboxing runs on the GPU.
+  - All images are decoded and go through one `batched_nms` with a single device-to-host copy.
+  - Full call for 3 frames at 640 px: 40.1 -> 20.3 ms.
+- **Vectorised tracker.** [fasttrack.py](edgecount/fasttrack.py) is a NumPy re-implementation of Ultralytics ByteTrack.
+  - Output is checked to be identical: same IDs, 0 px box difference over 1000 frames.
+  - It is 1.5-5.4x faster ([results/bench/tracker_compare.txt](results/bench/tracker_compare.txt)).
+- **Overlay off the hot path.** Drawing and encoding run in a render thread at the output frame rate. Counting never waits for them.
+- **Single-threaded BLAS/OpenMP** in the service process. Idle OpenBLAS/OMP worker threads were spinning on 5 cores (531% CPU). Pinning them to one thread cut CPU from 96% to 31-35% at the same FPS, and cut latency p95 by half (table below).
+
+Live robustness:
+
+- **Reconnect.** A camera is reconnected with exponential back-off when its pipeline exits or when no frame arrives for `stall_s` (5 s).
+- **Health.** Exit reasons are kept in health. `/api/health` returns 503 when any camera is down.
+- **Bursty Wi-Fi.** Live sources keep a 3-frame ring, so delivery bursts over Wi-Fi do not build up latency.
+- **Credentials.** They come from environment variables (`${CAM_USER}`) and are redacted from logs and health output.
+
+### Quick start (live, Jetson + JetPack 6)
+
+```bash
+docker build -t edgecount:jetson .              # FROM ultralytics 8.3.49-jetson-jetpack6 (L4T R36.3)
+B=3 SIZES=960 sh scripts/jetson/build_batch.sh  # batch-3 INT8 person+head engine (weights: scripts/train/, research-only)
+docker run --rm --runtime nvidia -v $PWD:/app -w /app --entrypoint python3 edgecount:jetson \
+  scripts/reid/export_osnet.py --arch osnet_x1_0  # OSNet -> TensorRT FP16 (torchreid MSMT17 weights)
+CAM_HOST=<nvr-or-camera-address> docker compose -f docker-compose.live.yml up -d
+# dashboard http://<jetson>:8080   health /api/health   Prometheus /metrics
+```
+
+No cameras at hand? [deploy/cameras/](deploy/cameras/) runs a mediamtx RTSP server (MIT) that loops the three
+demo clips as `rtsp://<host>:8554/{entrance,corridor,atrium}`:
+`cd deploy/cameras && docker compose up -d`. This is the setup the soak test used: the cameras ran on a second
+Jetson and were streamed over Wi-Fi.
+
+Offline / benchmark: `edgecount live --config configs/live/bench_3files_960.yaml --files --max-seconds 60
+[--record out.mp4]` reads the same cameras from files as fast as possible.
+
+### Live configuration
+
+```yaml
+engine: models/hp_960_b3/head_person_n_int8mm.engine  # batch = number of cameras
+decode: {width: 1280, height: 720, hw: true}           # NVDEC + VIC
+api_port: 8080
+stall_s: 5                                             # no frame for 5 s -> reconnect
+reid: {engine: models/reid/osnet_x1_0_msmt17_b16_fp16.engine, threshold: 0.7838, ttl_s: 28800, min_gap_s: 5}
+cameras:
+  - name: entrance
+    uri: rtsp://${CAM_USER}:${CAM_PASS}@${CAM_HOST}:554/stream1  # ${VAR} read from the environment
+    fps: 30
+    max_fps: 15                  # NVDEC drops frames above this
+    mode: body                   # body | head | auto
+    coords: normalized
+    roi: [[0, 0.3], [1, 0.3], [1, 1], [0, 1]]   # optional: detections outside are ignored
+    lines:
+      - {name: door, p1: [0.30, 0.82], p2: [0.52, 0.93], invert: true}  # IN = into the store
+  - name: atrium
+    uri: rtsp://${CAM_HOST}:8554/atrium
+    mode: auto                   # head mode if the crowd is dense, else body (rule below)
+    native_size: [1920, 1080]    # camera resolution, for the density rule
+    lines: [...]
+```
+
+Full examples:
+
+- [configs/live/store_3cams.yaml](configs/live/store_3cams.yaml): retail store, 3 cameras, ReID.
+- [configs/live/store_3cams_noreid.yaml](configs/live/store_3cams_noreid.yaml)
+- [configs/live/demo_3cams.yaml](configs/live/demo_3cams.yaml): the demo video.
+
+Counting parameters per mode come from the frozen profiles in [edgecount/profiles.py](edgecount/profiles.py), the same code the tuner uses. They scale with the camera frame rate and height, and `profile_overrides` changes them per camera.
+
+**Per-line directions.** Each line counts `in` and `out` separately. Stand on `p1`, look at `p2`: crossing from left to right is IN, and `invert: true` swaps it. Counts per camera and line are in `/api/state` and `/metrics` (`edgecount_line_total{camera,line,direction}`). Each crossing is also written to `events.jsonl`.
+
+**Auto mode.**
+
+- In the first 10 s, a camera measures crowd density: the median number of confident (>= 0.3) head detections per frame, divided by the frame's megapixels at the camera's native resolution.
+- If density >= 55.19 heads/MPx, the camera uses head mode (count at the head, robust in dense crowds). Otherwise it uses body mode (count at the feet).
+- The threshold was tuned on MOT15 + MOT20 only ([configs/tune/SELECTED.md](configs/tune/SELECTED.md), [scripts/tune/auto_mode.py](scripts/tune/auto_mode.py)).
+
+**Returning visitors / cross-camera ReID** ([reid.py](edgecount/reid.py)):
+
+- **Which tracks are embedded.** Body-mode tracks at least 96 px tall are embedded at their 3rd, 8th and 15th frame. This runs in a worker thread, so a slow ReID step never stalls counting.
+- **Matching.** A visitor's averaged embedding is compared (cosine) with a gallery of earlier visitors.
+  - A match above the threshold, at least `min_gap_s` after that visitor was last seen, is a `returning` event. If the match was seen on another camera, it is also counted as cross-camera.
+  - Gallery entries expire after `ttl_s` (time decay).
+- **Privacy mode** (always on): only 512-d embeddings and timestamps are kept, never face or body images (`stores_images: false` in the state).
+
+## v3 results
+
+All on Jetson Orin Nano 8 GB, L4T R36.3, `nvpmodel -q` = 15W, `edgecount:jetson` container with `--memory 5g`.
+
+- Power is whole-board `VDD_IN` from tegrastats. It includes the idle research services on the device (idle about 3.1 W).
+- Raw logs are in `results/raw/live_bench/`, `results/raw/soak/`, `results/reid/` and `results/test/`.
+
+### Speed: 3 streams on one Orin Nano
+
+The three Pexels clips are read as files as fast as the pipeline allows (`--files`, NVDEC decode, no 15 fps cap). Each run lasts 60 s, uses the person+head model and has all counting lines active.
+
+Command:
+
+`sh scripts/bench/live_bench.sh configs/live/bench_3files_960.yaml 60 TAG [--record runs/x.mp4]`
+
+Columns:
+
+- FPS is `fps_avg` per camera.
+- Latency is from frame decoded to counted, p50 / p95 over the three cameras.
+
+| Pipeline | Engine | FPS per stream | Infer p50 (batch) | Latency p50 / p95 ms | Board W | CPU | GPU | Log |
+|---|---|---|---|---|---|---|---|---|
+| v2 (thread per camera, Ultralytics tracker, batch 1) | 640 INT8 | 7.6 / 6.4 / 6.4 | n/a | e2e p50 132-160 | 4.8 | 41% | 29% | `v2_640` |
+| v3, before the BLAS-thread fix | 640 INT8 b3 | 22.0 / 22.3 / 22.3 | 41.2 ms | 75-99 / 171-187 | 8.9 | 96% | 61% | `v3_640` |
+| **v3** | 640 INT8 b3 | **22.7 / 23.0 / 23.0** | 41.9 ms | 55-74 / 65-86 | 7.7 | 35% | 58% | `v3_640_post` |
+| **v3** | 960 INT8 b3 | **20.8 / 21.1 / 21.1** | 47.0 ms | 60-81 / 68-92 | 10.9 | 31% | 65% | `v3_960_post` |
+| v3 + mosaic recorded (x264, CPU) | 960 INT8 b3 | 18.9 / 19.2 / 19.2 | 50.3 ms | 64-87 / 77-101 | 11.1 | 42% | 64% | `v3_960_post_rec` |
+| v3 before fix, + recording | 640 / 960 | 18.8-19.1 / 18.2-18.4 | – | – | 8.8 / 12.0 | 97% | 62% / 58% | `v3_*_rec` |
+
+The target was at least 15 FPS per stream for 3 streams with the person+head model. That is met, with a margin, at 640 and at 960, with or without recording.
+
+In live use each camera is capped at 15 fps in the decoder (configurable). The headroom goes to ReID and to more cameras.
+
+### Speed ablation, per component
+
+| Change | Before | After | Measured with |
+|---|---|---|---|
+| Tracker: Ultralytics ByteTrack -> vectorised `fastbyte` (identical output) | 51.7 ms p50 (HT21-03, 497 boxes per frame) | 10.7 ms | `scripts/bench/tracker_compare.py`, [results/bench/tracker_compare.txt](results/bench/tracker_compare.txt) |
+| Same, MOT20-05 / MOT20-01 / PETS09 | 43.0 / 10.9 / 2.3 ms | 8.0 / 2.9 / 1.5 ms | same |
+| Detector post-processing: per-image NMS -> GPU letterbox + one batched NMS | 40.1 ms per 3-frame call (640) | 20.3 ms | `scripts/bench/gpu_detector_bench.py` |
+| BLAS/OMP threads 6 -> 1 in the service | CPU 96%, latency p95 171-187 ms | CPU 35%, p95 65-86 ms | rows `v3_640` vs `v3_640_post` above |
+| Overlay drawing (about 20 ms per frame in v2) -> render thread | on the counting path | off the path (counting FPS -1.8 to -2.2 with recording) | rows with / without `--record` |
+| Decoder cap: NVDEC `drop-frame-interval` | `videorate` element failed to negotiate | frames dropped before the copy | RTSP smoke test |
+
+### Live RTSP, 1 h soak with simulated cable pulls
+
+Setup:
+
+- worker7 ran the service (`configs/live/store_3cams.yaml`: 960 px engine, OSNet-x1.0 ReID, 3 cameras).
+- worker1 ran the mediamtx camera simulator. The streams crossed the lab Wi-Fi.
+- `scripts/soak/soak.sh` sampled `/api/state` and `docker stats` every 10 s and tegrastats every 5 s.
+- Outages were injected from a third machine, on the camera host:
+  - `docker pause` for 60 s: the network goes silent and the TCP sessions hang;
+  - `docker restart` of the camera server;
+  - `docker stop` for 120 s, then `start`: the cable-pull simulation.
+
+Command:
+
+`CAM_HOST=<host> sh scripts/soak/soak.sh configs/live/store_3cams.yaml 3700 soak1h`, then `python scripts/soak/soak_summary.py results/raw/soak/soak1h --outages 900:60:pause_60s 1802:0:camera_server_restart 2703:120:stop_120s_cable_pull`
+
+Summary: [results/soak/soak1h_summary.json](results/soak/soak1h_summary.json).
+
+| Measure | entrance | corridor | atrium |
+|---|---|---|---|
+| FPS outside outages, mean (decoder cap) | 15.0 (15) | 11.0 (12.5) | 12.1 (15) |
+| Latency p50 / p95 at the end | 41 / 64 ms | 52 / 73 ms | 60 / 87 ms |
+| Back to healthy after pause 60 s ended | 18 s | 18 s | 18 s |
+| ... after camera server restart | 13 s | 13 s | 13 s |
+| ... after 120 s stop ("cable pull") ended | 14 s | 14 s | 84 s |
+| Reconnects in total (outside the outage windows) | 23 (0) | 23 (0) | 29 (1, at start-up) |
+
+Recovery times are measured at the 10 s sampling interval.
+
+Whole process:
+
+- **Status:** `ok` in 293 of 318 samples. All 25 `degraded` samples fall in the outages or in the first sample.
+- **RSS:** 1034 MB at the start and 1168 MB after 6 min (ReID gallery and allocator warm-up). It stepped to 1334 MB after the first outage, then stayed at **1345-1357 MB for the last 40 min**. Container memory was 1.15-1.17 GiB. No leak trend was visible at this length.
+- **Board:** mean 11.5 W `VDD_IN`, CPU 25%, GPU 55%, RAM max 4.0 GB including the idle research services.
+- **ReID:** 143 gallery entries at the end, 6349 returning events and 85 cross-camera events. The looping clips make most returning events genuine repeats of the same footage. Cross-camera events are false here, because the cameras show different people.
+
+**The first soak attempt found a real bug** (raw log kept in `results/raw/soak/soak_watchdogbug/`). After the 60 s pause, none of the three cameras came back. The stall watchdog measured from the last frame *before* the outage, so it killed every new pipeline within 0.5 s, before RTSP could connect. Fixed in `gst_source.py` (and covered by a unit test), then the full hour was re-run. The table above is the re-run.
+
+**Still open:**
+
+- After the 120 s stop, the atrium camera needed 84 s. Its first attempts were killed by the 5 s stall rule before the first decodable frame arrived. The atrium clip is the largest stream, and NVDEC needs a keyframe.
+- A longer grace period before a new pipeline's first frame (e.g. 15 s) should fix this. It is not implemented or tested yet.
+- Corridor and atrium stay below their caps on Wi-Fi delivery: three 1080p streams relayed through one Wi-Fi camera host. In the file benchmark the same service reaches 21 FPS per stream.
+
+### Method: auto body/head mode (frozen test, run once)
+
+The setup is described in [Live configuration](#live-configuration). The rule and threshold were frozen in [configs/tune/SELECTED.md](configs/tune/SELECTED.md) before the test sequences were touched. They were then applied once:
+
+- to all 7 MOT17 training sequences (170 crossings);
+- to HT21-01..04 (840 crossings).
+
+Command:
+
+`python scripts/tune/auto_mode.py --specs ... --dets ... --body ... --head ... --apply 55.19 --out results/test/auto_mode_960.json` (tuning run: same without `--apply`)
+
+Results: [results/test/auto_mode_960.json](results/test/auto_mode_960.json) and [auto_mode_1280.json](results/test/auto_mode_1280.json).
+
+| Configuration | Tuning score (MOT15 + MOT20) | MOT17 all 7 | HT21 | Modes chosen on HT21-01/02/03/04 |
+|---|---|---|---|---|
+| v2 best single body config (960, body trk r200 stitch) | – | 78.2% | 9.8% | body for all |
+| v2 head config (1280, head trk r200 stitch) | – | 46.5% | 93.1% | head for all |
+| **auto, 960 px, threshold 55.19 (primary)** | 0.8854 | **78.2%** | 38.2% | body / body (54.3) / head (67.0) / body (53.0) |
+| **auto, 1280 px, threshold 54.86 (secondary)** | 0.8852 | **76.5%** | **92.9%** | body / head (65.6) / head (70.9) / head (66.6) |
+
+What this shows:
+
+- **The auto rule fixes the "different configs" problem at 1280 px.** One frozen configuration gives 76.5% on MOT17 and 92.9% on HT21. MOT17 is just below 80%, so "above 80% on both" is still not met.
+- **At 960 px, density is measured lower** (fewer small heads are detected). HT21-02 and HT21-04 fall 1-2 heads/MPx under the threshold, stay in body mode and over-count.
+  - The two resolutions were tied on the tuning score, and 960 was declared primary before the test because it is faster.
+  - The test result favours 1280. That is reported here, not used to re-select.
+- **The rule rests on few dense tuning examples.** Only MOT20-05 is above the threshold on the tuning sets.
+- **Directional counts.** Every row counts in and out separately per line. The scores use the sum of the absolute in and out errors (per-sequence values in the JSONs).
+
+### Re-identification (returning visitors, cross-camera)
+
+| Model (TensorRT FP16, batch 16) | Speed per crop | Market-1501 rank-1 / mAP | Threshold at 0.1% FPR (Market *train* pairs) | Market test TPR / FPR at that threshold | EPFL 6p cross-camera rank-1 / mAP | EPFL re-entry rank-1 | EPFL TPR / FPR at that threshold |
+|---|---|---|---|---|---|---|---|
+| OSNet-x0.25, MSMT17 weights | 0.36 ms | 46.4% / 22.4% | 0.7785 | 17.4% / 0.10% | 80.4% / 72.9% | 84% | 95.2% / 54.5% |
+| **OSNet-x1.0, MSMT17 weights (deployed)** | 1.1 ms | **53.1% / 27.9%** | 0.7838 | 22.3% / 0.09% | **80.4% / 73.2%** | 80% | 97.9% / 58.6% |
+| OSNet-x0.25, Market-trained (in-domain reference only) | – | 84.5% / 68.4% | – | – | – | – | – |
+
+Notes on the table:
+
+- **Market-1501 (cross-domain).** The weights never saw Market-1501. x1.0 was chosen over x0.25 on train-split TPR at 0.1% FPR (21.1% vs 17.1%) before the test split was scored.
+  - Command: `python scripts/reid/eval_market.py --engine models/reid/osnet_x1_0_msmt17_b16_fp16.engine --fpr 0.001`
+  - TensorRT matches PyTorch (cosine 0.99998).
+  - Market-1501 is research-only: numbers only, no images in this repo.
+- **EPFL Laboratory 6p** (4 overlapping cameras, 6 people, research use, Fleuret et al. TPAMI 2008).
+  - Tracklets come from the deployed detector + tracker: 131 tracklets, 56 matched to ground-truth identities.
+  - The matching uses a top-view calibration fitted from the ground truth (hit rate 89.3% within 12 grid units).
+  - Re-entry = the same person returning to the same camera after leaving (25 queries).
+  - Command: `python scripts/reid/eval_epfl.py --reid models/reid/osnet_x1_0_msmt17_b16_fp16.engine --threshold 0.7838`
+- **What this means for a deployment.**
+  - Ranking works: the right person is the first match 80% of the time across cameras.
+  - The absolute threshold does not transfer from Market-1501 to these low-resolution (360x288), similarly dressed EPFL people. At 0.7838, 58.6% of different-person pairs also match.
+  - A label-free self-calibration (negatives = people visible at the same time on one camera) put the threshold at 0.98, which matches almost nothing (TPR 0).
+  - So the match threshold must be calibrated per site, on a few minutes of labelled pairs. Treat `returning` and cross-camera counts as estimates until that is done.
+- **In the live demo**, the three clips loop: the entrance clip every 20 s, so its visitors really do return. Over the 80 s demo run (`results/live/demo_v3_state.json`) the service logged:
+  - 72 returning events;
+  - 8 cross-camera events. These are false, because the clips show different people.
+
+---
+
+# History: v1 and v2 (single-pipeline) documentation
+
+The sections below describe the v1/v2 `edgecount run` pipeline. It is still available for offline
+analysis (zones, dwell, heatmaps). The v1 demo video was replaced by the v3 one.
 
 **Measured on a Jetson Orin Nano 8 GB (L4T R36.3, `nvpmodel` 15W, the highest mode on this image):**
 24.6 FPS for one 1080p stream with TensorRT FP16 (e2e latency p50 33.5 ms, 5.6 W board power), 47.5 FPS
@@ -15,26 +317,7 @@ aggregate over 2 streams with INT8. FP16 keeps the PyTorch accuracy (person AP50
 the INT8 engine is faster but loses 10.7 AP points. Counting accuracy on MOT17 is **72%**, below the
 90% target of a typical client brief; see [Results](#results) and [Limitations](#limitations).
 
-**v2 (occlusion-robust pipeline, frozen tune/test protocol):**
-
-- INT8 with MinMax calibration and the stem in FP16 now loses 0.7 AP points instead of 10.7.
-- A person+head YOLO11n trained on CrowdHuman doubles person AP on crowds (0.260 -> 0.486).
-- Head-mode counting reaches **93.1%** on HT21 crowds.
-- Body mode with the new detector reaches 84.1% on all seven MOT17 sequences, and 90.0% on the three static ones (baseline 72.0%).
-- These are different modes, and the accurate settings run below 15 FPS with overlay. See [v2 results](#occlusion-robust-counting-v2-person-head-detector-identity-fusion-stitching-int8-fixed).
-
-## Who needs it
-
-Store owners, mall operators and integrators who already have IP cameras and want footfall numbers without
-sending video to the cloud:
-
-- **Entrance camera:** people in / out per hour, with the direction taken from a line you draw.
-- **Aisle camera:** heatmap of where people spend time, plus visits and average dwell per zone (shelf, promo stand).
-- **Checkout camera:** queue occupancy and waiting time per zone.
-
-One Jetson Orin Nano handles several 1080p streams (measured below), so a small store needs one box.
-
-## Architecture
+## Architecture (v1/v2 pipeline)
 
 ```mermaid
 flowchart LR
@@ -87,11 +370,11 @@ behaviour are identical. Each stage is its own class, configured under `counting
   - `cooldown_frames`.
   - `count_once`.
 
-## Quick start (Jetson, JetPack 6)
+## Quick start (v1/v2 pipeline, Jetson, JetPack 6)
 
 ```bash
 git clone <this repo> edgecount && cd edgecount
-scripts/download_demo_media.sh                      # two Pexels clips into media_in/ (not committed)
+scripts/download_demo_media.sh                      # three Pexels clips into media_in/ (not committed)
 docker compose build                                # FROM ultralytics/ultralytics:8.3.49-jetson-jetpack6 (L4T R36.3)
 # build the TensorRT engines on the device once (engines are GPU/TensorRT specific)
 docker compose run --rm --entrypoint python3 edgecount scripts/jetson/export_engines.py --only fp16
@@ -107,7 +390,7 @@ docker run --rm -it --runtime nvidia --ipc host -v $PWD:/app -w /app edgecount:j
 
 On a PC with a CUDA GPU (or CPU) the same package works with `pip install -e ".[vision,api]"` and `.pt` weights.
 
-## Configuration
+## Configuration (v1/v2 pipeline)
 
 One YAML file lists the model, tracker, outputs and cameras. Coordinates can be pixels or fractions of the frame
 (`coords: normalized`), so the same config works at any resolution.
@@ -158,7 +441,7 @@ line are not counted. A person who walks in and back out is counted once in each
 (`rtspsrc ! rtph264depay ! h264parse ! nvv4l2decoder ! nvvidconv ! appsink`) and falls back to OpenCV/FFmpeg;
 live sources reconnect with exponential back-off.
 
-## Results
+## Results (v1/v2)
 
 All numbers come from [results/summary.md](results/summary.md) (generated from `results/raw/`). Hardware:
 Jetson Orin Nano 8 GB (`Engineering Reference Developer Kit Super` per device tree), L4T R36.3, `nvpmodel`
@@ -308,6 +591,22 @@ n/r = not reported in this table: per-frame timings and tegrastats logs are in `
 
 ## Dashboard
 
+**v3 live dashboard** ([edgecount/dashboard/live.html](edgecount/dashboard/live.html), served by `edgecount live` on
+`api_port`):
+
+- one tile per camera with a 2 Hz JPEG snapshot of the overlay;
+- per-line in/out counts, FPS, latency and health;
+- the latest events and the ReID counters.
+
+The page has no external assets.
+
+![v3 live dashboard during the soak test](docs/dashboard_live.png)
+
+*Screenshot taken during the 1 h soak: 3 RTSP cameras, minute 14. The corridor and entrance clips loop every
+12 s and 20 s, so "returning person" fires on the same people coming round again.*
+
+The v1/v2 dashboard is below:
+
 ![dashboard](docs/dashboard.png)
 
 `edgecount serve` serves a single HTML page (no external assets) that polls `/api/state`, `/api/hourly` and
@@ -336,6 +635,22 @@ pytest -q                                        # unit tests (no GPU needed)
 
 ## Limitations
 
+v3:
+
+- **Auto mode.** The frozen auto-mode configuration reaches 76.5% on MOT17 and 92.9% on HT21 (1280 px), or 78.2% / 38.2% at the primary 960 px. No single frozen configuration is above 80% on both datasets.
+  - The density threshold rests on one dense tuning sequence (MOT20-05).
+  - The mode is decided once, in the first 10 s. A camera whose crowd level changes during the day keeps the mode it started with. A periodic re-decision is not implemented.
+- **ReID needs per-site calibration.** Rank-1 is 80% across the EPFL cameras, but the threshold taken from Market-1501 accepts 58.6% of different-person pairs there.
+  - Returning-visitor and cross-camera numbers are estimates until the threshold is set on labelled pairs from the site.
+  - Only body-mode cameras are re-identified, since head boxes are too small.
+  - The MSMT17-trained weights are for research use. A commercial deployment needs ReID weights with a commercial licence.
+- **Speed numbers are for file input.** The 3-stream speed numbers read files as fast as possible. On live RTSP over Wi-Fi, the soak measured 15.0 / 11.0 / 12.1 FPS: the 15 fps cap was reached on the entrance camera only.
+- **Slow first frame after a long outage.** A camera whose first frame takes longer than `stall_s` after a reconnect is retried until it arrives. The atrium needed 84 s after the 120 s stop.
+  - No NVENC on the Orin Nano, so recording costs about 2 FPS per stream and 7-11% CPU (x264).
+- **Simulated cameras.** The cameras were simulated by mediamtx re-streaming Pexels clips from a second Jetson over Wi-Fi, not real IP cameras. "Cable pull" was simulated by pausing and stopping the camera container.
+
+v1/v2:
+
 - **Counting accuracy is 72% on MOT17 (FP16), not the >= 90% many briefs ask for.** Misses come from crowded,
   occluded scenes and small distant people at 640 px (1280 px input improves it to 78% at a large FPS cost), plus
   track fragmentation, because a track born past the line is never counted. The evaluation has only 50 crossings, so
@@ -350,12 +665,12 @@ pytest -q                                        # unit tests (no GPU needed)
   counting. A learned ReID model (e.g. OSNet) was not tried, and nor was an OC-SORT-style tracker.
 - v2: the rearm rule hurts on moving cameras, where the image line moves with the camera.
 - v2: the tuned tracker settings from MOT20 did not transfer to every test sequence (see the test table).
-- The person+head model tracks heads and bodies in Python, so it misses the 15 FPS overlay target at 640 (14.7 FPS).
+- v2: the person+head model tracked heads and bodies in Python, so it missed the 15 FPS overlay target at 640 (14.7 FPS). Fixed in v3: vectorised tracker, overlay in a render thread.
 - The `ultralytics:latest-jetson-jetpack6` image does not run on L4T R36.3 (`device kernel image is invalid`),
-  so the image is pinned to 8.3.49 (last R36.3 build). Its OpenCV has no GStreamer, so RTSP uses FFmpeg
-  (CPU decode); the hardware-decode GStreamer path is implemented but was not exercised. No live camera
-  was tested; RTSP reconnect logic is unit-untested.
-- Throughput is CPU-bound beyond two 1080p streams (about 48 FPS aggregate).
+  so the image is pinned to 8.3.49 (last R36.3 build). Its OpenCV has no GStreamer, so the v1/v2 `run`
+  pipeline uses FFmpeg (CPU decode) for RTSP. v3 `live` decodes with NVDEC through a `gst-launch` subprocess
+  instead, and was tested on RTSP streams, including reconnects.
+- v1: throughput was CPU-bound beyond two 1080p streams (about 48 FPS aggregate, COCO model, no overlay).
 - Power is whole-board `VDD_IN` and includes the idle research services running on the device (idle 3.08 W).
 
 ## Licences
@@ -372,5 +687,8 @@ pytest -q                                        # unit tests (no GPU needed)
 - MOT15, MOT20 (tuning) and HT21 / CroHD (testing): CC BY-NC-SA 3.0, research use, https://motchallenge.net;
   not redistributed.
 - TrackEval (HOTA / IDF1): MIT, cloned at a pinned commit by `scripts/eval/run_trackeval.py`.
-- Demo footage: Pexels License (Anvar Tushakov, Engin Akyurt), details in [media/SOURCES.md](media/SOURCES.md).
+- Demo footage: Pexels License (Anvar Tushakov, Engin Akyurt, Casey Whalen), details in [media/SOURCES.md](media/SOURCES.md).
+- OSNet ([edgecount/osnet.py](edgecount/osnet.py)) is re-implemented after torchreid (MIT). The MSMT17-trained weights come from the torchreid model zoo; they are downloaded by the export script and not committed.
+- Market-1501 and EPFL multi-camera pedestrians: research use, not redistributed; only our numbers are included.
+- mediamtx (camera simulator): MIT; the image is pulled, not bundled.
   The raw clips are not committed; `media/demo.*` are EdgeCount's annotated output.

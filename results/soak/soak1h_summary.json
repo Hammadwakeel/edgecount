@@ -1,0 +1,167 @@
+{
+  "samples": 318,
+  "duration_s": 3697,
+  "status_counts": {
+    "degraded": 25,
+    "ok": 293
+  },
+  "container_mem_mb": {
+    "first": 944.5,
+    "max": 1201.2,
+    "last": 1181.7,
+    "mean_first_third": 1040.2,
+    "mean_last_third": 1174.5
+  },
+  "rss_mb": {
+    "first": 1034.1,
+    "max": 1356.9,
+    "last": 1353.2,
+    "mean_first_third": 1212.5,
+    "mean_last_third": 1350.7
+  },
+  "cameras": {
+    "entrance": {
+      "mode": "body",
+      "fps_mean_outside_outages": 15.0,
+      "fps_min_outside_outages": 13.73,
+      "fps_avg_reported_end": 14.12,
+      "frames": 52061,
+      "reconnects": 23,
+      "unhealthy_samples": 18,
+      "latency_ms_p50_end": 41.31,
+      "latency_ms_p95_end": 63.78,
+      "counts_end": {
+        "door": {
+          "in": 704,
+          "out": 0
+        },
+        "sidewalk": {
+          "in": 176,
+          "out": 703
+        }
+      }
+    },
+    "corridor": {
+      "mode": "body",
+      "fps_mean_outside_outages": 11.0,
+      "fps_min_outside_outages": 9.45,
+      "fps_avg_reported_end": 10.06,
+      "frames": 37097,
+      "reconnects": 23,
+      "unhealthy_samples": 18,
+      "latency_ms_p50_end": 51.69,
+      "latency_ms_p95_end": 73.32,
+      "counts_end": {
+        "corridor": {
+          "in": 1243,
+          "out": 1031
+        }
+      }
+    },
+    "atrium": {
+      "mode": "body",
+      "fps_mean_outside_outages": 12.1,
+      "fps_min_outside_outages": 0.0,
+      "fps_avg_reported_end": 11.06,
+      "frames": 40720,
+      "reconnects": 29,
+      "unhealthy_samples": 25,
+      "latency_ms_p50_end": 59.98,
+      "latency_ms_p95_end": 87.2,
+      "counts_end": {
+        "west": {
+          "in": 707,
+          "out": 761
+        },
+        "east": {
+          "in": 48,
+          "out": 299
+        }
+      }
+    }
+  },
+  "outages": [
+    {
+      "label": "pause_60s",
+      "start_s": 900.0,
+      "duration_s": 60.0,
+      "recovered_s": {
+        "entrance": 18.0,
+        "corridor": 18.0,
+        "atrium": 18.0
+      },
+      "unhealthy_from_to": {
+        "entrance": [
+          908,
+          967
+        ],
+        "corridor": [
+          908,
+          967
+        ],
+        "atrium": [
+          908,
+          967
+        ]
+      }
+    },
+    {
+      "label": "camera_server_restart",
+      "start_s": 1802.0,
+      "duration_s": 0.0,
+      "recovered_s": {
+        "entrance": 13.0,
+        "corridor": 13.0,
+        "atrium": 13.0
+      },
+      "unhealthy_from_to": {
+        "entrance": [
+          1803,
+          1803
+        ],
+        "corridor": [
+          1803,
+          1803
+        ],
+        "atrium": [
+          1803,
+          1803
+        ]
+      }
+    },
+    {
+      "label": "stop_120s_cable_pull",
+      "start_s": 2703.0,
+      "duration_s": 120.0,
+      "recovered_s": {
+        "entrance": 14.0,
+        "corridor": 14.0,
+        "atrium": 84.0
+      },
+      "unhealthy_from_to": {
+        "entrance": [
+          2709,
+          2826
+        ],
+        "corridor": [
+          2709,
+          2826
+        ],
+        "atrium": [
+          2709,
+          2896
+        ]
+      }
+    }
+  ],
+  "reid_end": {
+    "gallery_size": 143,
+    "returning_events": 6349,
+    "cross_camera_events": 85,
+    "embed_ms_p50": 42.66,
+    "crops_dropped": 0,
+    "threshold": 0.7838,
+    "ttl_s": 28800,
+    "stores_images": false
+  }
+}

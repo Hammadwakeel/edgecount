@@ -15,5 +15,5 @@ sudo -n docker run --rm --runtime nvidia --ipc=host --memory 5g -e PYTHONPATH=/a
   --entrypoint python3 edgecount:jetson -m edgecount.cli run --config configs/live/bench_3files_v2.yaml \
   --max-frames 1200 --no-video --output runs/bench_3files_v2 > $OUT/v2_640.json 2> $OUT/v2_640.err
 echo "exit $?" >> $OUT/v2_640.err
-sudo -n pkill -f "tegrastats --interval 1000 --logfile $OUT/v2_640" 2>/dev/null
+sudo -n pkill -f "[t]egrastats --interval 1000 --logfile $OUT/v2_640" 2>/dev/null
 echo SUITE_DONE
