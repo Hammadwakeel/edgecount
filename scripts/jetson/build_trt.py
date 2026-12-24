@@ -68,7 +68,10 @@ def main() -> None:
     if not parser.parse(Path(a.onnx).read_bytes()):
         raise SystemExit("ONNX parse failed: " + "; ".join(str(parser.get_error(i)) for i in range(parser.num_errors)))
     shape = tuple(network.get_input(0).shape)
-    assert shape == (1, 3, a.imgsz, a.imgsz), f"expected a static 1x3x{a.imgsz}x{a.imgsz} ONNX, got {shape}"
+    nb = shape[0]
+    assert shape[1:] == (3, a.imgsz, a.imgsz) and nb >= 1, (
+        f"expected a static Bx3x{a.imgsz}x{a.imgsz} ONNX, got {shape}"
+    )
 
     config = builder.create_builder_config()
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, int(a.workspace_gb * (1 << 30)))
@@ -92,11 +95,11 @@ def main() -> None:
                 self.count = 0
 
             def get_batch_size(self):
-                return 1
+                return nb
 
             def get_batch(self, names):
                 try:
-                    x = next(self.it)
+                    x = np.concatenate([next(self.it) for _ in range(nb)])
                 except StopIteration:
                     return None
                 self.buf.copy_(torch.from_numpy(x))
@@ -134,10 +137,10 @@ def main() -> None:
         n_calib = calib.count
 
     meta = {p.key: p.value for p in onnx.load(a.onnx).metadata_props}
-    meta["batch"] = 1
+    meta["batch"] = nb
     # Ultralytics eval()s string-valued 'args'/'imgsz'/'names', so use Python reprs like its ONNX metadata
     meta["args"] = str(
-        {"batch": 1, "half": a.precision == "fp16", "int8": a.precision == "int8", "imgsz": a.imgsz, "dynamic": False}
+        {"batch": nb, "half": a.precision == "fp16", "int8": a.precision == "int8", "imgsz": a.imgsz, "dynamic": False}
     )
     blob = json.dumps(meta).encode()
     out = Path(a.out)

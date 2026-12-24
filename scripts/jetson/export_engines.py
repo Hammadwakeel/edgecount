@@ -27,6 +27,7 @@ def main() -> None:
     ap.add_argument("--calib-list", default="data/coco/calib.txt")
     ap.add_argument("--out", default="models")
     ap.add_argument("--log", default="results/raw/export_log.json")
+    ap.add_argument("--batch", type=int, default=1, help="static batch (cameras per inference)")
     ap.add_argument("--only", nargs="*", default=["onnx", "fp16", "int8"])
     a = ap.parse_args()
 
@@ -41,7 +42,7 @@ def main() -> None:
     onnx_path = out / f"{pt.stem}.onnx"
     if "onnx" in a.only or not onnx_path.exists():
         t0 = time.time()
-        f = Path(YOLO(str(pt)).export(format="onnx", imgsz=a.imgsz, simplify=True, dynamic=False, batch=1))
+        f = Path(YOLO(str(pt)).export(format="onnx", imgsz=a.imgsz, simplify=True, dynamic=False, batch=a.batch))
         if f.resolve() != onnx_path.resolve():
             shutil.move(str(f), onnx_path)
         lp = Path(a.log)

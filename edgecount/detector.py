@@ -89,6 +89,20 @@ class Tracker:
     """Thin wrapper over Ultralytics' BYTETracker / BOTSORT (no ReID model)."""
 
     def __init__(self, cfg: TrackerConfig, frame_rate: float = 30.0):
+        self.fast = cfg.type == "fastbyte"
+        if self.fast:  # vectorised ByteTrack (edgecount.fasttrack), no Ultralytics objects in the loop
+            from .fasttrack import FastByteTracker
+
+            defaults = dict(
+                track_high_thresh=0.25,
+                track_low_thresh=0.1,
+                new_track_thresh=0.25,
+                track_buffer=30,
+                match_thresh=0.8,
+                fuse_score=True,
+            )  # fmt: skip  (= Ultralytics bytetrack.yaml)
+            self._t = FastByteTracker(frame_rate=frame_rate, **{**defaults, **dict(cfg.params)})
+            return
         _robust_kalman_update()
         from ultralytics.utils import IterableSimpleNamespace
         from ultralytics.utils.checks import check_yaml
@@ -115,6 +129,8 @@ class Tracker:
 
     def update(self, det: Detections, frame: np.ndarray) -> np.ndarray:
         """Return (M, 8) rows ``[x1, y1, x2, y2, track_id, score, cls, det_idx]``."""
+        if getattr(self, "fast", False):
+            return self._t.update(det.xyxy, det.conf, det.cls)
         out = self._t.update(det.raw if det.raw is not None else _EmptyBoxes(), frame)
         out = np.asarray(out, dtype=np.float32)
         out = out.reshape(-1, 8) if out.size else np.zeros((0, 8), np.float32)
