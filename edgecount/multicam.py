@@ -271,7 +271,7 @@ class MultiCamService:
     def _render_loop(self) -> None:
         import cv2
 
-        from .render import mosaic, overlay
+        from .render import mosaic, overlay, panel
 
         writer = None
         if self.cfg.record:
@@ -298,6 +298,9 @@ class MultiCamService:
                         self.snapshots[cam.cfg.name] = jpg.tobytes()
                 next_snap = now + 1.0 / max(self.cfg.snapshot_hz, 0.1)
             if writer is not None:
+                if len(tiles) == 3:
+                    ims = float(np.median(list(self.infer_ms))) if self.infer_ms else None
+                    tiles.append(panel(self.cams, self.reid, self.recent, self.cfg.width, self.cfg.height, ims))
                 writer.write(mosaic(tiles, self.cfg.width, self.cfg.height))
         if writer is not None:
             writer.close()
@@ -343,6 +346,7 @@ class MultiCamService:
         self.render_q.put(None)
         for t in threads:
             t.join(timeout=30)
+        self.final_sources = [s.stats() for s in self.srcs]  # health as it was while running
         for s in self.srcs:
             s.close()
         for cam in self.cams:
@@ -361,8 +365,9 @@ class MultiCamService:
             return round(float(np.percentile(list(v), q)), 2) if len(v) else None
 
         cams = []
-        for cam, src in zip(self.cams, self.srcs):
-            s = src.stats()
+        final = getattr(self, "final_sources", None)
+        for k, (cam, src) in enumerate(zip(self.cams, self.srcs)):
+            s = final[k] if final else src.stats()
             healthy = s["connected"] and (s["last_frame_age_s"] or 0) < self.cfg.stall_s
             cams.append(
                 {

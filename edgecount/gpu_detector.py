@@ -99,31 +99,33 @@ class GpuDetector:
             params = self._letterbox(frames)
             t1 = time.perf_counter()
             self.ctx.execute_async_v3(self.stream.cuda_stream)
-            p = self.y[: len(frames)].transpose(1, 2)  # (B, N, 4 + nc)
+            n = len(frames)
+            p = self.y[:n].transpose(1, 2)  # (B, N, 4 + nc)
+            nc = p.shape[2] - 4
             scores, cls = p[..., 4:].max(dim=2)
-            out = []
-            for i, (g, px, py) in enumerate(params):
-                keep = scores[i] >= self.conf
-                if self.classes is not None:
-                    keep &= torch.isin(cls[i], self.classes)
-                b, s, c = p[i, keep, :4], scores[i, keep], cls[i, keep]
-                xyxy = torch.cat([b[:, :2] - b[:, 2:] / 2, b[:, :2] + b[:, 2:] / 2], dim=1)
-                k = torchvision.ops.batched_nms(xyxy, s, c, self.iou)[: self.max_det]
-                xyxy = xyxy[k]
-                xyxy[:, [0, 2]] -= px
-                xyxy[:, [1, 3]] -= py
-                xyxy /= g
-                out.append((xyxy, s[k], c[k]))
-            res = [(a.float().cpu().numpy(), b.float().cpu().numpy(), c.float().cpu().numpy()) for a, b, c in out]
+            keep = scores >= self.conf
+            if self.classes is not None:
+                keep &= torch.isin(cls, self.classes)
+            bi, ai = keep.nonzero(as_tuple=True)  # all frames at once: one host sync instead of one per frame
+            b, s, c = p[bi, ai, :4], scores[bi, ai], cls[bi, ai]
+            xyxy = torch.cat([b[:, :2] - b[:, 2:] / 2, b[:, :2] + b[:, 2:] / 2], dim=1)
+            k = torchvision.ops.batched_nms(xyxy, s, bi * nc + c, self.iou)  # frames never suppress each other
+            lb = torch.tensor(params, device=xyxy.device, dtype=xyxy.dtype)  # (B, 3): gain, padx, pady
+            fi = bi[k]
+            xyxy = (xyxy[k] - lb[fi][:, [1, 2, 1, 2]]) / lb[fi][:, :1]
+            rows = torch.cat([xyxy, s[k, None], c[k, None].to(xyxy.dtype), fi[:, None].to(xyxy.dtype)], 1)
+            rows = rows.float().cpu().numpy()  # one transfer, rows sorted by score
         self.stream.synchronize()
         t2 = time.perf_counter()
-        self.last_ms = {"preprocess": (t1 - t0) * 1e3, "infer_post": (t2 - t1) * 1e3, "batch": len(frames)}
+        self.last_ms = {"preprocess": (t1 - t0) * 1e3, "infer_post": (t2 - t1) * 1e3, "batch": n}
         dets = []
-        for (xyxy, s, c), fr in zip(res, frames):
+        for i, fr in enumerate(frames):
+            r = rows[rows[:, 6] == i][: self.max_det]
             h, w = fr.shape[:2]
+            xyxy = r[:, :4].copy()
             xyxy[:, [0, 2]] = xyxy[:, [0, 2]].clip(0, w)
             xyxy[:, [1, 3]] = xyxy[:, [1, 3]].clip(0, h)
-            dets.append(Detections(xyxy, s, c, None, dict(self.last_ms)))
+            dets.append(Detections(xyxy, r[:, 4].copy(), r[:, 5].copy(), None, dict(self.last_ms)))
         return dets
 
     def warmup(self, frame, n: int = 5) -> None:

@@ -67,3 +67,36 @@ def mosaic(tiles: list[np.ndarray], width: int, height: int) -> np.ndarray:
         y0 = r * th + ((height - th) // 2 if n == 2 else 0)
         out[y0 : y0 + th, c * tw : c * tw + tw] = cv2.resize(t, (tw, th), interpolation=cv2.INTER_AREA)
     return out
+
+
+def panel(cams, reid, recent, width: int, height: int, infer_ms: float | None = None) -> np.ndarray:
+    """Summary tile for the empty mosaic slot: totals per camera, re-identification, latest events."""
+    img = np.full((height, width, 3), 24, np.uint8)
+    s = height / 720.0
+    y = int(50 * s)
+
+    def put(text, colour=WHITE, scale=0.9, dy=44):
+        nonlocal y
+        cv2.putText(img, text, (int(30 * s), y), cv2.FONT_HERSHEY_SIMPLEX, scale * s, colour, max(1, int(2 * s)),
+                    cv2.LINE_AA)  # fmt: skip
+        y += int(dy * s)
+
+    put("EdgeCount v3 - Jetson Orin Nano", YELLOW, 1.1, 56)
+    tot_in = tot_out = 0
+    for cam in cams:
+        c_in = sum(lc.count_in for lc in cam.engine.counters)
+        c_out = sum(lc.count_out for lc in cam.engine.counters)
+        tot_in, tot_out = tot_in + c_in, tot_out + c_out
+        put(f"{cam.cfg.name:<10} [{cam.mode or 'auto?'}]  in {c_in:>3}  out {c_out:>3}  {cam.fps():4.1f} FPS")
+    put(f"total        in {tot_in:>3}  out {tot_out:>3}", GREEN, 1.0, 56)
+    if infer_ms is not None:
+        put(f"batched TensorRT inference p50 {infer_ms:.0f} ms", (200, 200, 200), 0.75)
+    if reid is not None:
+        st = reid.stats()
+        n_v, n_r, n_x = st["gallery_size"], st["returning_events"], st["cross_camera_events"]
+        put(f"visitors {n_v}  returning {n_r}  cross-camera {n_x}", MAGENTA, 0.8)
+        put("privacy: embeddings only, no images stored", (200, 200, 200), 0.65)
+        for e in [e for e in list(recent) if e.get("type") == "returning"][-4:][::-1]:
+            put(f"returning #{e['visitor']} on {e['camera']} (seen {e['last_camera']}, {e['gap_s']:.0f}s ago)",
+                MAGENTA, 0.65, 34)  # fmt: skip
+    return img

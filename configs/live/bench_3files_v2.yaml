@@ -1,0 +1,33 @@
+# Baseline for the v3 speed table: the same three file cameras through the v2 pipeline (OpenCV/FFmpeg decode,
+# Ultralytics engine wrapper per stream, Ultralytics ByteTrack, CPU drawing), person+head INT8 640, batch 1.
+model:
+  weights: models/hp_640/head_person_n_int8mm.engine
+  imgsz: 640
+  conf: 0.05
+  classes: [0, 1]
+tracker:
+  type: bytetrack
+  params: {track_buffer: 90, match_thresh: 0.9, track_low_thresh: 0.05, new_track_thresh: 0.3}
+counting:
+  mode: body
+  use_appearance: false
+output:
+  dir: runs/bench_3files_v2
+  save_video: false
+  draw_heatmap: false
+sources:
+  - name: corridor
+    uri: media_in/pexels_4750076_mall_corridor.mp4
+    loop: true
+    coords: normalized
+    lines: [{name: corridor, p1: [0.10, 0.56], p2: [0.90, 0.56]}]
+  - name: atrium
+    uri: media_in/pexels_20597684_mall_atrium.mp4
+    loop: true
+    coords: normalized
+    lines: [{name: left, p1: [0.16, 0.77], p2: [0.40, 0.77]}, {name: right, p1: [0.66, 0.80], p2: [0.88, 0.80]}]
+  - name: atrium_b
+    uri: media_in/pexels_20597684_mall_atrium.mp4
+    loop: true
+    coords: normalized
+    lines: [{name: left, p1: [0.16, 0.77], p2: [0.40, 0.77]}, {name: right, p1: [0.66, 0.80], p2: [0.88, 0.80]}]

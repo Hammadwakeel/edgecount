@@ -65,6 +65,7 @@ def main():
     ap.add_argument("--root", default="data/Market-1501-v15.09.15")
     ap.add_argument("--engine", default="models/reid/osnet_x0_25_msmt17_b16_fp16.engine")
     ap.add_argument("--fpr", type=float, default=0.01)
+    ap.add_argument("--model", default="OSNet-x0.25 trained on MSMT17 (torchreid model zoo), TensorRT FP16")
     ap.add_argument("--out", default="results/reid/market1501.json")
     a = ap.parse_args()
     root = Path(a.root)
@@ -102,7 +103,7 @@ def main():
     other = (qp[:, None] != gp[None, :]) & diffcam
     test["verify_tpr_at_threshold"] = round(float((sims[same] >= thr).mean()), 4)
     test["verify_fpr_at_threshold"] = round(float((sims[other] >= thr).mean()), 5)
-    res = {"engine": a.engine, "model": "OSNet-x0.25 trained on MSMT17 (torchreid model zoo), TensorRT FP16",
+    res = {"engine": a.engine, "model": a.model,
            "tuning_train_split": tune, "test": test, "embed_images_per_s": round(rate, 1),
            "gallery_images": int(len(gf)), "query_images": int(len(qf))}  # fmt: skip
     print(json.dumps(res))

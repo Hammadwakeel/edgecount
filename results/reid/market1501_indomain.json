@@ -1,0 +1,23 @@
+{
+  "engine": "models/reid/osnet_x0_25_market1501_b16_fp16.engine",
+  "model": "OSNet-x0.25 trained on Market-1501 train (torchreid model zoo), TensorRT FP16",
+  "tuning_train_split": {
+    "threshold": 0.5368,
+    "target_fpr": 0.01,
+    "train_tpr": 0.9303,
+    "train_neg_pairs": 325091,
+    "train_pos_pairs": 228050
+  },
+  "test": {
+    "rank1": 0.845,
+    "rank5": 0.9005,
+    "mAP": 0.6844,
+    "queries": 3368,
+    "verify_tpr_at_threshold": 0.862,
+    "verify_fpr_at_threshold": 0.02625
+  },
+  "embed_images_per_s": 840.6,
+  "gallery_images": 15913,
+  "query_images": 3368,
+  "note": "in-domain reference: the model was trained on the train identities, so the train-split threshold is biased and not used"
+}
