@@ -31,7 +31,7 @@ def overlay(frame: np.ndarray, res, cam, mode: str, reid=None) -> np.ndarray:
         c = _colour(tid)
         cv2.rectangle(img, (x1, y1), (x2, y2), c, th)
         tag = reid.label(cam.cfg.name, tid) if reid is not None else None
-        if tag:
+        if tag and tag.startswith("returning"):  # only returning visitors are highlighted (less clutter)
             cv2.rectangle(img, (x1 - 2, y1 - 2), (x2 + 2, y2 + 2), MAGENTA, th + 1)
             _label(img, tag, (x1, y1 - 2), 0.5 * s, WHITE, MAGENTA)
     for lc in cam.engine.counters:

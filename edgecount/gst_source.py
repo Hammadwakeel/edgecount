@@ -43,6 +43,7 @@ def pipeline_for(
     latency_ms: int = 200,
     codec: str = "h264",
     drop_interval: int = 1,
+    realtime: bool = False,
 ) -> str:
     """gst-launch description that writes BGRx ``width``x``height`` frames to stdout.
 
@@ -56,7 +57,8 @@ def pipeline_for(
     else:
         src = f'filesrc location="{uri}" ! qtdemux name=d d.video_0 ! queue'
     caps = f"video/x-raw,format=BGRx,width={width},height={height}"
-    return f"{src} ! {_decode_chain(hw, codec, drop_interval)} ! {caps} ! fdsink fd=1 sync=false"
+    sync = "true" if realtime else "false"  # files: realtime=True paces frames to their timestamps, like a camera
+    return f"{src} ! {_decode_chain(hw, codec, drop_interval)} ! {caps} ! fdsink fd=1 sync={sync}"
 
 
 class GstSource:
@@ -80,14 +82,16 @@ class GstSource:
         loop: bool = False,
         codec: str = "h264",
         drop_interval: int = 1,
+        realtime: bool = False,
     ):
         if shutil.which("gst-launch-1.0") is None:
             raise RuntimeError("gst-launch-1.0 not found")
         self.uri, self.w, self.h, self.hw, self.codec = uri, width, height, hw, codec
         self.drop_interval = max(1, int(drop_interval))
+        self.realtime = realtime
         self.live = uri.startswith(("rtsp://", "rtsps://")) if live is None else live
         self.stall_s, self.reconnect_s = stall_s, reconnect_s
-        self.loop = loop and not self.live  # files: restart at end of file
+        self.loop = loop and not uri.startswith(("rtsp://", "rtsps://"))  # files: restart at end of file
         self.loops = 0
         self.size = width * height * 4
         # live: a short ring (oldest dropped) absorbs bursty network delivery without adding much latency
@@ -110,7 +114,13 @@ class GstSource:
             "gst-launch-1.0",
             "-q",
             *pipeline_for(
-                self.uri, self.w, self.h, self.hw, codec=self.codec, drop_interval=self.drop_interval
+                self.uri,
+                self.w,
+                self.h,
+                self.hw,
+                codec=self.codec,
+                drop_interval=self.drop_interval,
+                realtime=self.realtime,
             ).split(),
         ]
         # split() is safe here: locations are quoted only when they contain no spaces (see pipeline_for)

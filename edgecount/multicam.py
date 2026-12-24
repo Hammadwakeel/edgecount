@@ -40,6 +40,7 @@ class CameraConfig:
     native_size: tuple[int, int] | None = None  # (w, h) of the camera image, for the auto-mode density
     codec: str = "h264"  # "h264" | "h265" (camera stream)
     loop: bool = False  # file sources: start again at the end (demos, benchmarks)
+    realtime: bool = False  # file sources: play at the clip's frame rate and drop frames like a live camera
     coords: str = "pixels"  # "pixels" (decode resolution) | "normalized" (fractions of width / height)
     profile_overrides: dict = field(default_factory=dict)
 
@@ -116,6 +117,7 @@ def load_multicam(path: str | Path) -> MultiCamConfig:
                 native_size=tuple(c["native_size"]) if c.get("native_size") else None,
                 coords=str(c.get("coords", "pixels")),
                 loop=bool(c.get("loop", False)),
+                realtime=bool(c.get("realtime", False)),
                 codec=str(c.get("codec", "h264")),
                 profile_overrides=dict(c.get("profile_overrides") or {}),
             )
@@ -244,14 +246,14 @@ class MultiCamService:
         self.cams = [
             Camera(c, cfg.width, cfg.height, cfg.auto_threshold, rate_limited=not file_mode) for c in cfg.cameras
         ]
-        live = None if not file_mode else False
         self.srcs = [
             GstSource(
                 c.uri,
                 cfg.width,
                 cfg.height,
                 cfg.hw_decode,
-                live=live,
+                live=False if file_mode else (True if c.realtime else None),
+                realtime=c.realtime and not file_mode,
                 stall_s=cfg.stall_s,
                 loop=c.loop,
                 codec=c.codec,
@@ -328,6 +330,7 @@ class MultiCamService:
 
             writer = GstWriter(self.cfg.record, self.cfg.width, self.cfg.height, self.cfg.record_fps, channels=3)
         next_snap = 0.0
+        t_rec, written = 0.0, 0
         while True:
             item = self.render_q.get()
             if item is None:
@@ -350,7 +353,12 @@ class MultiCamService:
                 if len(tiles) == 3:
                     ims = float(np.median(list(self.infer_ms))) if self.infer_ms else None
                     tiles.append(panel(self.cams, self.reid, self.recent, self.cfg.width, self.cfg.height, ims))
-                writer.write(mosaic(tiles, self.cfg.width, self.cfg.height))
+                img = mosaic(tiles, self.cfg.width, self.cfg.height)
+                t_rec = t_rec or time.monotonic()
+                due = int((time.monotonic() - t_rec) * self.cfg.record_fps) + 1
+                for _ in range(max(1, min(due - written, 5))):  # recording plays back in real time
+                    writer.write(img)
+                    written += 1
         if writer is not None:
             writer.close()
 
@@ -363,8 +371,8 @@ class MultiCamService:
         for t in threads:
             t.start()
         last_state = 0.0
-        render_every = max(1, int(round(25.0 / self.cfg.record_fps))) if self.cfg.record else 5
-        n = 0
+        render_dt = 1.0 / (self.cfg.record_fps if self.cfg.record else max(self.cfg.snapshot_hz, 0.5))
+        next_render = 0.0
         while not self.stop.is_set():
             try:
                 item = self.q.get(timeout=0.5)
@@ -388,8 +396,8 @@ class MultiCamService:
                 for e in evs:
                     self.events_fh.write(json.dumps(e) + "\n")
                     self.recent.append(e)
-            n += 1
-            if n % render_every == 0:
+            if time.monotonic() >= next_render:  # overlays at a wall-clock rate, independent of camera count
+                next_render = time.monotonic() + render_dt
                 try:
                     self.render_q.put_nowait(1)
                 except queue.Full:

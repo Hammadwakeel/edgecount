@@ -1,0 +1,98 @@
+{
+  "uptime_s": 60.3,
+  "status": "ok",
+  "cameras": [
+    {
+      "name": "corridor",
+      "mode": "body",
+      "configured_mode": "body",
+      "density_heads_per_mpx": null,
+      "fps": 21.21,
+      "frames": 1144,
+      "fps_avg": 21.11,
+      "latency_ms_p50": 65.38,
+      "latency_ms_p95": 152.92,
+      "counts": {
+        "corridor": {
+          "in": 30,
+          "out": 15
+        }
+      },
+      "people_now": 22,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 1149,
+        "reconnects": 0,
+        "last_frame_age_s": 0.05,
+        "last_error": "NvMMLiteBlockCreate : Block : BlockType = 261"
+      }
+    },
+    {
+      "name": "atrium",
+      "mode": "body",
+      "configured_mode": "auto",
+      "density_heads_per_mpx": 11.09,
+      "fps": 21.26,
+      "frames": 1144,
+      "fps_avg": 21.41,
+      "latency_ms_p50": 75.5,
+      "latency_ms_p95": 166.62,
+      "counts": {
+        "left": {
+          "in": 7,
+          "out": 13
+        },
+        "right": {
+          "in": 0,
+          "out": 5
+        }
+      },
+      "people_now": 80,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 1149,
+        "reconnects": 0,
+        "last_frame_age_s": 0.05,
+        "last_error": ""
+      }
+    },
+    {
+      "name": "atrium_b",
+      "mode": "head",
+      "configured_mode": "head",
+      "density_heads_per_mpx": null,
+      "fps": 21.28,
+      "frames": 1144,
+      "fps_avg": 21.4,
+      "latency_ms_p50": 80.68,
+      "latency_ms_p95": 176.67,
+      "counts": {
+        "left": {
+          "in": 4,
+          "out": 10
+        },
+        "right": {
+          "in": 1,
+          "out": 2
+        }
+      },
+      "people_now": 13,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 1149,
+        "reconnects": 0,
+        "last_frame_age_s": 0.05,
+        "last_error": ""
+      }
+    }
+  ],
+  "infer_ms_p50": 44.15,
+  "infer_ms_p95": 55.82,
+  "batch_mean": 3.0,
+  "engine": "head_person_n_int8mm.engine",
+  "rss_mb": 1055.9,
+  "reid": null
+}

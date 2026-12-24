@@ -1,0 +1,5 @@
+2026-12-24 18:10:43,205 INFO matplotlib.font_manager: generated new fontManager
+2026-12-24 18:10:47,729 INFO edgecount.pipeline: source corridor: media_in/pexels_4750076_mall_corridor.mp4 1920x1080 @ 25.00 fps via ffmpeg, engine tensorrt head_person_n_int8mm.engine @640
+2026-12-24 18:10:47,742 INFO edgecount.pipeline: source atrium_b: media_in/pexels_20597684_mall_atrium.mp4 1920x1080 @ 29.97 fps via ffmpeg, engine tensorrt head_person_n_int8mm.engine @640
+2026-12-24 18:10:47,746 INFO edgecount.pipeline: source atrium: media_in/pexels_20597684_mall_atrium.mp4 1920x1080 @ 29.97 fps via ffmpeg, engine tensorrt head_person_n_int8mm.engine @640
+exit 0

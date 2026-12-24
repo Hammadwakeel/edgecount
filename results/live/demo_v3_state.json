@@ -1,0 +1,107 @@
+{
+  "uptime_s": 80.4,
+  "status": "ok",
+  "cameras": [
+    {
+      "name": "entrance",
+      "mode": "body",
+      "configured_mode": "body",
+      "density_heads_per_mpx": null,
+      "fps": 14.96,
+      "frames": 1076,
+      "fps_avg": 14.57,
+      "latency_ms_p50": 37.6,
+      "latency_ms_p95": 58.81,
+      "counts": {
+        "door": {
+          "in": 14,
+          "out": 0
+        },
+        "sidewalk": {
+          "in": 3,
+          "out": 14
+        }
+      },
+      "people_now": 1,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 1159,
+        "reconnects": 0,
+        "last_frame_age_s": 0.05,
+        "last_error": "exit 0: NvMMLiteBlockCreate : Block : BlockType = 261"
+      }
+    },
+    {
+      "name": "corridor",
+      "mode": "body",
+      "configured_mode": "auto",
+      "density_heads_per_mpx": 9.16,
+      "fps": 12.42,
+      "frames": 884,
+      "fps_avg": 12.11,
+      "latency_ms_p50": 41.38,
+      "latency_ms_p95": 61.93,
+      "counts": {
+        "corridor": {
+          "in": 29,
+          "out": 25
+        }
+      },
+      "people_now": 21,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 951,
+        "reconnects": 0,
+        "last_frame_age_s": 0.06,
+        "last_error": "exit 0: NvMMLiteBlockCreate : Block : BlockType = 261"
+      }
+    },
+    {
+      "name": "atrium",
+      "mode": "body",
+      "configured_mode": "auto",
+      "density_heads_per_mpx": 10.13,
+      "fps": 14.84,
+      "frames": 1090,
+      "fps_avg": 14.93,
+      "latency_ms_p50": 51.49,
+      "latency_ms_p95": 75.75,
+      "counts": {
+        "west": {
+          "in": 21,
+          "out": 14
+        },
+        "east": {
+          "in": 3,
+          "out": 8
+        }
+      },
+      "people_now": 72,
+      "healthy": true,
+      "source": {
+        "connected": true,
+        "frames": 1173,
+        "reconnects": 0,
+        "last_frame_age_s": 0.04,
+        "last_error": "exit 0: NvMMLiteBlockCreate : Block : BlockType = 261"
+      }
+    }
+  ],
+  "infer_ms_p50": 32.5,
+  "infer_ms_p95": 50.44,
+  "batch_mean": 1.58,
+  "engine": "head_person_n_int8mm.engine",
+  "rss_mb": 1134.6,
+  "reid": {
+    "gallery_size": 76,
+    "returning_events": 72,
+    "cross_camera_events": 8,
+    "embed_ms_p50": 42.44,
+    "crops_dropped": 0,
+    "threshold": 0.7838,
+    "ttl_s": 28800.0,
+    "stores_images": false
+  }
+}

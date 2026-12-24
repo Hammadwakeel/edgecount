@@ -1,0 +1,70 @@
+Creating new Ultralytics Settings v0.0.6 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.
+Loading models/hp_640/head_person_n_int8mm.engine for TensorRT inference...
+Loading models/hp_640/head_person_n_int8mm.engine for TensorRT inference...
+Loading models/hp_640/head_person_n_int8mm.engine for TensorRT inference...
+[12/24/2026-18:10:48] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/24/2026-18:10:48] [TRT] [I] The logger passed into createInferRuntime differs from one already provided for an existing builder, runtime, or refitter. Uses of the global logger, returned by nvinfer1::getLogger(), will return the existing value.
+[12/24/2026-18:10:48] [TRT] [I] Loaded engine size: 6 MiB
+[12/24/2026-18:10:48] [TRT] [I] Loaded engine size: 6 MiB
+[12/24/2026-18:10:48] [TRT] [I] Loaded engine size: 6 MiB
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +8, now: CPU 0, GPU 8 (MiB)
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +1, GPU +8, now: CPU 1, GPU 8 (MiB)
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +1, GPU +8, now: CPU 1, GPU 16 (MiB)
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +9, now: CPU 1, GPU 25 (MiB)
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +1, GPU +25, now: CPU 1, GPU 25 (MiB)
+[12/24/2026-18:10:48] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +1, GPU +8, now: CPU 2, GPU 33 (MiB)
+{
+  "aggregate_fps": 19.155,
+  "errors": {},
+  "sources": [
+    {
+      "source": "corridor",
+      "frames": 1200,
+      "fps": 7.558,
+      "e2e_ms_p50": 132.158,
+      "e2e_ms_p95": 162.663,
+      "lines": {
+        "corridor": {
+          "in": 131,
+          "out": 114
+        }
+      }
+    },
+    {
+      "source": "atrium",
+      "frames": 1200,
+      "fps": 6.385,
+      "e2e_ms_p50": 156.965,
+      "e2e_ms_p95": 198.906,
+      "lines": {
+        "left": {
+          "in": 154,
+          "out": 161
+        },
+        "right": {
+          "in": 4,
+          "out": 4
+        }
+      }
+    },
+    {
+      "source": "atrium_b",
+      "frames": 1200,
+      "fps": 6.393,
+      "e2e_ms_p50": 156.632,
+      "e2e_ms_p95": 199.968,
+      "lines": {
+        "left": {
+          "in": 154,
+          "out": 161
+        },
+        "right": {
+          "in": 4,
+          "out": 4
+        }
+      }
+    }
+  ]
+}
