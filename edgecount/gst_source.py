@@ -48,12 +48,15 @@ class GstSource:
         stall_s: float = 5.0,
         reconnect_s: float = 1.0,
         queue: int = 4,
+        loop: bool = False,
     ):
         if shutil.which("gst-launch-1.0") is None:
             raise RuntimeError("gst-launch-1.0 not found")
         self.uri, self.w, self.h, self.hw = uri, width, height, hw
         self.live = uri.startswith(("rtsp://", "rtsps://")) if live is None else live
         self.stall_s, self.reconnect_s = stall_s, reconnect_s
+        self.loop = loop and not self.live  # files: restart at end of file
+        self.loops = 0
         self.size = width * height * 4
         self.frames: deque = deque(maxlen=1 if self.live else queue)
         self.cv = threading.Condition()
@@ -98,7 +101,10 @@ class GstSource:
         first = True
         while not self.stop_ev.is_set():
             if not first:
-                self.reconnects += 1
+                if self.loop:
+                    self.loops += 1
+                else:
+                    self.reconnects += 1
             first = False
             self._spawn_t = time.monotonic()
             try:
@@ -133,8 +139,10 @@ class GstSource:
                     self.last_error = err.splitlines()[-1][:300]
                 if got_any:
                     backoff = self.reconnect_s
-            if not self.live or self.stop_ev.is_set():
+            if self.stop_ev.is_set() or not (self.live or self.loop):
                 break
+            if self.loop:
+                continue
             self.stop_ev.wait(backoff)
             backoff = min(backoff * 2, 30.0)
         with self.cv:

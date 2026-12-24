@@ -1,0 +1,7 @@
+# scripts/bench/tracker_compare.py on worker8 (Orin Nano 8GB, nvpmodel 15W), edgecount:jetson container, persons (cls 0) then heads (--cls 1)
+MOT20-01: dets/frame 143 ultralytics p50 10.87 ms p95 12.32 | fast p50 2.93 ms p95 3.39 | same track count 100.0% max box diff 0.000 px | ids 148 vs 148
+MOT20-05: dets/frame 500 ultralytics p50 43.03 ms p95 47.94 | fast p50 7.99 ms p95 9.22 | same track count 100.0% max box diff 0.000 px | ids 2819 vs 2819
+PETS09-S2L1: dets/frame 17 ultralytics p50 2.26 ms p95 2.83 | fast p50 1.50 ms p95 1.97 | same track count 100.0% max box diff 0.000 px | ids 31 vs 31
+HT21-03: dets/frame 497 ultralytics p50 51.67 ms p95 56.88 | fast p50 10.74 ms p95 12.15 | same track count 100.0% max box diff 0.000 px | ids 1163 vs 1163
+MOT20-05: dets/frame 500 ultralytics p50 36.20 ms p95 40.95 | fast p50 7.30 ms p95 8.22 | same track count 100.0% max box diff 0.000 px | ids 5903 vs 5903
+HT21-03: dets/frame 497 ultralytics p50 45.98 ms p95 53.85 | fast p50 10.59 ms p95 12.61 | same track count 100.0% max box diff 0.000 px | ids 2548 vs 2548

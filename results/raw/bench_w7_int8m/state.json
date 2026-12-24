@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-19T14:27:21.692+00:00",
+ "sources": {
+  "s0": {
+   "engine": "tensorrt yolo11n_int8m.engine @640",
+   "frames": 1500,
+   "fps": 29.36,
+   "e2e_ms_p50": 34.41,
+   "e2e_ms_p95": 35.95,
+   "people": 0,
+   "lines": {
+    "line": {
+     "in": 10,
+     "out": 15
+    }
+   },
+   "zones": {}
+  }
+ },
+ "updated": "2026-12-19T14:28:25.011+00:00"
+}

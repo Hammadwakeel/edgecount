@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeCount live</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #111418; color: #e6e6e6; }
+  header { padding: 10px 16px; display: flex; gap: 16px; align-items: baseline; border-bottom: 1px solid #2a2f36; }
+  header h1 { font-size: 18px; margin: 0; }
+  .ok { color: #5fd35f; } .bad { color: #ff6060; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; padding: 12px; }
+  .cam { background: #1a1e24; border: 1px solid #2a2f36; border-radius: 6px; overflow: hidden; }
+  .cam img { width: 100%; display: block; background: #000; aspect-ratio: 16/9; }
+  .cam .info { padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+  .cam h2 { font-size: 15px; margin: 0; grid-column: 1 / -1; }
+  .big { font-size: 20px; font-weight: 600; }
+  table { width: calc(100% - 24px); margin: 0 12px 12px; border-collapse: collapse; }
+  td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid #2a2f36; }
+  .muted { color: #8a929c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>EdgeCount live</h1>
+  <span id="status" class="muted">connecting...</span>
+  <span id="sys" class="muted"></span>
+</header>
+<main id="cams"></main>
+<table>
+  <thead><tr><th>time</th><th>camera</th><th>event</th><th>detail</th></tr></thead>
+  <tbody id="events"></tbody>
+</table>
+<script>
+const camsEl = document.getElementById("cams");
+const known = {};
+function card(c) {
+  const d = document.createElement("div");
+  d.className = "cam";
+  d.innerHTML = `<img alt="${c.name}"><div class="info"><h2></h2><div class="counts big"></div>
+    <div class="meta muted"></div></div>`;
+  camsEl.appendChild(d);
+  return d;
+}
+async function tick() {
+  try {
+    const st = await (await fetch("/api/state")).json();
+    const s = document.getElementById("status");
+    s.textContent = st.status.toUpperCase();
+    s.className = st.status === "ok" ? "ok" : "bad";
+    document.getElementById("sys").textContent =
+      `uptime ${Math.round(st.uptime_s)} s | inference p50 ${st.infer_ms_p50} ms (batch ${st.batch_mean}) | RSS ${st.rss_mb} MB`;
+    for (const c of st.cameras) {
+      const d = known[c.name] || (known[c.name] = card(c));
+      d.querySelector("h2").innerHTML = `${c.name} <span class="${c.healthy ? "ok" : "bad"}">&#9679;</span>
+        <span class="muted">${c.mode}${c.density_heads_per_mpx != null ? ` (density ${c.density_heads_per_mpx})` : ""}</span>`;
+      d.querySelector(".counts").textContent =
+        Object.entries(c.counts).map(([k, v]) => `${k}: in ${v.in} / out ${v.out}`).join("  ") || "no line";
+      d.querySelector(".meta").innerHTML = `${c.fps} FPS | p95 ${c.latency_ms_p95} ms<br>people ${c.people_now} |
+        reconnects ${c.source.reconnects}`;
+      d.querySelector("img").src = `/api/snapshot/${encodeURIComponent(c.name)}?t=${Date.now()}`;
+    }
+    const ev = await (await fetch("/api/events?limit=15")).json();
+    document.getElementById("events").innerHTML = ev.map(e => {
+      const t = new Date(e.t * 1000).toLocaleTimeString();
+      const what = e.type === "returning" ? "returning person" : `${e.direction} @ ${e.line}`;
+      const det = e.type === "returning" ? `visitor #${e.visitor} (last seen ${e.last_camera}, ${e.gap_s} s ago, sim ${e.similarity})`
+                                         : `track ${e.track_id}`;
+      return `<tr><td>${t}</td><td>${e.camera}</td><td>${what}</td><td class="muted">${det}</td></tr>`;
+    }).join("");
+  } catch (err) {
+    document.getElementById("status").textContent = "API unreachable";
+    document.getElementById("status").className = "bad";
+  }
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

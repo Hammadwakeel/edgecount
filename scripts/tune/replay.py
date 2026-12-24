@@ -17,11 +17,10 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from edgecount.config import LineConfig, TrackerConfig  # noqa: E402
+from edgecount.config import LineConfig  # noqa: E402
 from edgecount.counter import LineCounter  # noqa: E402
-from edgecount.engine import CountingEngine, EngineConfig  # noqa: E402
-from edgecount.fusion import RelinkConfig  # noqa: E402
-from edgecount.stitcher import StitchConfig  # noqa: E402
+from edgecount.engine import CountingEngine  # noqa: E402
+from edgecount.profiles import engine_cfg, line_cfg  # noqa: E402
 
 
 def load_gt(path: Path, anchor: str, fmt: str = "mot17"):
@@ -42,28 +41,6 @@ def line_of(s, size):
     return LineConfig("line", (s["p1"][0] * W, s["p1"][1] * H), (s["p2"][0] * W, s["p2"][1] * H), 0.0)
 
 
-def engine_cfg(d: dict, k: float = 1.0) -> EngineConfig:
-    """``k`` = fps / 30: frame-count parameters are given for 30 fps and scaled per sequence."""
-    st = dict(d["stitch"]) if d.get("stitch") else None
-    rl = dict(d["relink"]) if d.get("relink") else None
-    if rl and "max_gap_frames" in rl:
-        rl["max_gap_frames"] = max(1, round(rl["max_gap_frames"] * k))
-    if st:
-        for key in ("delay_frames", "max_gap_frames", "velocity_window", "min_dead_frames"):
-            if key in st:
-                st[key] = max(1, round(st[key] * k))
-    return EngineConfig(
-        mode=d.get("mode", "body"),
-        anchor=d.get("anchor", "bottom"),
-        body_heads=d.get("body_heads", 6.5),
-        use_appearance=d.get("use_appearance", True),
-        stitch=StitchConfig(**st) if st else None,
-        relink=RelinkConfig(**rl) if rl else None,
-        bind_votes=d.get("bind_votes", 3),
-        tracker=TrackerConfig(type=d.get("tracker", "bytetrack"), params=d.get("tracker_params", {})),
-    )
-
-
 def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path | None = None):
     rows, err, tot = [], 0, 0
     for seq, s in spec["sequences"].items():
@@ -72,15 +49,7 @@ def run_one(cfg: dict, spec: dict, dets_dir: Path, gt_cache: dict, mot_out: Path
         fps = float(s.get("fps", 30))
         k = fps / 30.0  # frame-count settings are given for 30 fps
         base = line_of(s, size)
-        ln = replace(
-            base,
-            hysteresis_px=cfg.get("hysteresis_px", 5.0),
-            cooldown_frames=round(cfg.get("cooldown_frames", 0) * k),
-            link_radius_px=cfg.get("link_radius_px", 0.0),
-            link_max_gap_frames=max(1, round(cfg.get("link_max_gap", 30) * k)),
-            count_once=cfg.get("count_once", False),
-            rearm_px=cfg.get("rearm_px", 0.0) * size[0] / 1080.0,  # given for 1080p, scaled to the frame
-        )
+        ln = line_cfg(cfg, base, k, size[0])
         if seq not in gt_cache:
             gl = replace(base, hysteresis_px=5.0)
             lc = LineCounter(gl, max_age_frames=int(fps * 3))

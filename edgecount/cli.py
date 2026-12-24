@@ -36,6 +36,13 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("check", help="print config/environment diagnostics").add_argument("--config")
 
+    m = sub.add_parser("live", help="multi-camera live service: NVDEC decode, batched TensorRT, API + dashboard")
+    m.add_argument("--config", required=True)
+    m.add_argument("--max-seconds", type=float, default=None, help="stop after N seconds (benchmarks, soak tests)")
+    m.add_argument("--files", action="store_true", help="file sources: process every frame as fast as possible")
+    m.add_argument("--record", default=None, help="write a mosaic MP4 of all cameras to this path")
+    m.add_argument("--no-api", action="store_true")
+
     a = ap.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if getattr(a, "verbose", False) else logging.INFO,
@@ -65,6 +72,30 @@ def main(argv: list[str] | None = None) -> int:
         ]
         print(json.dumps(brief, indent=2))
         return 1 if summary["errors"] else 0
+
+    if a.cmd == "live":
+        from dataclasses import replace
+
+        from .multicam import MultiCamService, load_multicam
+
+        cfg = load_multicam(a.config)
+        if a.record:
+            cfg = replace(cfg, record=a.record)
+        svc = MultiCamService(cfg, max_seconds=a.max_seconds, file_mode=a.files)
+        server = None
+        if not a.no_api:
+            from .live_api import serve_in_thread
+
+            server = serve_in_thread(svc, port=cfg.api_port)
+        try:
+            st = svc.run()
+        except KeyboardInterrupt:
+            svc.stop.set()
+            st = svc.state()
+        if server is not None:
+            server.should_exit = True
+        print(json.dumps(st, indent=2))
+        return 0
 
     if a.cmd == "serve":
         import uvicorn

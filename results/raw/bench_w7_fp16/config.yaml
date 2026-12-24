@@ -1,0 +1,25 @@
+model:
+  weights: models/yolo11n_fp16.engine
+  imgsz: 640
+  conf: 0.1
+  classes:
+  - 0
+  half: false
+tracker:
+  type: bytetrack
+output:
+  dir: results/raw/bench_w7_fp16
+  save_video: false
+  state_every_s: 0
+sources:
+- name: s0
+  uri: media_in/pexels_20597684_mall_atrium.mp4
+  coords: normalized
+  lines:
+  - name: line
+    p1:
+    - 0.05
+    - 0.75
+    p2:
+    - 0.95
+    - 0.75
