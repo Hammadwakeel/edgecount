@@ -1,0 +1,13 @@
+# Camera simulator (any machine on the LAN, also a second Jetson):  docker compose up -d
+# Put the clips in ./media first: scripts/download_demo_media.sh, then
+# ffmpeg -i 4K.mp4 -vf scale=1920:1080 -c:v libx264 -g 30 media/pexels_6641527_store_entrance.mp4
+services:
+  cameras:
+    image: bluenviron/mediamtx:1.9.3-ffmpeg
+    container_name: ec_cams
+    network_mode: host
+    restart: unless-stopped
+    mem_limit: 1g
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+      - ./media:/media:ro

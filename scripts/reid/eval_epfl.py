@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Cross-camera and re-entry re-identification on EPFL "Laboratory" 6p (4 synchronised cameras, 6 people, 2955 frames).
+
+Pipeline under test = the deployed one: person+head TensorRT detector -> FastByteTracker (body profile settings)
+-> tracklets -> OSNet-x0.25 (MSMT17) TensorRT embeddings (mean of up to 8 crops) -> cosine similarity.
+Ground truth: EPFL ground-plane occupancy labels (every 25th frame, 56x56 grid) projected into each view with the
+published ground-plane homographies; a tracklet takes the identity of the projected GT foot points it matches.
+The grid-index convention (row- or column-major) is not documented; it is picked by the fraction of GT points that
+fall on a detected person (a calibration check, independent of re-identification).
+
+Metrics: cross-camera tracklet rank-1 / mAP (query = tracklet, gallery = tracklets of the other cameras); same-camera
+re-entry rank-1 (gallery = earlier tracklets of the same camera that ended >= 2 s before the query started);
+verification TPR / FPR at the frozen live threshold. Data: research use permitted by CVLab EPFL, not redistributed.
+Reference: F. Fleuret, J. Berclaz, R. Lengagne, P. Fua, "Multi-Camera People Tracking with a Probabilistic
+Occupancy Map", IEEE TPAMI 30(2), 2008.
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import cv2
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from edgecount.fasttrack import FastByteTracker  # noqa: E402
+from edgecount.gpu_detector import GpuDetector  # noqa: E402
+from edgecount.profiles import PROFILES  # noqa: E402
+from edgecount.reid import OsnetEmbedder  # noqa: E402
+
+
+def homographies(path: Path) -> list[np.ndarray]:
+    txt = path.read_text()
+    out = []
+    for block in re.split(r"# Camera \d", txt)[1:]:
+        rows = [ln for ln in block.splitlines() if ln.strip() and not ln.startswith("#") and len(ln.split()) == 3]
+        out.append(np.array([list(map(float, r.split())) for r in rows[:3]]))
+    return out
+
+
+def load_gt(path: Path):
+    lines = path.read_text().splitlines()
+    n_frames, n_people, gw, gh = map(int, lines[1].split()[:4])
+    gt = {}
+    for f, ln in enumerate(lines[2 : 2 + n_frames]):
+        v = [int(x) for x in ln.split()]
+        if any(x >= 0 for x in v):
+            gt[f] = v
+    return gt, gw, gh
+
+
+def foot_px(H: np.ndarray, cell: int, gw: int, order: str, unit: float = 5.0):  # unit: top-view units per cell
+    a, b = cell % gw, cell // gw
+    gx, gy = (a, b) if order == "row" else (b, a)
+    p = np.linalg.inv(H) @ np.array([gx * unit + unit / 2, gy * unit + unit / 2, 1.0])
+    return p[:2] / p[2]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default="data/epfl_lab")
+    ap.add_argument("--engine", default="models/hp_640_b3/head_person_n_int8mm.engine")
+    ap.add_argument("--reid", default="models/reid/osnet_x0_25_msmt17_b16_fp16.engine")
+    ap.add_argument("--threshold", type=float, default=0.693)
+    ap.add_argument("--out", default="results/reid/epfl_lab6p.json")
+    a = ap.parse_args()
+    root = Path(a.root)
+    Hs = homographies(root / "calibration-6p.txt")
+    gt, gw, _ = load_gt(root / "gt_lab_6p.txt")
+    det = GpuDetector(a.engine, conf=0.05, classes=(0,))
+    emb = OsnetEmbedder(a.reid)
+    prof = PROFILES["body"]["tracker_params"]
+    fps = 25.0
+
+    tracks = {}  # (cam, tid) -> list of (frame, x1, y1, x2, y2)
+    size = None
+    cache = root / "tracks_cache.json"
+    if cache.is_file():
+        d = json.loads(cache.read_text())
+        size, tracks = tuple(d["size"]), {tuple(map(int, k.split(":"))): v for k, v in d["tracks"].items()}
+    for cam in range(4 if not tracks else 0):
+        cap = cv2.VideoCapture(str(root / f"6p-c{cam}.avi"))
+        trk = FastByteTracker(frame_rate=fps, **prof)
+        frames, f = [], 0
+        while True:
+            ok, fr = cap.read()
+            if ok:
+                frames.append(fr)
+            if len(frames) == det.batch or (not ok and frames):
+                for d in det(frames):
+                    keep = d.conf >= 0.05
+                    for r in trk.update(d.xyxy[keep], d.conf[keep], d.cls[keep]):
+                        tracks.setdefault((cam, int(r[4])), []).append((f, *map(float, r[:4])))
+                    f += 1
+                size = frames[0].shape[:2]
+                frames = []
+            if not ok:
+                break
+        print(f"camera {cam}: {f} frames, {len({k for k in tracks if k[0] == cam})} tracklets", flush=True)
+
+    if not cache.is_file():
+        cache.write_text(json.dumps({"size": list(size), "tracks": {f"{k[0]}:{k[1]}": v for k, v in tracks.items()}}))
+    by_frame = defaultdict(list)  # (cam, frame) -> [(tid, box)]
+    for (cam, tid), rows in tracks.items():
+        for f, *b in rows:
+            by_frame[(cam, f)].append((tid, np.array(b)))
+
+    # grid convention: fraction of in-view GT foot points lying on a detected person's feet
+    def hit_rate(conv):
+        order, unit = conv
+        hit = tot = 0
+        for f, v in gt.items():
+            for cam in range(4):
+                for cell in v:
+                    if cell < 0:
+                        continue
+                    x, y = foot_px(Hs[cam], cell, gw, order, unit)
+                    if not (0 <= x < size[1] and 0 <= y < size[0]):
+                        continue
+                    tot += 1
+                    for _, b in by_frame.get((cam, f), []):
+                        h = b[3] - b[1]
+                        if b[0] <= x <= b[2] and abs(y - b[3]) <= 0.25 * h:
+                            hit += 1
+                            break
+        return hit / max(tot, 1), tot
+
+    rates = {(o, u): hit_rate((o, u)) for o in ("row", "col") for u in (2.5, 5.0, 7.5, 10.0, 12.5, 25.0)}
+    order, unit = max(rates, key=lambda k: rates[k][0] if rates[k][1] >= 200 else 0)
+    print("grid convention", {f"{k[0]}/{k[1]}": (round(v[0], 3), v[1]) for k, v in rates.items()}, flush=True)
+    print("->", order, unit, flush=True)
+
+    votes = defaultdict(Counter)
+    for f, v in gt.items():
+        for cam in range(4):
+            cands = by_frame.get((cam, f), [])
+            pts = [(p, foot_px(Hs[cam], c, gw, order, unit)) for p, c in enumerate(v) if c >= 0]
+            pts = [(p, xy) for p, xy in pts if 0 <= xy[0] < size[1] and 0 <= xy[1] < size[0]]
+            if not cands or not pts:
+                continue
+            cost = np.array(
+                [
+                    [np.hypot((b[0] + b[2]) / 2 - xy[0], b[3] - xy[1]) / max(b[3] - b[1], 1) for _, b in cands]
+                    for _, xy in pts
+                ]
+            )
+            for i, j in zip(*linear_sum_assignment(cost)):
+                if cost[i, j] < 0.5:
+                    votes[(cam, cands[j][0])][pts[i][0]] += 1
+    ident = {}
+    for key, c in votes.items():
+        pid, n = c.most_common(1)[0]
+        if n >= 2 and n / sum(c.values()) >= 0.6:
+            ident[key] = pid
+    print(f"identified tracklets: {len(ident)} of {len(tracks)}", flush=True)
+
+    # embeddings: up to 8 evenly spaced crops per identified tracklet (box inside the image, height >= 50 px)
+    want = defaultdict(list)  # (cam, frame) -> [(key, box)]
+    for key in ident:
+        hh, ww = size
+        rows = [r for r in tracks[key] if r[4] - r[2] >= 50 and min(r[1], r[2]) > 1 and r[3] < ww - 1 and r[4] < hh - 1]
+        for r in [rows[i] for i in np.linspace(0, len(rows) - 1, min(8, len(rows))).astype(int)] if rows else []:
+            want[(key[0], r[0])].append((key, r[1:]))
+    feats = defaultdict(list)
+    for cam in range(4):
+        cap = cv2.VideoCapture(str(root / f"6p-c{cam}.avi"))
+        f = 0
+        while True:
+            ok, fr = cap.read()
+            if not ok:
+                break
+            if (cam, f) in want:
+                items = want[(cam, f)]
+                for (key, _), e in zip(items, emb.embed_boxes(fr, np.array([b for _, b in items]))):
+                    feats[key].append(e)
+            f += 1
+    keys = [k for k in ident if feats.get(k)]
+    F = np.stack([np.mean(feats[k], 0) for k in keys])
+    F /= np.linalg.norm(F, axis=1, keepdims=True)
+    P = np.array([ident[k] for k in keys])
+    C = np.array([k[0] for k in keys])
+    start = np.array([tracks[k][0][0] for k in keys])
+    end = np.array([tracks[k][-1][0] for k in keys])
+    S = F @ F.T
+
+    def rank_eval(gallery_mask):
+        r1, aps, n = 0, [], 0
+        for i in range(len(keys)):
+            g = gallery_mask(i)
+            if not (g & (P == P[i])).any():
+                continue
+            order_ = np.flatnonzero(g)[np.argsort(-S[i, g])]
+            hits = P[order_] == P[i]
+            n += 1
+            r1 += hits[0]
+            pos = np.flatnonzero(hits)
+            aps.append(np.mean((np.arange(len(pos)) + 1) / (pos + 1)))
+        return {"queries": n, "rank1": round(r1 / max(n, 1), 4), "mAP": round(float(np.mean(aps)), 4) if aps else None}
+
+    cross = rank_eval(lambda i: C != C[i])
+    reentry = rank_eval(lambda i: (C == C[i]) & (end <= start[i] - 2 * fps))
+    iu = np.triu_indices(len(keys), 1)
+    diff_cam = C[iu[0]] != C[iu[1]]
+    same = (P[iu[0]] == P[iu[1]]) & diff_cam
+    other = (P[iu[0]] != P[iu[1]]) & diff_cam
+    s = S[iu]
+    res = {
+        "data": "EPFL Laboratory 6p, 4 cameras, 360x288, 25 fps",
+        "detector": a.engine, "reid": a.reid, "grid_convention": [order, unit],
+        "grid_hit_rates": {f"{k[0]}/{k[1]}": round(v[0], 3) for k, v in rates.items()},
+        "tracklets": len(tracks), "identified_tracklets": len(ident), "embedded_tracklets": len(keys),
+        "cross_camera": cross, "same_camera_reentry": reentry,
+        "verify_threshold": a.threshold,
+        "verify_cross_camera_tpr": round(float((s[same] >= a.threshold).mean()), 4) if same.any() else None,
+        "verify_cross_camera_fpr": round(float((s[other] >= a.threshold).mean()), 4) if other.any() else None,
+        "pairs_same": int(same.sum()), "pairs_different": int(other.sum()),
+    }  # fmt: skip
+    print(json.dumps(res))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(res, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

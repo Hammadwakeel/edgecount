@@ -1,0 +1,19 @@
+# Simulated IP cameras for demos and soak tests: mediamtx (MIT licence) serves three looping Pexels clips
+# (see media/SOURCES.md) as RTSP streams rtsp://<host>:8554/{entrance,corridor,atrium}.
+logLevel: warn
+rtsp: yes
+rtspTransports: [tcp]
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+paths:
+  entrance:
+    runOnInit: ffmpeg -loglevel error -re -stream_loop -1 -i /media/pexels_6641527_store_entrance.mp4 -c copy -f rtsp rtsp://localhost:8554/entrance
+    runOnInitRestart: yes
+  corridor:
+    runOnInit: ffmpeg -loglevel error -re -stream_loop -1 -i /media/pexels_4750076_mall_corridor.mp4 -c copy -f rtsp rtsp://localhost:8554/corridor
+    runOnInitRestart: yes
+  atrium:
+    runOnInit: ffmpeg -loglevel error -re -stream_loop -1 -i /media/pexels_20597684_mall_atrium.mp4 -c copy -f rtsp rtsp://localhost:8554/atrium
+    runOnInitRestart: yes

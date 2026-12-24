@@ -118,8 +118,9 @@ class ReIdService:
         max_crops_per_step: int = 16,
         track_timeout_s: float = 2.0,
         persist: str | None = None,
+        embedder=None,
     ):
-        self.emb = OsnetEmbedder(engine)
+        self.emb = embedder if embedder is not None else OsnetEmbedder(engine)
         self.threshold, self.ttl_s, self.min_gap_s = threshold, ttl_s, min_gap_s
         self.min_box_h, self.sample_at, self.max_crops = min_box_h, set(sample_at), max_crops_per_step
         self.decide_at = max(sample_at)

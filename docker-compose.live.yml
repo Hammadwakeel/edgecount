@@ -1,0 +1,27 @@
+# EdgeCount v3 live service, one command on the Jetson:
+#   CAM_HOST=<camera or NVR address> docker compose -f docker-compose.live.yml up -d
+# Dashboard and API: http://<jetson>:8080  (/api/health, /api/state, /metrics)
+# Engines are device specific; build them once on the Jetson (README, "Engines").
+services:
+  edgecount-live:
+    image: edgecount:jetson
+    build: .
+    runtime: nvidia
+    ipc: host
+    network_mode: host            # RTSP from the LAN + API on :8080
+    restart: unless-stopped
+    mem_limit: 5g
+    environment:
+      - CAM_HOST=${CAM_HOST:?set CAM_HOST to the camera / NVR address}
+      - PYTHONPATH=/app
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models:ro
+      - ./runs:/app/runs
+    command: ["live", "--config", "${EDGECOUNT_LIVE_CONFIG:-configs/live/store_3cams.yaml}"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

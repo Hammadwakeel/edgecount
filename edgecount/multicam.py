@@ -9,6 +9,7 @@ never blocks counting: it drops frames when it is behind.
 from __future__ import annotations
 
 import json
+import os
 import queue
 import threading
 import time
@@ -104,7 +105,7 @@ def load_multicam(path: str | Path) -> MultiCamConfig:
         cams.append(
             CameraConfig(
                 name=str(c.get("name", f"cam{i}")),
-                uri=str(c["uri"]),
+                uri=os.path.expandvars(str(c["uri"])),  # ${CAM_HOST} etc. from the environment
                 mode=mode,
                 lines=tuple(lines),
                 roi=tuple(P(p, f"{where}.roi") for p in c.get("roi") or ()),

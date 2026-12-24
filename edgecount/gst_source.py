@@ -8,6 +8,7 @@ no NVENC).
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import threading
@@ -15,6 +16,13 @@ import time
 from collections import deque
 
 import numpy as np
+
+_CRED = re.compile(r"(rtsps?://)[^/\s]*@")  # greedy: passwords may contain "@"
+
+
+def redact(text: str) -> str:
+    """Hide ``user:password@`` in RTSP URLs (error messages are served by the health API)."""
+    return _CRED.sub(lambda m: m.group(1) + "***@", text)
 
 
 def _decode_chain(hw: bool) -> str:
@@ -110,7 +118,7 @@ class GstSource:
             try:
                 proc = self.proc = self._spawn()
             except OSError as e:
-                self.last_error = str(e)
+                self.last_error = redact(str(e))
                 proc = None
             if proc is not None:
                 threading.Thread(target=self._watchdog, args=(proc,), daemon=True).start()
@@ -136,7 +144,7 @@ class GstSource:
                 proc.wait()
                 err = proc.stderr.read().decode(errors="replace").strip() if proc.stderr else ""
                 if err:
-                    self.last_error = err.splitlines()[-1][:300]
+                    self.last_error = redact(err.splitlines()[-1][:300])
                 if got_any:
                     backoff = self.reconnect_s
             if self.stop_ev.is_set() or not (self.live or self.loop):
