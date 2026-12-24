@@ -1,0 +1,5 @@
+(Argus) Error FileOperationFailed: Connecting to nvargus-daemon failed: No such file or directory (in src/rpc/socket/client/SocketClientDispatch.cpp, function openSocketConnection(), line 204)
+(Argus) Error FileOperationFailed: Cannot create camera provider (in src/rpc/socket/client/SocketClientDispatch.cpp, function createCameraProvider(), line 106)
+
+(gst-plugin-scanner:50): GStreamer-WARNING **: 18:50:55.387: adding type GstEvent multiple times
+exit 0
